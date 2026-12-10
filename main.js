@@ -552,26 +552,22 @@ function loadScript(src) {
     var navLinks = document.getElementById('navLinks');
     if (!navLinks) return;
 
-    // 1. Ссылка на Профиль (скрыта по умолчанию)
+    // 1. Создаем ссылку на Профиль (скрыта по умолчанию)
     if (!document.getElementById('desktopProfileBtn')) {
         var profileLink = document.createElement('a');
         profileLink.href = 'profile.html';
         profileLink.id = 'desktopProfileBtn';
         profileLink.textContent = 'Профиль';
-        profileLink.style.display = 'none';
-        profileLink.style.marginLeft = '1rem';
-        profileLink.style.fontWeight = '600';
-        profileLink.style.color = 'var(--accent)';
-        profileLink.style.textDecoration = 'none';
+        profileLink.className = 'auth-loading'; // Скрываем до проверки сессии
         navLinks.appendChild(profileLink);
     }
 
-    // 2. Кнопка Войти/Выйти
+    // 2. Создаем кнопку Войти/Выйти
     if (!document.getElementById('authBtn')) {
         var authBtn = document.createElement('button');
-        authBtn.className = 'auth-btn';
+        authBtn.className = 'auth-btn auth-loading'; // Скрываем до проверки
         authBtn.id = 'authBtn';
-        authBtn.textContent = 'Войти'; // app.js перезапишет, если вошли
+        authBtn.textContent = 'Войти'; 
         navLinks.appendChild(authBtn);
     }
 })();
