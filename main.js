@@ -546,28 +546,19 @@ function loadScript(src) {
     })(); // <--- ВОТ ЗДЕСЬ БЫЛА ОШИБКА (не хватало этой скобки)
 
     // ============================================================
-// 17. АВТОМАТИЧЕСКАЯ ВСТАВКА КНОПОК В ШАПКУ (МГНОВЕННАЯ ПРОВЕРКА)
+// 17. АВТОМАТИЧЕСКАЯ ВСТАВКА КНОПОК В ШАПКУ
 // ============================================================
 (function() {
     var navLinks = document.getElementById('navLinks');
     if (!navLinks) return;
 
-    // Проверяем, есть ли в памяти браузера следы авторизации Supabase
-    var hasSession = false;
-    for (var i = 0; i < localStorage.length; i++) {
-        if (localStorage.key(i).includes('auth-token')) {
-            hasSession = true;
-            break;
-        }
-    }
-
-    // 1. Добавляем ссылку на Профиль
+    // 1. Ссылка на Профиль (скрыта по умолчанию)
     if (!document.getElementById('desktopProfileBtn')) {
         var profileLink = document.createElement('a');
         profileLink.href = 'profile.html';
         profileLink.id = 'desktopProfileBtn';
         profileLink.textContent = 'Профиль';
-        profileLink.style.display = hasSession ? 'inline-block' : 'none';
+        profileLink.style.display = 'none';
         profileLink.style.marginLeft = '1rem';
         profileLink.style.fontWeight = '600';
         profileLink.style.color = 'var(--accent)';
@@ -575,14 +566,12 @@ function loadScript(src) {
         navLinks.appendChild(profileLink);
     }
 
-    // 2. Добавляем кнопку Войти/Выйти
+    // 2. Кнопка Войти/Выйти
     if (!document.getElementById('authBtn')) {
         var authBtn = document.createElement('button');
         authBtn.className = 'auth-btn';
         authBtn.id = 'authBtn';
-        // Сразу ставим правильный текст, чтобы не было мигания
-        authBtn.textContent = hasSession ? 'Выйти' : 'Войти';
-        if (hasSession) authBtn.classList.add('signed-in');
+        authBtn.textContent = 'Войти'; // app.js перезапишет, если вошли
         navLinks.appendChild(authBtn);
     }
 })();
