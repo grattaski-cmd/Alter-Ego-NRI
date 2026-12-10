@@ -195,38 +195,34 @@
         });
 
         // --- Обновление интерфейса ---
-        function updateUI() {
-            const authBtn = document.getElementById('authBtn');
-            const desktopProfileBtn = document.getElementById('desktopProfileBtn');
+function updateUI() {
+    const authBtn = document.getElementById('authBtn');
+    const desktopProfileBtn = document.getElementById('desktopProfileBtn');
 
-            if (currentUser) {
-                if (authBtn) {
-                    authBtn.textContent = 'Выйти';
-                    authBtn.classList.add('signed-in');
-                }
-                if (desktopProfileBtn) {
-                    desktopProfileBtn.style.display = 'inline-block';
-                }
-            } else {
-                if (authBtn) {
-                    authBtn.textContent = 'Войти';
-                    authBtn.classList.remove('signed-in');
-                }
-                if (desktopProfileBtn) {
-                    desktopProfileBtn.style.display = 'none';
-                }
-            }
+    if (currentUser) {
+        // Если вошли
+        if (authBtn) {
+            authBtn.textContent = 'Выйти';
+            authBtn.classList.add('signed-in');
         }
+        if (desktopProfileBtn) {
+            desktopProfileBtn.style.display = 'inline-block';
+        }
+    } else {
+        // Если не вошли
+        if (authBtn) {
+            authBtn.textContent = 'Войти';
+            authBtn.classList.remove('signed-in');
+        }
+        if (desktopProfileBtn) {
+            desktopProfileBtn.style.display = 'none';
+        }
+    }
 
-        supabase.auth.onAuthStateChange((_event, session) => {
-            currentUser = session?.user || null;
-            updateUI();
-        });
-
-        supabase.auth.getSession().then(({ data: { session } }) => {
-            currentUser = session?.user || null;
-            updateUI();
-        });
+    // Убираем невидимость и плавно показываем кнопки!
+    if (authBtn) authBtn.classList.add('auth-ready');
+    if (desktopProfileBtn) desktopProfileBtn.classList.add('auth-ready');
+}
 
         // --- Комментарии ---
         async function loadComments() {
