@@ -4,21 +4,20 @@
 // ============================================================
 // 0. УМНЫЙ ЗАГРУЗЧИК СКРИПТОВ (подтягивает всё сам)
 // ============================================================
-(function() {
-    function loadScript(src) {
-        return new Promise((resolve, reject) => {
-            // Если такой скрипт уже есть на странице — не дублируем
-            if (document.querySelector('script[src="' + src + '"]')) {
-                resolve();
-                return;
-            }
-            const s = document.createElement('script');
-            s.src = src;
-            s.onload = resolve;
-            s.onerror = () => reject(new Error('Не удалось загрузить: ' + src));
-            document.head.appendChild(s);
-        });
-    }
+function loadScript(src) {
+    return new Promise((resolve, reject) => {
+        if (document.querySelector('script[src="' + src + '"]')) {
+            resolve();
+            return;
+        }
+        const s = document.createElement('script');
+        s.src = src;
+        s.async = false; // <--- ВОТ ЭТО ГЛАВНОЕ: отключает асинхронность, грузит строго по очереди
+        s.onload = resolve;
+        s.onerror = () => reject(new Error('Не удалось загрузить: ' + src));
+        document.head.appendChild(s);
+    });
+}
 
     // Определяем, в какой папке мы находимся (корень или /en/)
     const isEn = window.location.pathname.includes('/en/');
