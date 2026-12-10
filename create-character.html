@@ -9,7 +9,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     
     <style>
-        /* ... (все стили остаются прежними) ... */
+        /* ... (стили остались без изменений) ... */
         .create-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start; margin-top: 1rem; }
         @media (max-width: 900px) { .create-layout { grid-template-columns: 1fr; gap: 1rem; } }
         .form-section { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1.5rem; backdrop-filter: blur(8px); box-shadow: var(--shadow); }
@@ -121,7 +121,8 @@
                         </div>
 
                         <div class="form-group" id="subraceGroup" style="display: none;">
-                            <label>Подраса</label>
+                            <!-- ID для лейбла, чтобы менять текст -->
+                            <label id="subraceLabel">Подраса</label>
                             <select id="charSubrace" class="form-control" onchange="updatePreview()">
                                 <option value="">— Не выбрано —</option>
                             </select>
@@ -277,9 +278,6 @@
     <script src="app.js" defer></script>
 
     <script>
-        // ============================================================
-        // ДАННЫЕ
-        // ============================================================
         let gameData = { gestalts: {}, races: {}, backgrounds: {}, traits: {} };
 
         async function loadGameData() {
@@ -297,12 +295,11 @@
                 populateSelects();
             } catch (err) {
                 console.error('Ошибка загрузки JSON:', err);
-                alert('Ошибка загрузки данных. Проверьте, что папка data и файлы на месте.');
+                alert('Ошибка загрузки данных. Проверьте папку data.');
             }
         }
 
         function populateSelects() {
-            // Расы
             const raceSel = document.getElementById('charRace');
             raceSel.innerHTML = '<option value="">— Не выбрано —</option>';
             for (const key in gameData.races) {
@@ -310,7 +307,6 @@
             }
             raceSel.innerHTML += '<option value="__custom__">— Своя раса —</option>';
 
-            // Гештальты
             const gestaltSel = document.getElementById('charGestaltType');
             gestaltSel.innerHTML = '<option value="">— Не выбрано —</option>';
             for (const key in gameData.gestalts) {
@@ -318,7 +314,6 @@
             }
             gestaltSel.innerHTML += '<option value="__custom__">— Свой тип —</option>';
 
-            // Предыстории
             const backSel = document.getElementById('charBackstory');
             backSel.innerHTML = '<option value="">— Не выбрано —</option>';
             for (const key in gameData.backgrounds) {
@@ -326,7 +321,6 @@
             }
             backSel.innerHTML += '<option value="__custom__">— Своя предыстория —</option>';
 
-            // Черты
             const traitSel = document.getElementById('charTrait');
             traitSel.innerHTML = '<option value="">— Не выбрано —</option>';
             for (const key in gameData.traits) {
@@ -337,9 +331,7 @@
             initSkills();
         }
 
-        // ============================================================
-        // НАВЫКИ
-        // ============================================================
+        // Навыки...
         const SKILLS = [
             { id: 'acrobatics', name: 'Акробатика', stat: 'dex' },
             { id: 'animal', name: 'Обращение с животными', stat: 'wis' },
@@ -360,7 +352,6 @@
             { id: 'stealth', name: 'Скрытность', stat: 'dex' },
             { id: 'survival', name: 'Выживание', stat: 'wis' }
         ];
-
         let selectedSkills = [];
 
         function initSkills() {
@@ -411,9 +402,6 @@
 
         function updateSkillHint() { updateSkillAvailability(); }
 
-        // ============================================================
-        // РАНДОМ
-        // ============================================================
         function rollStats() {
             const stats = ['statStr', 'statDex', 'statCon', 'statInt', 'statWis', 'statCha'];
             stats.forEach(id => {
@@ -426,9 +414,6 @@
             updatePreview();
         }
 
-        // ============================================================
-        // ОБНОВЛЕНИЕ ИНТЕРФЕЙСА И ЛОГИКА
-        // ============================================================
         function toggleCustom(selectId, inputId) {
             const sel = document.getElementById(selectId);
             const inp = document.getElementById(inputId);
@@ -470,6 +455,7 @@
             const subraceSel = document.getElementById('charSubrace');
             const subraceGroup = document.getElementById('subraceGroup');
             const subraceHint = document.getElementById('subraceHint');
+            const subraceLabel = document.getElementById('subraceLabel'); // <-- Новый элемент
             
             subraceSel.innerHTML = '<option value="">— Не выбрано —</option>';
             subraceHint.style.display = 'none';
@@ -480,6 +466,14 @@
             }
 
             const raceData = gameData.races[raceKey];
+            
+            // Меняем слово "Подраса" на "Клан", если это указано в JSON
+            if (subraceLabel && raceData && raceData.subraceLabel) {
+                subraceLabel.textContent = raceData.subraceLabel;
+            } else if (subraceLabel) {
+                subraceLabel.textContent = 'Подраса';
+            }
+
             if (raceData && raceData.subraces && Object.keys(raceData.subraces).length > 0) {
                 subraceGroup.style.display = 'block';
                 for (const subKey in raceData.subraces) {
@@ -599,7 +593,6 @@
         function updatePreview() {
             document.getElementById('previewName').textContent = document.getElementById('charName').value || 'Имя Героя';
             
-            // Раса и подраса
             const race = getVal('charRace', 'charRaceCustom', 'Раса');
             document.getElementById('previewRace').textContent = race;
             
@@ -614,7 +607,6 @@
             
             document.getElementById('previewClass').textContent = getVal('charBackstory', 'charBackstoryCustom', 'Предыстория');
             
-            // Гештальт
             const typeKey = document.getElementById('charGestaltType').value;
             let gestaltLabel = '—';
             if (typeKey === '__custom__') gestaltLabel = document.getElementById('charGestaltTypeCustom').value || '—';
@@ -653,9 +645,6 @@
             document.getElementById('previewCha').textContent = document.getElementById('statCha').value;
         }
 
-        // ============================================================
-        // СОХРАНЕНИЕ
-        // ============================================================
         document.addEventListener('DOMContentLoaded', () => {
             loadGameData();
             document.getElementById('rollStatsBtn').addEventListener('click', rollStats);
