@@ -1721,3 +1721,172 @@ a:active { opacity: 0.7; }
     margin-bottom: 2rem;
     font-size: 1rem;
 }
+
+/* ============================================================
+   ПРОФИЛЬ ПОЛЬЗОВАТЕЛЯ
+   ============================================================ */
+.profile-section {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(8px);
+}
+
+.profile-header {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.profile-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: var(--bg-nav);
+    border: 2px solid var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent);
+    box-shadow: 0 0 20px var(--accent-glow);
+    flex-shrink: 0;
+}
+
+.profile-avatar svg {
+    width: 40px;
+    height: 40px;
+}
+
+.profile-info {
+    flex-grow: 1;
+}
+
+.profile-info h1 {
+    font-family: var(--font-heading);
+    font-size: 1.6rem;
+    color: var(--accent);
+    margin-bottom: 0.2rem;
+}
+
+.profile-info p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+}
+
+.logout-btn {
+    background: transparent !important;
+    border: 1px solid var(--border) !important;
+    color: var(--text-muted) !important;
+}
+.logout-btn:hover {
+    background: rgba(255, 107, 107, 0.1) !important;
+    color: #ff6b6b !important;
+    border-color: #ff6b6b !important;
+}
+
+/* Сетка персонажей */
+.characters-section {
+    margin-top: 2rem;
+}
+
+.characters-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 1rem;
+    margin-top: 1.5rem;
+}
+
+.character-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.2rem;
+    position: relative;
+    transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+}
+
+.character-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--accent);
+    box-shadow: 0 8px 24px rgba(180, 138, 217, 0.15);
+}
+
+.character-card h3 {
+    color: var(--text);
+    font-size: 1.2rem;
+    margin-bottom: 0.4rem;
+    margin-top: 0.5rem;
+}
+
+.character-card p {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    margin-bottom: 1rem;
+}
+
+.char-status {
+    display: inline-block;
+    font-size: 0.7rem;
+    padding: 0.15rem 0.6rem;
+    border-radius: 20px;
+    font-weight: 600;
+}
+.char-status.public {
+    background: rgba(74, 222, 128, 0.15);
+    color: #4ade80;
+}
+.char-status.private {
+    background: rgba(168, 155, 181, 0.15);
+    color: var(--text-muted);
+}
+
+.char-edit-link {
+    display: inline-block;
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 0.85rem;
+    transition: opacity 0.3s;
+}
+.char-edit-link:hover {
+    opacity: 0.7;
+}
+
+.empty-state {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 3rem 1rem;
+    background: rgba(18, 15, 28, 0.3);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+    color: var(--text-muted);
+}
+
+.create-char-btn {
+    padding: 0.4rem 1.2rem !important;
+    font-weight: 600;
+    transition: transform 0.2s !important;
+}
+.create-char-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 15px var(--accent-glow);
+}
+
+/* Адаптив для профиля */
+@media (max-width: 700px) {
+    .profile-header {
+        flex-direction: column;
+        text-align: center;
+        gap: 1rem;
+    }
+    .logout-btn {
+        width: 100%;
+        margin-top: 0.5rem;
+    }
+    .characters-grid {
+        grid-template-columns: 1fr;
+    }
+}
