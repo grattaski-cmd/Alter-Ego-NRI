@@ -1428,3 +1428,35 @@ a:active { opacity: 0.7; }
         display: none !important;
     }
 }
+
+/* ============================================================
+   ФИКС РАЗМЕРА ИКОНКИ В НОВОСТЯХ
+   ============================================================ */
+.news-empty {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 2.5rem 1.5rem !important;
+    text-align: center !important;
+}
+
+.news-empty svg {
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px !important;
+    min-height: 32px !important;
+    max-width: 32px !important;
+    max-height: 32px !important;
+    margin-bottom: 1rem !important;
+    stroke: var(--accent) !important;
+    opacity: 0.6 !important;
+}
+
+.news-empty p {
+    font-size: 0.95rem !important;
+    color: var(--text-muted) !important;
+    max-width: 400px !important;
+    margin: 0 auto !important;
+    line-height: 1.6 !important;
+}
