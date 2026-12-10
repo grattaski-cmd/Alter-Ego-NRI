@@ -15,19 +15,29 @@
     <button id="backToTop" aria-label="Наверх">↑</button>
     <canvas id="particlesCanvas"></canvas>
 
-    <!-- Навигация (как на главной) -->
+      <!-- ===== НАВИГАЦИЯ ===== -->
     <nav id="mainNav">
         <a href="index.html" class="nav-logo">АЛЬТЕР-ЭГО</a>
-        <button class="nav-toggle" id="navToggle" aria-label="Меню"><span></span><span></span><span></span></button>
+        <button class="nav-toggle" id="navToggle" aria-label="Меню">
+            <span></span><span></span><span></span>
+        </button>
         <div class="nav-links" id="navLinks">
             <a href="index.html">Главная</a>
             <a href="races.html">Расы</a>
+            <a href="alt-gestalt.html">А. Гештальт</a>
+            <a href="true-gestalt.html">И. Гештальт</a>
+            <a href="classes.html">Классы</a>
             <a href="lore.html">Лор</a>
-            <!-- Остальные ссылки скрыты для компактности, можете добавить -->
+            <a href="traits.html" class="active">Черты</a>
+            <a href="Backstories.html">Предыстории</a>
+            <a href="alternative.html">Отыгрыш</a>
             <div class="lang-switch" aria-label="Language">
-                <a href="profile.html" class="active">RU</a>
-                <a href="en/profile.html">EN</a>
-            </div>
+            <a href="traits.html" class="active">RU</a>
+            <a href="en/index.html">EN</a>
+            <!-- Кнопки авторизации -->
+<a href="profile.html" id="desktopProfileBtn" style="display: none;">Профиль</a>
+<button class="auth-btn" id="authBtn">Войти</button>
+        </div>
         </div>
     </nav>
 
