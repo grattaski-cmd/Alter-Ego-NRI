@@ -382,25 +382,28 @@
     })();
 
     // ============================================================
-    // 14. СОЦИАЛЬНЫЕ ССЫЛКИ В ФУТЕРЕ (централизованно)
-    // ============================================================
-    (function() {
-        // Меняем по старому href — самый надёжный способ
-        var replacements = {
-            'https://t.me/yourchannel': 'https://t.me/blanche_fleur_space',
-            'https://t.me/blanche_fleur_space': 'https://t.me/blanche_fleur_space',
-            'https://boosty.to/yourpage': 'https://boosty.to/aimorwind',
-            'https://boosty.to/aimorwind': 'https://boosty.to/aimorwind'
-            // Patreon пока заглушка
-        };
+// 14. СОЦИАЛЬНЫЕ ССЫЛКИ В ФУТЕРЕ (централизованно)
+// ============================================================
+(function() {
+    // Меняем по старому href — самый надёжный способ
+    var replacements = {
+        'https://t.me/yourchannel': 'https://t.me/blanche_fleur_space',
+        'https://t.me/blanche_fleur_space': 'https://t.me/blanche_fleur_space',
+        'https://boosty.to/yourpage': 'https://boosty.to/aimorwind',
+        'https://boosty.to/aimorwind': 'https://boosty.to/aimorwind',
+        
+        // ДОБАВИЛИ PATREON:
+        'https://patreon.com/yourpage': 'https://patreon.com/Alter_Ego_TTRPG',
+        'https://patreon.com/Alter_Ego_TTRPG': 'https://patreon.com/Alter_Ego_TTRPG'
+    };
 
-        document.querySelectorAll('.footer-socials a').forEach(function(a) {
-            var current = a.getAttribute('href') || '';
-            if (replacements[current]) {
-                a.href = replacements[current];
-            }
-        });
-    })();
+    document.querySelectorAll('.footer-socials a').forEach(function(a) {
+        var current = a.getAttribute('href') || '';
+        if (replacements[current]) {
+            a.href = replacements[current];
+        }
+    });
+})();
 
 // ============================================================
 // 15. АВТОМАТИЧЕСКАЯ ВСТАВКА НИЖНЕЙ ПАНЕЛИ (НА ВСЕ СТРАНИЦЫ)
