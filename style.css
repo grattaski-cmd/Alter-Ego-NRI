@@ -1922,3 +1922,17 @@ a:active { opacity: 0.7; }
 @media (max-width: 1100px) {
     #desktopProfileBtn { display: none !important; }
 }
+
+/* Фикс дергания кнопки авторизации */
+.auth-btn {
+    min-width: 85px;
+    text-align: center;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+}
+#desktopProfileBtn {
+    min-width: 75px;
+    text-align: center;
+    display: inline-block;
+}
