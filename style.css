@@ -1898,26 +1898,18 @@ a:active { opacity: 0.7; }
 }
 
 /* ============================================================
-   ПЛАВНОЕ ПОЯВЛЕНИЕ КНОПОК АВТОРИЗАЦИИ
+   АККУРАТНЫЕ КНОПКИ В ШАПКЕ (БЕЗ ПРЫЖКОВ)
    ============================================================ */
 #desktopProfileBtn {
     margin-left: 1rem;
     font-weight: 600;
     color: var(--accent);
     text-decoration: none;
-}
-
-/* Скрываем кнопки до окончания проверки */
-.auth-loading {
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.3s ease, visibility 0.3s ease;
-}
-
-/* Класс, который добавляет app.js, чтобы показать кнопки */
-.auth-ready {
-    opacity: 1;
-    visibility: visible;
+    /* Резервируем место, чтобы текст не прыгал */
+    visibility: hidden; 
+    min-width: 70px; 
+    display: inline-block;
+    text-align: center;
 }
 
 @media (max-width: 1100px) {
