@@ -87,33 +87,30 @@
     })();
 
     // ============================================================
-    // 6. БУРГЕР-МЕНЮ
-    // ============================================================
-    (function() {
-        var navToggle = document.getElementById('navToggle');
-        var navLinksContainer = document.getElementById('navLinks');
-        var nav = document.getElementById('mainNav');
-        if (!navToggle || !navLinksContainer || !nav) return;
-        navToggle.addEventListener('click', function(e) {
-            e.stopPropagation();
-            this.classList.toggle('active');
-            navLinksContainer.classList.toggle('open');
-        });
-        navLinksContainer.querySelectorAll('a').forEach(function(link) {
-            link.addEventListener('click', function() {
-                navToggle.classList.remove('active');
-                navLinksContainer.classList.remove('open');
-            });
-        });
-        document.addEventListener('click', function(e) {
-            if (!nav.contains(e.target)) {
-                navToggle.classList.remove('active');
+.   // 6.1. ОТКРЫТИЕ МЕНЮ С НИЖНЕЙ ПАНЕЛИ
+// ============================================================
+(function() {
+    var mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    var navLinksContainer = document.getElementById('navLinks');
+    var nav = document.getElementById('mainNav');
+    
+    if (!mobileMenuBtn || !navLinksContainer) return;
+
+    mobileMenuBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        navLinksContainer.classList.toggle('open');
+    });
+
+    // Закрываем меню при клике вне его области
+    document.addEventListener('click', function(e) {
+        if (navLinksContainer.classList.contains('open')) {
+            if (!navLinksContainer.contains(e.target) && e.target !== mobileMenuBtn) {
                 navLinksContainer.classList.remove('open');
             }
-        });
-    })();
-
-    // ============================================================
+        }
+    });
+})(); ============================================================
     // 7. ПОИСК ПО САЙТУ
     // ============================================================
     (function() {
