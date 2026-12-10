@@ -1,4 +1,4 @@
-// app.js — аккаунт, модальное окно входа и комментарии
+// app.js — аккаунт, модальное окно входа, регистрация и комментарии
 (function() {
     'use strict';
 
@@ -17,7 +17,7 @@
     // АВТОМАТИЧЕСКАЯ ВСТАВКА МОДАЛЬНОГО ОКНА В HTML
     // ============================================================
     function injectAuthModal() {
-        if (document.getElementById('authModal')) return; // Если уже есть — выходим
+        if (document.getElementById('authModal')) return;
 
         const modalHTML = `
             <div class="auth-modal" id="authModal">
@@ -70,7 +70,6 @@
 
     function openAuthModal() {
         if (currentUser) {
-            // Если уже вошли — кнопка работает как "Выйти"
             supabase.auth.signOut();
             return;
         }
@@ -114,7 +113,9 @@
         if (e.target === authModal) closeAuthModal();
     });
 
-    // Обработка отправки формы
+    // ============================================================
+    // ОБРАБОТКА ОТПРАВКИ ФОРМЫ (ВХОД / РЕГИСТРАЦИЯ)
+    // ============================================================
     authForm?.addEventListener('submit', async (e) => {
         e.preventDefault();
         const email = document.getElementById('authEmail').value;
@@ -127,13 +128,53 @@
         let errorMsg = '';
 
         if (isRegisterMode) {
-            const { error } = await supabase.auth.signUp({ email, password });
-            if (error) errorMsg = 'Ошибка: ' + error.message;
-            else {
-                alert('Аккаунт создан! Добро пожаловать.');
-                closeAuthModal();
+            // РЕГИСТРАЦИЯ
+            const { error } = await supabase.auth.signUp({ 
+                email, 
+                password,
+                options: {
+                    // Сюда Supabase перенаправит после клика по ссылке в письме
+                    emailRedirectTo: window.location.origin + window.location.pathname.replace('index.html', '') + 'confirm.html'
+                }
+            });
+            
+            if (error) {
+                errorMsg = 'Ошибка: ' + error.message;
+            } else {
+                // УСПЕХ! Показываем красивый экран "Проверьте почту"
+                authModalTitle.textContent = 'Письмо отправлено';
+                authModalDesc.style.display = 'none';
+                authForm.style.display = 'none';
+                authSwitchLink.parentElement.style.display = 'none';
+                
+                // Вставляем конвертик и текст
+                const successHTML = `
+                    <div class="auth-success-state">
+                        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5">
+                            <path d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75"></path>
+                        </svg>
+                        <h3>Проверьте вашу почту</h3>
+                        <p>Мы отправили ссылку для подтверждения на адрес <strong>${email}</strong>. Перейдите по ней, чтобы активировать аккаунт.</p>
+                        <button class="auth-submit-btn" id="closeSuccessBtn">Понятно</button>
+                    </div>
+                `;
+                authForm.insertAdjacentHTML('afterend', successHTML);
+                
+                document.getElementById('closeSuccessBtn').onclick = () => {
+                    closeAuthModal();
+                    // Возвращаем форму в исходное состояние для следующих входов
+                    setTimeout(() => {
+                        authForm.style.display = 'block';
+                        authModalDesc.style.display = 'block';
+                        authSwitchLink.parentElement.style.display = 'block';
+                        document.querySelector('.auth-success-state')?.remove();
+                        authSubmitBtn.disabled = false;
+                        authSubmitBtn.textContent = 'Создать аккаунт';
+                    }, 300);
+                };
             }
         } else {
+            // ВХОД
             const { error } = await supabase.auth.signInWithPassword({ email, password });
             if (error) errorMsg = 'Ошибка: Неверный email или пароль.';
             else closeAuthModal();
@@ -150,8 +191,6 @@
     // ============================================================
     // ОТСЛЕЖИВАНИЕ КЛИКОВ ПО КНОПКАМ ВХОДА (ДЕЛЕГИРОВАНИЕ)
     // ============================================================
-    // Мы ловим клик по всему документу. Если нажата кнопка #authBtn (в шапке или меню)
-    // или #profileBtn (в нижней панели), мы открываем окно.
     document.addEventListener('click', (e) => {
         const authBtn = e.target.closest('#authBtn');
         const profileBtn = e.target.closest('#profileBtn');
@@ -166,7 +205,7 @@
             if (!currentUser) {
                 openAuthModal(); // Если не вошли, просим войти
             } else {
-                window.location.href = 'profile.html'; // Позже создадим эту страницу
+                window.location.href = 'profile.html'; // Переход в профиль
             }
         }
     });
@@ -202,7 +241,7 @@
     });
 
     // ============================================================
-    // КОММЕНТАРИИ (если они есть на странице)
+    // КОММЕНТАРИИ
     // ============================================================
     async function loadComments() {
         const commentsList = document.getElementById('comments-list');
