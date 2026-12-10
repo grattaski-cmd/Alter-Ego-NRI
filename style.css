@@ -1460,3 +1460,48 @@ a:active { opacity: 0.7; }
     margin: 0 auto !important;
     line-height: 1.6 !important;
 }
+
+/* ============================================================
+   КРАСИВЫЙ ПЕРЕКЛЮЧАТЕЛЬ ЯЗЫКОВ (RU / EN)
+   ============================================================ */
+.lang-switch {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.2rem !important;
+    background: rgba(180, 138, 217, 0.1) !important; /* Легкий фон */
+    padding: 0.2rem !important;
+    border-radius: 20px !important;
+    border: 1px solid var(--border) !important;
+    margin-left: auto !important; /* Прижимаем вправо в десктопном меню */
+}
+
+.lang-switch a {
+    padding: 0.2rem 0.6rem !important;
+    border-radius: 15px !important;
+    font-size: 0.75rem !important;
+    font-weight: 600 !important;
+    color: var(--text-muted) !important;
+    text-decoration: none !important;
+    transition: all 0.3s ease !important;
+    border: none !important; /* Убираем старые рамки */
+    line-height: 1.2 !important;
+}
+
+/* Активный язык */
+.lang-switch a.active {
+    background: var(--accent) !important;
+    color: #fff !important;
+    box-shadow: 0 2px 8px rgba(180, 138, 217, 0.3) !important;
+}
+
+.lang-switch a:hover:not(.active) {
+    color: var(--accent) !important;
+}
+
+/* В мобильном меню (когда оно выпадает снизу) */
+@media (max-width: 1100px) {
+    .lang-switch {
+        margin: 1rem auto !important; /* Центрируем в выпадающем меню */
+        justify-content: center !important;
+    }
+}
