@@ -180,28 +180,30 @@
     });
 
     // ============================================================
-    // ОТСЛЕЖИВАНИЕ КЛИКОВ ПО КНОПКАМ ВХОДА И ПРОФИЛЯ
-    // ============================================================
-    document.addEventListener('click', (e) => {
-        const authBtn = e.target.closest('#authBtn');
-        const profileBtn = e.target.closest('#profileBtn');
-        
-        if (authBtn) {
-            e.preventDefault();
+// ОТСЛЕЖИВАНИЕ КЛИКОВ ПО КНОПКАМ
+// ============================================================
+document.addEventListener('click', (e) => {
+    const authBtn = e.target.closest('#authBtn');
+    const profileBtn = e.target.closest('#profileBtn');
+    
+    if (authBtn) {
+        e.preventDefault();
+        if (currentUser) {
+            supabase.auth.signOut(); // Если вошли — выходим
+        } else {
+            openAuthModal(); // Если нет — открываем окно входа
+        }
+    }
+    
+    if (profileBtn) {
+        e.preventDefault();
+        if (!currentUser) {
             openAuthModal();
+        } else {
+            window.location.href = 'profile.html';
         }
-        
-        if (profileBtn) {
-            e.preventDefault();
-            if (!currentUser) {
-                openAuthModal();
-            } else {
-                // Переход в профиль также адаптирован под любую папку
-                window.location.href = rootUrl + 'profile.html';
-            }
-        }
-    });
-
+    }
+});
     // ============================================================
     // СОСТОЯНИЕ ПОЛЬЗОВАТЕЛЯ
     // ============================================================
