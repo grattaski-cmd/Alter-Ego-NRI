@@ -96,66 +96,69 @@
             const createBtn = document.getElementById('createCharBtn');
             const charContainer = document.getElementById('characters-container');
 
-            // 1. ПРОВЕРКА АВТОРИЗАЦИИ
-            const { data: { session }, error } = await supabase.auth.getSession();
-            
-            if (!session) {
-                // Если не вошли — на главную
-                window.location.href = 'index.html';
-                return;
-            }
+            // 1. ПРОВЕРКА АВТОРИЗАЦИИ (ждем инициализации Supabase)
+supabase.auth.onAuthStateChange((event, session) => {
+    // Ждем, пока Supabase прочитает токен из памяти
+    if (event === 'INITIAL_SESSION') {
+        if (!session) {
+            // Если не вошли — на главную
+            window.location.href = '../index.html'; // или 'index.html', в зависимости от папки
+            return;
+        }
+        
+        const user = session.user;
+        if (emailEl) emailEl.textContent = user.email;
 
-            const user = session.user;
-            emailEl.textContent = user.email;
-
-            // 2. КНОПКА ВЫХОДА
+        // 2. КНОПКА ВЫХОДА
+        if (logoutBtn) {
             logoutBtn.addEventListener('click', async () => {
                 await supabase.auth.signOut();
-                window.location.href = 'index.html';
+                window.location.href = '../index.html';
             });
+        }
 
-            // 3. КНОПКА СОЗДАНИЯ (Пока заглушка)
+        // 3. КНОПКА СОЗДАНИЯ
+        if (createBtn) {
             createBtn.addEventListener('click', () => {
                 alert('Тут скоро появится чек-лист создания персонажа! (Этап 3)');
             });
+        }
 
-            // 4. ЗАГРУЗКА ПЕРСОНАЖЕЙ
-            async function loadCharacters() {
-                const { data, error } = await supabase
-                    .from('characters')
-                    .select('*')
-                    .eq('user_id', user.id)
-                    .order('created_at', { ascending: false });
+        // 4. ЗАГРУЗКА ПЕРСОНАЖЕЙ
+        loadCharacters(user.id);
+    }
+});
 
-                if (error) {
-                    charContainer.innerHTML = '<p style="color: red;">Ошибка загрузки персонажей.</p>';
-                    return;
-                }
+async function loadCharacters(userId) {
+    const { data, error } = await supabase
+        .from('characters')
+        .select('*')
+        .eq('user_id', userId)
+        .order('created_at', { ascending: false });
 
-                if (data.length === 0) {
-                    charContainer.innerHTML = `
-                        <div class="empty-state">
-                            <p>У вас пока нет персонажей.</p>
-                            <p style="font-size: 0.85rem; opacity: 0.7;">Нажмите «+ Создать», чтобы начать.</p>
-                        </div>
-                    `;
-                    return;
-                }
+    if (error) {
+        charContainer.innerHTML = '<p style="color: red;">Ошибка загрузки персонажей.</p>';
+        return;
+    }
 
-                charContainer.innerHTML = data.map(char => `
-                    <div class="character-card">
-                        <div class="char-status ${char.is_public ? 'public' : 'private'}">
-                            ${char.is_public ? '🌐 Публичный' : '🔒 Скрытый'}
-                        </div>
-                        <h3>${char.name}</h3>
-                        <p>Создан: ${new Date(char.created_at).toLocaleDateString('ru-RU')}</p>
-                        <a href="#" class="char-edit-link">Редактировать →</a>
-                    </div>
-                `).join('');
-            }
+    if (data.length === 0) {
+        charContainer.innerHTML = `
+            <div class="empty-state">
+                <p>У вас пока нет персонажей.</p>
+                <p style="font-size: 0.85rem; opacity: 0.7;">Нажмите «+ Создать», чтобы начать.</p>
+            </div>
+        `;
+        return;
+    }
 
-            loadCharacters();
-        });
-    </script>
-</body>
-</html>
+    charContainer.innerHTML = data.map(char => `
+        <div class="character-card">
+            <div class="char-status ${char.is_public ? 'public' : 'private'}">
+                ${char.is_public ? '🌐 Публичный' : '🔒 Скрытый'}
+            </div>
+            <h3>${char.name}</h3>
+            <p>Создан: ${new Date(char.created_at).toLocaleDateString('ru-RU')}</p>
+            <a href="#" class="char-edit-link">Редактировать →</a>
+        </div>
+    `).join('');
+}
