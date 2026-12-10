@@ -1898,18 +1898,17 @@ a:active { opacity: 0.7; }
 }
 
 /* ============================================================
-   АККУРАТНЫЕ КНОПКИ В ШАПКЕ (БЕЗ ПРЫЖКОВ)
+   СТИЛИ ДЛЯ КНОПОК АВТОРИЗАЦИИ
    ============================================================ */
 #desktopProfileBtn {
     margin-left: 1rem;
     font-weight: 600;
     color: var(--accent);
     text-decoration: none;
-    /* Резервируем место, чтобы текст не прыгал */
-    visibility: hidden; 
-    min-width: 70px; 
-    display: inline-block;
-    text-align: center;
+    transition: opacity 0.3s;
+}
+#desktopProfileBtn:hover {
+    opacity: 0.7;
 }
 
 @media (max-width: 1100px) {
