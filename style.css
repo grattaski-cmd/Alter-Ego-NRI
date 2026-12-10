@@ -1653,3 +1653,71 @@ a:active { opacity: 0.7; }
     text-decoration: none;
 }
 .auth-switch a:hover { text-decoration: underline; }
+
+/* ============================================================
+   ЭКРАН "ПРОВЕРЬТЕ ПОЧТУ" И СТРАНИЦА ПОДТВЕРЖДЕНИЯ
+   ============================================================ */
+.auth-success-state {
+    text-align: center;
+    padding: 1rem 0;
+}
+.auth-success-state svg {
+    width: 60px;
+    height: 60px;
+    stroke: var(--accent);
+    margin-bottom: 1rem;
+    animation: float 3s ease-in-out infinite;
+}
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+.auth-success-state h3 {
+    color: var(--text);
+    font-size: 1.2rem;
+    margin-bottom: 0.5rem;
+}
+.auth-success-state p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    line-height: 1.5;
+    margin-bottom: 1.5rem;
+}
+
+/* Страница confirm.html */
+.confirm-page-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(100vh - 200px);
+    padding: 2rem 1rem;
+}
+.confirm-card {
+    background: var(--bg-card);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 3rem 2rem;
+    text-align: center;
+    max-width: 500px;
+    width: 100%;
+    box-shadow: var(--shadow);
+}
+.confirm-icon {
+    width: 80px;
+    height: 80px;
+    stroke: var(--accent);
+    margin-bottom: 1.5rem;
+    animation: pulse 2s infinite;
+}
+.confirm-card h1 {
+    font-family: var(--font-heading);
+    font-size: 1.8rem;
+    color: var(--accent);
+    margin-bottom: 1rem;
+}
+.confirm-card p {
+    color: var(--text-muted);
+    margin-bottom: 2rem;
+    font-size: 1rem;
+}
