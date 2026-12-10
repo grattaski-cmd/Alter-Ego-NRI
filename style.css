@@ -1142,442 +1142,85 @@ a:active { opacity: 0.7; }
 
 
 /* ============================================================
-   27. АДАПТИВ
+   27. АДАПТИВ И МОБИЛЬНЫЕ СТИЛИ
    ============================================================ */
 
 /* --- Планшеты: бургер-меню --- */
 @media (max-width: 1100px) {
     nav { padding: 0.6rem 1rem; }
-    .nav-toggle { display: flex; }
-    .nav-links {
-        display: none;
-        flex-direction: column;
-        position: absolute;
-        top: 100%;
-        left: 0;
-        width: 100%;
-        background: rgba(10, 8, 15, 0.98);
-        backdrop-filter: blur(12px);
-        padding: 1rem 1.5rem;
-        border-bottom: 1px solid var(--border);
-        gap: 0.5rem;
-    }
-    body.light .nav-links {
-        background: rgba(240, 235, 245, 0.98);
-    }
-    .nav-links.open { display: flex; }
-    nav a { padding: 0.5rem 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
-    nav a::after { display: none; }
-
-    /* кнопка входа в бургере */
-    .auth-btn {
-        width: 100%;
-        padding: 0.6rem 1rem;
-        margin: 0.3rem 0 0;
-        text-align: center;
-    }
-}
-
-/* --- Мобильные --- */
-@media (max-width: 700px) {
-    header h1 { font-size: 1.4rem; }
-    .content,
-    .container { padding: 7rem 1rem 2rem; }
-    .grid,
-    .cards-grid { grid-template-columns: 1fr; }
-    .trait-grid { grid-template-columns: 1fr; }
-    .theme-toggle { width: 38px; height: 38px; font-size: 1rem; top: 3.8rem; right: 0.8rem; }
-    #backToTop { width: 40px; height: 40px; font-size: 1.2rem; bottom: 1.5rem; right: 1rem; }
-    .breadcrumbs { font-size: 0.75rem; }
-    .filter-wrap { gap: 0.4rem; }
-    .filter-btn { font-size: 0.75rem; padding: 0.3rem 1rem; }
-
-    /* --- НОВОЕ: нижняя навигация (ИСПРАВЛЕННАЯ) --- */
-.bottom-nav {
-    display: flex !important;
-    position: fixed !important;
-    top: auto !important; /* Важно! Перебивает старое правило nav { top: 0 } */
-    bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
-    left: 12px !important;
-    right: 12px !important;
-    width: auto !important;
-    height: auto !important;
-    min-height: 60px !important;
-    z-index: 500 !important;
-    background: rgba(14, 11, 22, 0.85) !important;
-    backdrop-filter: blur(16px) !important;
-    -webkit-backdrop-filter: blur(16px) !important;
-    border: 1px solid var(--border) !important;
-    border-radius: 20px !important;
-    padding: 6px 4px !important;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5) !important;
-    justify-content: space-around !important;
-    align-items: center !important;
-    flex-wrap: nowrap !important; /* Запрещаем перенос строк */
-}
-
-body.light .bottom-nav {
-    background: rgba(240, 235, 245, 0.9) !important;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12) !important;
-}
-
-.bottom-nav a {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 3px !important;
-    flex: 1 !important; /* Равномерно распределяет кнопки */
-    padding: 4px 8px !important;
-    border-radius: 12px !important;
-    color: var(--text-muted) !important;
-    text-decoration: none !important;
-    font-size: 0.7rem !important; /* Жёстко задаём маленький шрифт */
-    line-height: 1.2 !important;
-    font-weight: 500 !important;
-    border-bottom: none !important; /* Убираем нижнюю рамку от старых стилей */
-    background: transparent !important;
-    transition: background 0.15s, transform 0.1s, color 0.2s !important;
-}
-
-/* --- НОВОЕ: нижняя навигация (ИСПРАВЛЕННАЯ) --- */
-.bottom-nav {
-    display: flex !important;
-    position: fixed !important;
-    bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
-    left: 12px !important;
-    right: 12px !important;
-    width: auto !important;
-    height: auto !important;
-    z-index: 500 !important;
-    background: rgba(14, 11, 22, 0.95) !important;
-    backdrop-filter: blur(16px) !important;
-    -webkit-backdrop-filter: blur(16px) !important;
-    border: 1px solid var(--border) !important;
-    border-radius: 20px !important;
-    padding: 6px 4px !important;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5) !important;
-    justify-content: space-around !important;
-    align-items: center !important;
-}
-
-body.light .bottom-nav {
-    background: rgba(240, 235, 245, 0.95) !important;
-}
-
-.bottom-nav a {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 3px !important;
-    flex: 1 !important;
-    padding: 4px 8px !important;
-    border-radius: 12px !important;
-    color: var(--text-muted) !important;
-    text-decoration: none !important;
-    font-size: 0.7rem !important; /* Маленький шрифт */
-    font-weight: 500 !important;
-    border: none !important; /* Убираем рамки */
-    background: transparent !important;
-    box-shadow: none !important;
-    transition: background 0.15s, transform 0.1s, color 0.2s !important;
-}
-
-/* Отключаем старую анимацию подчеркивания */
-.bottom-nav a::after {
-    display: none !important;
-}
-
-.bottom-nav a:active {
-    transform: scale(0.94) !important;
-}
-
-.bottom-nav a.active {
-    color: var(--accent) !important;
-    background: var(--accent-glow) !important;
-}
-
-.bottom-nav a span:first-child {
-    font-size: 1.2rem !important;
-    line-height: 1 !important;
-}
-
-/* Отступы для контента, чтобы панель не перекрывала текст */
-body.has-bottom-nav .content,
-body.has-bottom-nav .container {
-    padding-bottom: calc(8rem + env(safe-area-inset-bottom, 0px)) !important;
-}
-
-/* ============================================================
-   DESIGN CLEANUP — ЧИСТЫЙ ИНТЕРФЕЙС ДЛЯ МОБИЛЬНЫХ
-   ============================================================ */
-@media (max-width: 700px) {
-    /* 1. Убираем визуальный шум: скрываем TOC (оглавление), 
-          так как на главной оно не нужно, и оно мешает */
-    .toc-fab, .toc-panel { 
-        display: none !important; 
-    }
-
-    /* 2. Уменьшаем отступы сверху и размеры шрифтов */
-    .content, .container { 
-        padding: 5rem 1rem 2rem !important; 
-    }
-    .hero { 
-        padding: 1rem 0 2rem !important; 
-    }
-    .hero h1 { 
-        font-size: 2.4rem !important; 
-    }
-    .section-title { 
-        font-size: 1.3rem !important; 
-        margin-top: 1.5rem !important;
-    }
-    header h1 { 
-        font-size: 1.1rem !important; 
-        letter-spacing: 0.1em !important;
-    }
-    .nav-logo { 
-        font-size: 1rem !important; 
-    }
-
-    /* 3. Делаем карточки более "плоскими" и чистыми */
-    .card, .card-link, .quote-block {
-        /* Отключаем тяжелое размытие на телефоне */
-        backdrop-filter: none !important;
-        -webkit-backdrop-filter: none !important;
-        /* Делаем фон чуть плотнее, чтобы текст читался лучше */
-        background: rgba(22, 18, 32, 0.95) !important;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
-        /* Убираем прыжок при наведении (на телефоне это не нужно) */
-        transform: none !important;
-    }
-    body.light .card, 
-    body.light .card-link, 
-    body.light .quote-block {
-        background: rgba(255, 255, 255, 0.95) !important;
-    }
-    .cards-grid { 
-        gap: 0.8rem !important; 
-        margin-top: 1rem !important; 
-    }
-
-    /* 4. Наводим порядок с кнопками */
-    /* Кнопку "наверх" поднимаем над нижней панелью, 
-       чтобы она не перекрывала контент и не мешала */
-    #backToTop {
-        bottom: calc(6rem + env(safe-area-inset-bottom, 0px)) !important;
-        right: 1rem !important;
-        width: 36px !important;
-        height: 36px !important;
-        font-size: 1rem !important;
-        opacity: 0.8 !important;
-    }
-    /* Кнопку темы делаем компактнее */
-    .theme-toggle {
-        top: 4rem !important;
-        right: 1rem !important;
-        width: 36px !important;
-        height: 36px !important;
-        font-size: 1rem !important;
-        opacity: 0.8 !important;
-    }
-
-    /* 5. Дорабатываем нижнюю навигацию (стиль Telegram/iOS) */
-    .bottom-nav {
-        padding: 6px !important;
-        border-radius: 16px !important;
-    }
-    .bottom-nav a {
-        font-size: 0.65rem !important;
-        padding: 4px 2px !important;
-        border-radius: 10px !important;
-    }
-    .bottom-nav a.active {
-        background: transparent !important; /* Убираем заливку */
-        color: var(--accent) !important;
-    }
-    .bottom-nav a.active span:first-child {
-        transform: translateY(-2px); /* Легкий прыжок иконки */
-        display: inline-block;
-    }
+    .nav-toggle { display: none !important; } /* Прячем бургер сверху */
     
-    /* 6. Скрываем огромный блок поиска, если он не нужен на главной 
-          (или делаем его аккуратнее) */
-    .search-wrap {
-        margin-bottom: 1.5rem !important;
-    }
-    .search-input {
-        padding: 0.6rem 1.2rem !important;
-        font-size: 0.9rem !important;
-    }
-}
+    /* Центрируем логотип в верхней панели */
+    nav#mainNav { justify-content: center !important; }
+    .nav-logo { margin-right: 0 !important; }
 
-/* ============================================================
-   MAGIC CLEANUP — ВОЗДУХ, МАГИЯ И ИДЕАЛЬНЫЙ МОБИЛЬНЫЙ ВИД
-   ============================================================ */
-@media (max-width: 700px) {
-    /* 1. ВЕРХНЯЯ ПАНЕЛЬ: Делаем её парящей и тонкой */
-    nav#mainNav {
-        top: 10px !important;
-        left: 10px !important;
-        right: 10px !important;
-        width: auto !important;
-        border-radius: 16px !important;
-        padding: 8px 16px !important;
-        border: 1px solid var(--border) !important;
-        background: rgba(14, 11, 22, 0.85) !important;
-        backdrop-filter: blur(12px) !important;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4) !important;
-    }
-    body.light nav#mainNav {
-        background: rgba(240, 235, 245, 0.9) !important;
-    }
-    
-    /* Сдвигаем контент вниз, так как шапка теперь парит */
-    .content, .container {
-        padding-top: 5.5rem !important;
-    }
-
-    /* 2. КНОПКА ТЕМЫ: Убираем её с экрана телефона, 
-          так как она дублирует настройки системы */
-    .theme-toggle {
-        display: none !important;
-    }
-
-    /* 3. МАГИЧЕСКИЕ ИКОНКИ ВНИЗУ */
-    .bottom-nav {
-        background: rgba(14, 11, 22, 0.9) !important;
-        border: 1px solid rgba(180, 138, 217, 0.3) !important; /* Едва заметная магическая рамка */
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), 0 0 15px rgba(180, 138, 217, 0.1) !important; /* Легкое свечение */
-    }
-    
-    .bottom-nav a {
-        gap: 5px !important;
-    }
-
-    /* Стилизуем сами SVG-иконки */
-    .bottom-nav a svg {
-        width: 22px;
-        height: 22px;
-        transition: all 0.3s ease;
-    }
-
-    /* Активное состояние: иконка светится */
-    .bottom-nav a.active svg {
-        stroke: var(--accent);
-        filter: drop-shadow(0 0 6px var(--accent-glow)); /* Магическое свечение */
-        transform: translateY(-2px);
-    }
-    
-    .bottom-nav a.active span {
-        color: var(--accent);
-        text-shadow: 0 0 8px var(--accent-glow);
-    }
-
-    /* 4. КАРТОЧКИ: Убираем рамки, оставляем воздух и градиент */
-    .card, .card-link, .quote-block {
-        border: none !important; /* Убираем жесткие рамки */
-        background: linear-gradient(145deg, rgba(22, 18, 32, 0.9), rgba(14, 11, 22, 0.95)) !important;
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4) !important;
-    }
-    body.light .card, 
-    body.light .card-link, 
-    body.light .quote-block {
-        background: linear-gradient(145deg, rgba(255, 255, 255, 0.95), rgba(240, 235, 245, 0.9)) !important;
-    }
-
-    /* 5. Убираем огромную цитату с главной на телефоне, 
-          чтобы не перегружать экран (по желанию) */
-    .quote-block {
-        padding: 1.2rem !important;
-        margin: 1.5rem 0 !important;
-        font-size: 0.9rem !important;
-    }
-}
-
-/* ============================================================
-   КРАСИВОЕ ВЫПАДАЮЩЕЕ МЕНЮ (MOBILE NAVIGATION)
-   ============================================================ */
-@media (max-width: 1100px) {
-    /* Само меню превращаем в карточку */
+    /* Выпадающее меню снизу (Bottom Sheet) */
     .nav-links {
         display: flex !important;
         flex-direction: column;
+        position: fixed !important;
+        top: auto !important;
+        bottom: calc(85px + env(safe-area-inset-bottom, 0px)) !important;
+        left: 12px !important;
+        right: 12px !important;
+        width: auto !important;
+        max-height: 70vh;
+        overflow-y: auto;
         
-        /* Позиционируем под шапкой с отступами по бокам */
-        position: absolute !important;
-        top: calc(100% + 8px) !important;
-        left: 0 !important;
-        right: 0 !important; /* Растягиваем ровно по ширине шапки */
-        width: auto !important; 
-        
-        /* Оформление: магия и стекло */
-        background: rgba(14, 11, 22, 0.95) !important;
+        background: rgba(14, 11, 22, 0.98) !important;
         backdrop-filter: blur(20px) !important;
         -webkit-backdrop-filter: blur(20px) !important;
-        border: 1px solid rgba(180, 138, 217, 0.25) !important;
-        border-radius: 16px !important;
-        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6), 0 0 20px rgba(180, 138, 217, 0.1) !important;
-        
-        padding: 1rem !important;
-        gap: 0.3rem !important; /* Уменьшаем расстояние между ссылками */
-        
-        /* Начальное состояние для анимации */
+        border: 1px solid var(--border) !important;
+        border-radius: 20px !important;
+        box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.6) !important;
+        padding: 1.5rem !important;
+        gap: 0.3rem !important;
+
+        transform: translateY(20px) !important; 
         opacity: 0;
         visibility: hidden;
-        transform: translateY(-10px);
-        transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
         pointer-events: none;
+        transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
     }
 
-    /* Светлая тема для меню */
     body.light .nav-links {
-        background: rgba(240, 235, 245, 0.95) !important;
-        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15) !important;
+        background: rgba(240, 235, 245, 0.98) !important;
+        box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.15) !important;
     }
 
-    /* Состояние, когда меню открыто */
     .nav-links.open {
+        transform: translateY(0) !important;
         opacity: 1;
         visibility: visible;
-        transform: translateY(0);
         pointer-events: auto;
     }
 
-    /* Стилизация ссылок внутри меню */
     nav a {
         padding: 0.6rem 1rem !important;
-        border-bottom: none !important; /* Убираем старые полосы */
+        border-bottom: none !important;
         border-radius: 10px !important;
         font-size: 0.95rem !important;
         transition: background 0.2s, color 0.2s, padding-left 0.2s !important;
     }
 
-    /* Эффект при наведении/нажатии на ссылку */
     nav a:hover, nav a:active {
         background: var(--accent-glow) !important;
         color: var(--accent) !important;
-        padding-left: 1.2rem !important; /* Легкий сдвиг вправо */
+        padding-left: 1.2rem !important;
     }
 
-    /* Активная ссылка */
-    nav a.active {
-        color: var(--accent) !important;
-        font-weight: 600;
-    }
+    nav a.active { color: var(--accent) !important; font-weight: 600; }
 
-    /* Кнопка "Войти" и переключатель языка */
     .auth-btn {
-        margin-top: 0.5rem !important;
+        width: 100%;
+        padding: 0.6rem 1rem;
+        margin: 0.5rem 0 0;
+        text-align: center;
         background: var(--accent-glow) !important;
         color: var(--accent) !important;
         border: 1px solid var(--border) !important;
     }
-    .auth-btn:hover {
-        background: var(--accent) !important;
-        color: #fff !important;
-    }
+    .auth-btn:hover { background: var(--accent) !important; color: #fff !important; }
 
     .lang-switch {
         margin: 0.5rem 0 0 0 !important;
@@ -1588,133 +1231,110 @@ body.has-bottom-nav .container {
     }
 }
 
-/* ============================================================
-   ДИЗАЙН ДЛЯ НОВОСТЕЙ (ЗАГОЛОВОК И ПУСТОЕ СОСТОЯНИЕ)
-   ============================================================ */
-.news-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    margin-bottom: 1.2rem;
-}
-
-.news-all-link {
-    font-size: 0.85rem;
-    color: var(--accent);
-    font-weight: 500;
-    transition: opacity 0.3s;
-}
-.news-all-link:hover {
-    opacity: 0.7;
-}
-
-/* Стильная заглушка, если новостей нет */
-.news-empty {
-    grid-column: 1 / -1; /* Растягиваем на всю ширину сетки */
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 2.5rem 1.5rem;
-    background: rgba(18, 15, 28, 0.3);
-    border: 1px dashed var(--border); /* Пунктирная рамка */
-    border-radius: var(--radius);
-    color: var(--text-muted);
-}
-
-.news-empty svg {
-    width: 32px;
-    height: 32px;
-    stroke: var(--accent);
-    opacity: 0.5;
-    margin-bottom: 1rem;
-}
-
-.news-empty p {
-    font-size: 0.9rem;
-    max-width: 400px;
-    margin: 0;
-    line-height: 1.5;
-}
-
+/* --- Мобильные (до 700px) --- */
 @media (max-width: 700px) {
-    .news-header h2 {
-        font-size: 1.3rem !important;
-    }
-    .news-empty {
-        padding: 2rem 1rem;
-    }
-}
+    header h1 { font-size: 1.1rem !important; letter-spacing: 0.1em !important; }
+    .content, .container { padding: 5.5rem 1rem 2rem !important; }
+    .grid, .cards-grid { grid-template-columns: 1fr; }
+    .trait-grid { grid-template-columns: 1fr; }
+    .breadcrumbs { font-size: 0.75rem; }
+    .filter-wrap { gap: 0.4rem; }
+    .filter-btn { font-size: 0.75rem; padding: 0.3rem 1rem; }
 
-/* ============================================================
-   ГАРМОНИЯ НАВИГАЦИИ НА МОБИЛЬНЫХ (БЕЗ ДУБЛЕЙ)
-   ============================================================ */
-@media (max-width: 1100px) {
-    /* 1. Прячем бургер в верхней панели, так как он теперь внизу */
-    .nav-toggle {
-        display: none !important;
-    }
-    
-    /* Центрируем логотип в верхней панели, так как справа пусто */
+    /* 1. ВЕРХНЯЯ ПАНЕЛЬ: Парящая и тонкая */
     nav#mainNav {
-        justify-content: center !important;
+        top: 10px !important; left: 10px !important; right: 10px !important;
+        width: auto !important; border-radius: 16px !important;
+        padding: 8px 16px !important; border: 1px solid var(--border) !important;
+        background: rgba(14, 11, 22, 0.85) !important; backdrop-filter: blur(12px) !important;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4) !important;
     }
-    .nav-logo {
-        margin-right: 0 !important;
+    body.light nav#mainNav { background: rgba(240, 235, 245, 0.9) !important; }
+
+    /* 2. Скрываем лишнее (Тема, TOC) */
+    .theme-toggle { display: none !important; }
+    .toc-fab, .toc-panel { display: none !important; }
+
+    /* 3. Заголовки и Hero */
+    .hero { padding: 1rem 0 2rem !important; }
+    .hero h1 { font-size: 2.4rem !important; }
+    .section-title { font-size: 1.3rem !important; margin-top: 1.5rem !important; }
+    .nav-logo { font-size: 1rem !important; }
+
+    /* 4. Карточки */
+    .card, .card-link, .quote-block {
+        backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+        background: linear-gradient(145deg, rgba(22, 18, 32, 0.9), rgba(14, 11, 22, 0.95)) !important;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4) !important; border: none !important; transform: none !important;
+    }
+    body.light .card, body.light .card-link, body.light .quote-block {
+        background: linear-gradient(145deg, rgba(255, 255, 255, 0.95), rgba(240, 235, 245, 0.9)) !important;
+    }
+    .cards-grid { gap: 0.8rem !important; margin-top: 1rem !important; }
+    .quote-block { padding: 1.2rem !important; margin: 1.5rem 0 !important; font-size: 0.9rem !important; }
+
+    /* 5. Кнопка наверх */
+    #backToTop {
+        bottom: calc(6rem + env(safe-area-inset-bottom, 0px)) !important;
+        right: 1rem !important; width: 36px !important; height: 36px !important;
+        font-size: 1rem !important; opacity: 0.8 !important;
     }
 
-    /* 2. Опускаем выпадающее меню вниз экрана (эффект Bottom Sheet) */
-    .nav-links {
+    /* 6. НИЖНЯЯ НАВИГАЦИЯ (БАЗА) */
+    .bottom-nav {
+        display: flex !important;
         position: fixed !important;
-        top: auto !important; /* Отменяем привязку к верху */
-        bottom: calc(85px + env(safe-area-inset-bottom, 0px)) !important; /* Над нижней панелью */
+        top: auto !important;
+        bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
         left: 12px !important;
         right: 12px !important;
         width: auto !important;
-        max-height: 70vh; /* Чтобы не улетало за верх экрана */
-        overflow-y: auto;
-        
-        /* Анимация выезда снизу вверх */
-        transform: translateY(20px) !important; 
-        opacity: 0;
-        visibility: hidden;
-        pointer-events: none;
-        transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
-        
-        /* Красивое оформление */
-        background: rgba(14, 11, 22, 0.98) !important;
-        border: 1px solid var(--border) !important;
+        height: auto !important;
+        z-index: 9999 !important; /* Повышенный приоритет */
+        background: rgba(14, 11, 22, 0.95) !important;
+        backdrop-filter: blur(16px) !important; -webkit-backdrop-filter: blur(16px) !important;
+        border: 1px solid rgba(180, 138, 217, 0.3) !important;
         border-radius: 20px !important;
-        box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.6) !important;
-        padding: 1.5rem !important;
-    }
-
-    body.light .nav-links {
-        background: rgba(240, 235, 245, 0.98) !important;
-        box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.15) !important;
-    }
-
-    /* Состояние "Открыто" */
-    .nav-links.open {
-        transform: translateY(0) !important;
-        opacity: 1;
-        visibility: visible;
-        pointer-events: auto;
-    }
-}
-
-/* Делаем иконки в нижней панели чуть меньше, чтобы 5 штук поместились */
-@media (max-width: 700px) {
-    .bottom-nav a svg {
-        width: 20px;
-        height: 20px;
-    }
-    .bottom-nav a span {
-        font-size: 0.6rem !important; /* Чуть уменьшили текст */
-    }
-    .bottom-nav {
-        justify-content: space-between !important;
         padding: 6px 10px !important;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), 0 0 15px rgba(180, 138, 217, 0.1) !important;
+        justify-content: space-between !important; align-items: center !important;
+        flex-wrap: nowrap !important;
     }
+
+    body.light .bottom-nav {
+        background: rgba(240, 235, 245, 0.95) !important;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12) !important;
+    }
+
+    .bottom-nav a {
+        display: flex !important; flex-direction: column !important;
+        align-items: center !important; justify-content: center !important;
+        gap: 4px !important; flex: 1 !important; padding: 4px 2px !important;
+        border-radius: 12px !important; color: var(--text-muted) !important;
+        text-decoration: none !important; font-size: 0.6rem !important; font-weight: 500 !important;
+        border: none !important; background: transparent !important;
+        transition: background 0.15s, transform 0.1s, color 0.2s !important;
+    }
+
+    .bottom-nav a::after { display: none !important; }
+    .bottom-nav a:active { transform: scale(0.94) !important; }
+
+    .bottom-nav a.active { color: var(--accent) !important; background: transparent !important; }
+    
+    .bottom-nav a.active svg {
+        filter: drop-shadow(0 0 6px var(--accent-glow));
+        transform: translateY(-2px);
+    }
+
+    .bottom-nav a svg { width: 20px; height: 20px; transition: all 0.3s ease; }
+
+    /* 7. Отступы для контента */
+    body.has-bottom-nav .content,
+    body.has-bottom-nav .container {
+        padding-bottom: calc(8rem + env(safe-area-inset-bottom, 0px)) !important;
+    }
+
+    /* 8. Поиск */
+    .search-wrap { margin-bottom: 1.5rem !important; }
+    .search-input { padding: 0.6rem 1.2rem !important; font-size: 0.9rem !important; }
 }
