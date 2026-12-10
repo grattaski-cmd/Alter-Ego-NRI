@@ -1646,3 +1646,75 @@ body.has-bottom-nav .container {
         padding: 2rem 1rem;
     }
 }
+
+/* ============================================================
+   ГАРМОНИЯ НАВИГАЦИИ НА МОБИЛЬНЫХ (БЕЗ ДУБЛЕЙ)
+   ============================================================ */
+@media (max-width: 1100px) {
+    /* 1. Прячем бургер в верхней панели, так как он теперь внизу */
+    .nav-toggle {
+        display: none !important;
+    }
+    
+    /* Центрируем логотип в верхней панели, так как справа пусто */
+    nav#mainNav {
+        justify-content: center !important;
+    }
+    .nav-logo {
+        margin-right: 0 !important;
+    }
+
+    /* 2. Опускаем выпадающее меню вниз экрана (эффект Bottom Sheet) */
+    .nav-links {
+        position: fixed !important;
+        top: auto !important; /* Отменяем привязку к верху */
+        bottom: calc(85px + env(safe-area-inset-bottom, 0px)) !important; /* Над нижней панелью */
+        left: 12px !important;
+        right: 12px !important;
+        width: auto !important;
+        max-height: 70vh; /* Чтобы не улетало за верх экрана */
+        overflow-y: auto;
+        
+        /* Анимация выезда снизу вверх */
+        transform: translateY(20px) !important; 
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+        
+        /* Красивое оформление */
+        background: rgba(14, 11, 22, 0.98) !important;
+        border: 1px solid var(--border) !important;
+        border-radius: 20px !important;
+        box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.6) !important;
+        padding: 1.5rem !important;
+    }
+
+    body.light .nav-links {
+        background: rgba(240, 235, 245, 0.98) !important;
+        box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.15) !important;
+    }
+
+    /* Состояние "Открыто" */
+    .nav-links.open {
+        transform: translateY(0) !important;
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+    }
+}
+
+/* Делаем иконки в нижней панели чуть меньше, чтобы 5 штук поместились */
+@media (max-width: 700px) {
+    .bottom-nav a svg {
+        width: 20px;
+        height: 20px;
+    }
+    .bottom-nav a span {
+        font-size: 0.6rem !important; /* Чуть уменьшили текст */
+    }
+    .bottom-nav {
+        justify-content: space-between !important;
+        padding: 6px 10px !important;
+    }
+}
