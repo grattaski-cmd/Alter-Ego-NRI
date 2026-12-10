@@ -552,22 +552,33 @@ function loadScript(src) {
     var navLinks = document.getElementById('navLinks');
     if (!navLinks) return;
 
-    // 1. Создаем ссылку на Профиль (скрыта по умолчанию)
+    // Мгновенно проверяем память браузера (без запросов к серверу)
+    var hasSession = false;
+    for (var i = 0; i < localStorage.length; i++) {
+        if (localStorage.key(i).includes('auth-token')) {
+            hasSession = true;
+            break;
+        }
+    }
+
+    // 1. Ссылка на Профиль
     if (!document.getElementById('desktopProfileBtn')) {
         var profileLink = document.createElement('a');
         profileLink.href = 'profile.html';
         profileLink.id = 'desktopProfileBtn';
         profileLink.textContent = 'Профиль';
-        profileLink.className = 'auth-loading'; // Скрываем до проверки сессии
+        // Если есть сессия — показываем, если нет — скрываем (но место оставляем)
+        profileLink.style.visibility = hasSession ? 'visible' : 'hidden';
         navLinks.appendChild(profileLink);
     }
 
-    // 2. Создаем кнопку Войти/Выйти
+    // 2. Кнопка Войти/Выйти
     if (!document.getElementById('authBtn')) {
         var authBtn = document.createElement('button');
-        authBtn.className = 'auth-btn auth-loading'; // Скрываем до проверки
+        authBtn.className = 'auth-btn';
         authBtn.id = 'authBtn';
-        authBtn.textContent = 'Войти'; 
+        // Сразу ставим правильный текст, чтобы не было мерцания
+        authBtn.textContent = hasSession ? 'Выйти' : 'Войти';
         navLinks.appendChild(authBtn);
     }
 })();
