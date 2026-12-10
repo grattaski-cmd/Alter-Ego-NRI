@@ -114,29 +114,6 @@
     })();
 
     // ============================================================
-    // 6.1. ОТКРЫТИЕ МЕНЮ С НИЖНЕЙ ПАНЕЛИ
-    // ============================================================
-    (function() {
-        var mobileMenuBtn = document.getElementById('mobileMenuBtn');
-        var navLinksContainer = document.getElementById('navLinks');
-        if (!mobileMenuBtn || !navLinksContainer) return;
-
-        mobileMenuBtn.addEventListener('click', function(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            navLinksContainer.classList.toggle('open');
-        });
-
-        document.addEventListener('click', function(e) {
-            if (navLinksContainer.classList.contains('open')) {
-                if (!navLinksContainer.contains(e.target) && e.target !== mobileMenuBtn) {
-                    navLinksContainer.classList.remove('open');
-                }
-            }
-        });
-    })();
-
-    // ============================================================
     // 7. ПОИСК ПО САЙТУ
     // ============================================================
     (function() {
