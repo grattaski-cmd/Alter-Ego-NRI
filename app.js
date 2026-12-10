@@ -211,23 +211,27 @@
     });
 
     function updateUI() {
-        const authBtn = document.getElementById('authBtn');
-        if (currentUser) {
-            if (authBtn) {
-                authBtn.textContent = 'Выйти';
-                authBtn.classList.add('signed-in');
-            }
-        } else {
-            if (authBtn) {
-                authBtn.textContent = 'Войти';
-                authBtn.classList.remove('signed-in');
-            }
+    const authBtn = document.getElementById('authBtn');
+    const desktopProfileBtn = document.getElementById('desktopProfileBtn');
+    const nav = document.getElementById('mainNav');
+
+    if (currentUser) {
+        if (authBtn) {
+            authBtn.textContent = 'Выйти';
+            authBtn.classList.add('signed-in');
+        }
+        // На ПК показываем ссылку на профиль
+        if (desktopProfileBtn) {
+            desktopProfileBtn.style.display = 'inline-block';
+        }
+    } else {
+        if (authBtn) {
+            authBtn.textContent = 'Войти';
+            authBtn.classList.remove('signed-in');
+        }
+        // На ПК скрываем ссылку на профиль, если не вошли
+        if (desktopProfileBtn) {
+            desktopProfileBtn.style.display = 'none';
         }
     }
-
-    supabase.auth.getSession().then(({ data: { session } }) => {
-        currentUser = session?.user || null;
-        updateUI();
-    });
-
-})();
+}
