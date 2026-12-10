@@ -502,4 +502,24 @@
             link.classList.toggle('active', isEn);
         }
     });
+// ============================================================
+// 17. АВТОМАТИЧЕСКАЯ ВСТАВКА КНОПКИ "ВОЙТИ" В ШАПКУ
+// ============================================================
+(function() {
+    var navLinks = document.getElementById('navLinks');
+    if (!navLinks) return;
+
+    // Проверяем, есть ли уже кнопка (чтобы не дублировать на главной)
+    if (document.getElementById('authBtn')) return;
+
+    // Создаем кнопку
+    var authBtn = document.createElement('button');
+    authBtn.className = 'auth-btn';
+    authBtn.id = 'authBtn';
+    authBtn.textContent = 'Войти';
+
+    // Вставляем её в конец меню
+    navLinks.appendChild(authBtn);
+})();
+
 })();
