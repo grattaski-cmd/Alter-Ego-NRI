@@ -1505,3 +1505,25 @@ a:active { opacity: 0.7; }
         justify-content: center !important;
     }
 }
+
+/* ============================================================
+   КНОПКА ВХОДА НА ПК (ДЕЛАЕМ ЗАМЕТНОЙ)
+   ============================================================ */
+@media (min-width: 1101px) {
+    .auth-btn {
+        background: var(--accent) !important; /* Делаем фон ярким */
+        color: #fff !important; /* Белый текст */
+        border: none !important;
+        padding: 0.5rem 1.4rem !important;
+        font-size: 0.9rem !important;
+        margin-left: 1rem !important; /* Отделяем от языка */
+        font-weight: 600 !important;
+        box-shadow: 0 4px 15px rgba(180, 138, 217, 0.4) !important; /* Магическое свечение */
+        transition: all 0.3s ease !important;
+    }
+
+    .auth-btn:hover {
+        transform: translateY(-2px) !important;
+        box-shadow: 0 6px 20px rgba(180, 138, 217, 0.6) !important;
+    }
+}
