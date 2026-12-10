@@ -2,19 +2,23 @@
 (function() {
     'use strict';
 
-    // 1. Защита, если Supabase не загрузился
-    if (!window.supabase) {
-        console.error('[Alter-Ego] Supabase не загрузился.');
-        return;
-    }
+    if (!window.supabase) return;
 
-    // 2. Инициализация клиента
     const supabase = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
     let currentUser = null;
     let isRegisterMode = false;
 
     // ============================================================
-    // АВТОМАТИЧЕСКАЯ ВСТАВКА МОДАЛЬНОГО ОКНА В HTML
+    // ОПРЕДЕЛЯЕМ БАЗОВЫЙ ПУТЬ (чтобы работало и в корне, и в папке /en/)
+    // ============================================================
+    let currentPath = window.location.pathname;
+    let dirPath = currentPath.substring(0, currentPath.lastIndexOf('/') + 1);
+    // Если мы в папке en, возвращаемся на уровень выше, чтобы найти confirm.html и profile.html
+    let rootPath = dirPath.includes('/en/') ? dirPath.replace('en/', '') : dirPath;
+    let rootUrl = window.location.origin + rootPath;
+
+    // ============================================================
+    // АВТОМАТИЧЕСКАЯ ВСТАВКА МОДАЛЬНОГО ОКНА
     // ============================================================
     function injectAuthModal() {
         if (document.getElementById('authModal')) return;
@@ -25,7 +29,7 @@
                     <button class="auth-modal-close" id="authModalClose">&times;</button>
                     
                     <h2 class="auth-modal-title" id="authModalTitle">Вход в систему</h2>
-                    <p class="auth-modal-desc" id="authModalDesc">Войдите, чтобы создавать персонажей и оставлять комментарии.</p>
+                    <p class="auth-modal-desc" id="authModalDesc">Войдите, чтобы создавать персонажей.</p>
 
                     <form id="authForm">
                         <div class="auth-input-group">
@@ -51,13 +55,8 @@
         `;
         document.body.insertAdjacentHTML('beforeend', modalHTML);
     }
-
-    // Вызываем вставку сразу при загрузке
     injectAuthModal();
 
-    // ============================================================
-    // ЛОГИКА МОДАЛЬНОГО ОКНА
-    // ============================================================
     const authModal = document.getElementById('authModal');
     const authModalClose = document.getElementById('authModalClose');
     const authForm = document.getElementById('authForm');
@@ -101,20 +100,17 @@
         authError.style.display = 'none';
     }
 
-    // Обработчики кнопок окна
     authModalClose?.addEventListener('click', closeAuthModal);
     authSwitchLink?.addEventListener('click', (e) => {
         e.preventDefault();
         setAuthMode(!isRegisterMode);
     });
-
-    // Закрытие по клику на темный фон
     authModal?.addEventListener('click', (e) => {
         if (e.target === authModal) closeAuthModal();
     });
 
     // ============================================================
-    // ОБРАБОТКА ОТПРАВКИ ФОРМЫ (ВХОД / РЕГИСТРАЦИЯ)
+    // ОТПРАВКА ФОРМЫ (ВХОД / РЕГИСТРАЦИЯ)
     // ============================================================
     authForm?.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -128,26 +124,23 @@
         let errorMsg = '';
 
         if (isRegisterMode) {
-            // РЕГИСТРАЦИЯ
             const { error } = await supabase.auth.signUp({ 
                 email, 
                 password,
                 options: {
-                    // Сюда Supabase перенаправит после клика по ссылке в письме
-                    emailRedirectTo: window.location.origin + window.location.pathname.replace('index.html', '') + 'confirm.html'
+                    // Ссылка для подтверждения теперь всегда ведет в корень сайта
+                    emailRedirectTo: rootUrl + 'confirm.html'
                 }
             });
             
             if (error) {
                 errorMsg = 'Ошибка: ' + error.message;
             } else {
-                // УСПЕХ! Показываем красивый экран "Проверьте почту"
                 authModalTitle.textContent = 'Письмо отправлено';
                 authModalDesc.style.display = 'none';
                 authForm.style.display = 'none';
                 authSwitchLink.parentElement.style.display = 'none';
                 
-                // Вставляем конвертик и текст
                 const successHTML = `
                     <div class="auth-success-state">
                         <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5">
@@ -162,7 +155,6 @@
                 
                 document.getElementById('closeSuccessBtn').onclick = () => {
                     closeAuthModal();
-                    // Возвращаем форму в исходное состояние для следующих входов
                     setTimeout(() => {
                         authForm.style.display = 'block';
                         authModalDesc.style.display = 'block';
@@ -174,7 +166,6 @@
                 };
             }
         } else {
-            // ВХОД
             const { error } = await supabase.auth.signInWithPassword({ email, password });
             if (error) errorMsg = 'Ошибка: Неверный email или пароль.';
             else closeAuthModal();
@@ -189,7 +180,7 @@
     });
 
     // ============================================================
-    // ОТСЛЕЖИВАНИЕ КЛИКОВ ПО КНОПКАМ ВХОДА (ДЕЛЕГИРОВАНИЕ)
+    // ОТСЛЕЖИВАНИЕ КЛИКОВ ПО КНОПКАМ ВХОДА И ПРОФИЛЯ
     // ============================================================
     document.addEventListener('click', (e) => {
         const authBtn = e.target.closest('#authBtn');
@@ -203,15 +194,16 @@
         if (profileBtn) {
             e.preventDefault();
             if (!currentUser) {
-                openAuthModal(); // Если не вошли, просим войти
+                openAuthModal();
             } else {
-                window.location.href = 'profile.html'; // Переход в профиль
+                // Переход в профиль также адаптирован под любую папку
+                window.location.href = rootUrl + 'profile.html';
             }
         }
     });
 
     // ============================================================
-    // СОСТОЯНИЕ ПОЛЬЗОВАТЕЛЯ (ОБНОВЛЕНИЕ ИНТЕРФЕЙСА)
+    // СОСТОЯНИЕ ПОЛЬЗОВАТЕЛЯ
     // ============================================================
     supabase.auth.onAuthStateChange((_event, session) => {
         currentUser = session?.user || null;
@@ -220,7 +212,6 @@
 
     function updateUI() {
         const authBtn = document.getElementById('authBtn');
-        
         if (currentUser) {
             if (authBtn) {
                 authBtn.textContent = 'Выйти';
@@ -234,59 +225,9 @@
         }
     }
 
-    // Проверяем сессию при загрузке
     supabase.auth.getSession().then(({ data: { session } }) => {
         currentUser = session?.user || null;
         updateUI();
     });
-
-    // ============================================================
-    // КОММЕНТАРИИ
-    // ============================================================
-    async function loadComments() {
-        const commentsList = document.getElementById('comments-list');
-        if (!commentsList) return;
-
-        const { data, error } = await supabase
-            .from('comments')
-            .select('*')
-            .order('created_at', { ascending: false });
-
-        if (error) {
-            commentsList.innerHTML = '<p class="comment-empty">Ошибка загрузки.</p>';
-            return;
-        }
-        if (!data.length) {
-            commentsList.innerHTML = '<p class="comment-empty">Пока нет комментариев. Будьте первым!</p>';
-            return;
-        }
-        commentsList.innerHTML = data.map(c => `
-            <div class="comment-item">
-                <span class="comment-author">${c.author_email || 'Аноним'}</span>
-                <span class="comment-date">${new Date(c.created_at).toLocaleString('ru-RU')}</span>
-                <p>${c.content}</p>
-            </div>
-        `).join('');
-    }
-
-    const commentForm = document.getElementById('comment-form');
-    commentForm?.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const content = document.getElementById('comment-text').value.trim();
-        if (!content || !currentUser) return;
-
-        const { error } = await supabase.from('comments').insert({
-            content,
-            author_email: currentUser.email,
-            user_id: currentUser.id
-        });
-        if (error) alert('Ошибка: ' + error.message);
-        else {
-            document.getElementById('comment-text').value = '';
-            loadComments();
-        }
-    });
-
-    loadComments();
 
 })();
