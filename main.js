@@ -1,6 +1,55 @@
 (function() {
     'use strict';
 
+// ============================================================
+// 0. УМНЫЙ ЗАГРУЗЧИК СКРИПТОВ (подтягивает всё сам)
+// ============================================================
+(function() {
+    function loadScript(src) {
+        return new Promise((resolve, reject) => {
+            // Если такой скрипт уже есть на странице — не дублируем
+            if (document.querySelector('script[src="' + src + '"]')) {
+                resolve();
+                return;
+            }
+            const s = document.createElement('script');
+            s.src = src;
+            s.onload = resolve;
+            s.onerror = () => reject(new Error('Не удалось загрузить: ' + src));
+            document.head.appendChild(s);
+        });
+    }
+
+    // Определяем, в какой папке мы находимся (корень или /en/)
+    const isEn = window.location.pathname.includes('/en/');
+    const base = isEn ? '../' : '';
+
+    async function bootstrap() {
+        try {
+            // 1. Supabase (если ещё нет)
+            if (!window.supabase) {
+                await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2');
+            }
+            // 2. Ключи
+            if (!window.SUPABASE_URL) {
+                await loadScript(base + 'config.js');
+            }
+            // 3. Логика входа и комментариев
+            if (!window.__appJsLoaded) {
+                await loadScript(base + 'app.js');
+            }
+            // 4. Новости (только если на странице есть контейнер для них)
+            if (document.getElementById('news-container') && !window.__newsJsLoaded) {
+                await loadScript(base + 'news.js');
+            }
+        } catch (err) {
+            console.error('[Загрузчик]', err);
+        }
+    }
+
+    bootstrap();
+})();
+
     // ============================================================
     // 1. ТЕМА (светлая/тёмная)
     // ============================================================
