@@ -1192,63 +1192,81 @@ a:active { opacity: 0.7; }
     .filter-wrap { gap: 0.4rem; }
     .filter-btn { font-size: 0.75rem; padding: 0.3rem 1rem; }
 
-    /* --- НОВОЕ: нижняя навигация --- */
-    .bottom-nav {
-        display: flex;
-        position: fixed;
-        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-        left: 12px;
-        right: 12px;
-        z-index: 500;
-        background: rgba(14, 11, 22, 0.85);
-        backdrop-filter: blur(16px);
-        -webkit-backdrop-filter: blur(16px);
-        border: 1px solid var(--border);
-        border-radius: 20px;
-        padding: 8px 4px;
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
-        justify-content: space-around;
-        align-items: center;
-    }
-    body.light .bottom-nav {
-        background: rgba(240, 235, 245, 0.9);
-        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
-    }
-    .bottom-nav a {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 3px;
-        min-height: 48px;
-        min-width: 56px;
-        padding: 4px 8px;
-        border-radius: 12px;
-        color: var(--text-muted);
-        text-decoration: none;
-        font-size: 0.7rem;
-        font-weight: 500;
-        transition: background 0.15s, transform 0.1s, color 0.2s;
-    }
-    .bottom-nav a:active { transform: scale(0.94); }
-    .bottom-nav a.active {
-        color: var(--accent);
-        background: var(--accent-glow);
-    }
-    .bottom-nav a span:first-child {
-        font-size: 1.15rem;
-        line-height: 1;
-    }
+    /* --- НОВОЕ: нижняя навигация (ИСПРАВЛЕННАЯ) --- */
+.bottom-nav {
+    display: flex !important;
+    position: fixed !important;
+    top: auto !important; /* Важно! Перебивает старое правило nav { top: 0 } */
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+    left: 12px !important;
+    right: 12px !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 60px !important;
+    z-index: 500 !important;
+    background: rgba(14, 11, 22, 0.85) !important;
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 20px !important;
+    padding: 6px 4px !important;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5) !important;
+    justify-content: space-around !important;
+    align-items: center !important;
+    flex-wrap: nowrap !important; /* Запрещаем перенос строк */
+}
 
-    /* Поднимаем FAB-кнопки, чтобы не перекрывались с панелью */
-    body.has-bottom-nav #backToTop {
-        bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
-    }
-    body.has-bottom-nav .toc-fab {
-        bottom: calc(9rem + env(safe-area-inset-bottom, 0px));
-    }
-    body.has-bottom-nav .content,
-    body.has-bottom-nav .container {
-        padding-bottom: calc(7rem + env(safe-area-inset-bottom, 0px));
-    }
+body.light .bottom-nav {
+    background: rgba(240, 235, 245, 0.9) !important;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12) !important;
+}
+
+.bottom-nav a {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 3px !important;
+    flex: 1 !important; /* Равномерно распределяет кнопки */
+    padding: 4px 8px !important;
+    border-radius: 12px !important;
+    color: var(--text-muted) !important;
+    text-decoration: none !important;
+    font-size: 0.7rem !important; /* Жёстко задаём маленький шрифт */
+    line-height: 1.2 !important;
+    font-weight: 500 !important;
+    border-bottom: none !important; /* Убираем нижнюю рамку от старых стилей */
+    background: transparent !important;
+    transition: background 0.15s, transform 0.1s, color 0.2s !important;
+}
+
+/* Отключаем старую анимацию подчёркивания */
+.bottom-nav a::after {
+    display: none !important;
+}
+
+.bottom-nav a:active {
+    transform: scale(0.94) !important;
+}
+
+.bottom-nav a.active {
+    color: var(--accent) !important;
+    background: var(--accent-glow) !important;
+}
+
+.bottom-nav a span:first-child {
+    font-size: 1.15rem !important;
+    line-height: 1 !important;
+}
+
+/* Отступы для контента, чтобы панель не перекрывала текст */
+body.has-bottom-nav .content,
+body.has-bottom-nav .container {
+    padding-bottom: calc(8rem + env(safe-area-inset-bottom, 0px)) !important;
+}
+body.has-bottom-nav #backToTop {
+    bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px)) !important;
+}
+body.has-bottom-nav .toc-fab {
+    bottom: calc(9rem + env(safe-area-inset-bottom, 0px)) !important;
 }
