@@ -118,11 +118,11 @@ supabase.auth.onAuthStateChange((event, session) => {
         }
 
         // 3. КНОПКА СОЗДАНИЯ
-        if (createBtn) {
-            createBtn.addEventListener('click', () => {
-                alert('Тут скоро появится чек-лист создания персонажа! (Этап 3)');
-            });
-        }
+if (createBtn) {
+    createBtn.addEventListener('click', () => {
+        window.location.href = 'create-character.html';
+    });
+}
 
         // 4. ЗАГРУЗКА ПЕРСОНАЖЕЙ
         loadCharacters(user.id);
