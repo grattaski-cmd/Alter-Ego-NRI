@@ -1371,3 +1371,60 @@ a:active { opacity: 0.7; }
         z-index: 99999 !important;
     }
 }
+
+/* ============================================================
+   ИДЕАЛЬНОЕ ВЫПАДАЮЩЕЕ МЕНЮ (ИСПРАВЛЕНИЕ СЕТКИ)
+   ============================================================ */
+@media (max-width: 1100px) {
+    /* 1. Заставляем меню быть строго в один столбик */
+    .nav-links {
+        display: flex !important;
+        flex-direction: column !important;
+        flex-wrap: nowrap !important; /* Запрещаем перенос на вторую колонку */
+        align-items: stretch !important; /* Растягиваем все элементы на всю ширину */
+        gap: 0.2rem !important; /* Маленький отступ между ссылками */
+        overflow-x: hidden !important; /* Убираем горизонтальную прокрутку */
+        padding: 1rem !important;
+    }
+
+    /* 2. Делаем ссылки ровными, широкими и аккуратными */
+    .nav-links a {
+        display: block !important;
+        width: 100% !important; /* Ссылка занимает всю ширину */
+        text-align: left !important;
+        padding: 0.8rem 1rem !important;
+        box-sizing: border-box !important; /* Чтобы padding не расширял ссылку */
+        border-radius: 10px !important;
+        background: transparent !important;
+    }
+
+    /* 3. Центрируем переключатель языка RU/EN */
+    .lang-switch {
+        display: flex !important;
+        width: 100% !important;
+        justify-content: center !important;
+        margin: 0.5rem 0 !important;
+        padding: 0.8rem 0 !important;
+        border-left: none !important;
+        border-top: 1px solid var(--border) !important;
+        box-sizing: border-box !important;
+    }
+
+    /* 4. Делаем кнопку "Войти" красивой и на всю ширину */
+    .auth-btn {
+        display: block !important;
+        width: 100% !important;
+        padding: 0.8rem !important;
+        margin: 0 !important;
+        box-sizing: border-box !important;
+        text-align: center !important;
+        background: var(--accent-glow) !important;
+        color: var(--accent) !important;
+        border: 1px solid var(--border) !important;
+    }
+
+    /* Убираем старые эффекты подчеркивания */
+    .nav-links a::after {
+        display: none !important;
+    }
+}
