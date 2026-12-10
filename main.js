@@ -87,30 +87,56 @@
     })();
 
     // ============================================================
-.   // 6.1. ОТКРЫТИЕ МЕНЮ С НИЖНЕЙ ПАНЕЛИ
-// ============================================================
-(function() {
-    var mobileMenuBtn = document.getElementById('mobileMenuBtn');
-    var navLinksContainer = document.getElementById('navLinks');
-    var nav = document.getElementById('mainNav');
-    
-    if (!mobileMenuBtn || !navLinksContainer) return;
-
-    mobileMenuBtn.addEventListener('click', function(e) {
-        e.preventDefault();
-        e.stopPropagation();
-        navLinksContainer.classList.toggle('open');
-    });
-
-    // Закрываем меню при клике вне его области
-    document.addEventListener('click', function(e) {
-        if (navLinksContainer.classList.contains('open')) {
-            if (!navLinksContainer.contains(e.target) && e.target !== mobileMenuBtn) {
+    // 6. БУРГЕР-МЕНЮ (ВЕРХНЕЕ)
+    // ============================================================
+    (function() {
+        var navToggle = document.getElementById('navToggle');
+        var navLinksContainer = document.getElementById('navLinks');
+        var nav = document.getElementById('mainNav');
+        if (!navToggle || !navLinksContainer || !nav) return;
+        navToggle.addEventListener('click', function(e) {
+            e.stopPropagation();
+            this.classList.toggle('active');
+            navLinksContainer.classList.toggle('open');
+        });
+        navLinksContainer.querySelectorAll('a').forEach(function(link) {
+            link.addEventListener('click', function() {
+                navToggle.classList.remove('active');
+                navLinksContainer.classList.remove('open');
+            });
+        });
+        document.addEventListener('click', function(e) {
+            if (!nav.contains(e.target)) {
+                navToggle.classList.remove('active');
                 navLinksContainer.classList.remove('open');
             }
-        }
-    });
-})(); ============================================================
+        });
+    })();
+
+    // ============================================================
+    // 6.1. ОТКРЫТИЕ МЕНЮ С НИЖНЕЙ ПАНЕЛИ
+    // ============================================================
+    (function() {
+        var mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        var navLinksContainer = document.getElementById('navLinks');
+        if (!mobileMenuBtn || !navLinksContainer) return;
+
+        mobileMenuBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            navLinksContainer.classList.toggle('open');
+        });
+
+        document.addEventListener('click', function(e) {
+            if (navLinksContainer.classList.contains('open')) {
+                if (!navLinksContainer.contains(e.target) && e.target !== mobileMenuBtn) {
+                    navLinksContainer.classList.remove('open');
+                }
+            }
+        });
+    })();
+
+    // ============================================================
     // 7. ПОИСК ПО САЙТУ
     // ============================================================
     (function() {
@@ -382,89 +408,78 @@
     })();
 
     // ============================================================
-// 14. СОЦИАЛЬНЫЕ ССЫЛКИ В ФУТЕРЕ (централизованно)
-// ============================================================
-(function() {
-    // Меняем по старому href — самый надёжный способ
-    var replacements = {
-        'https://t.me/yourchannel': 'https://t.me/blanche_fleur_space',
-        'https://t.me/blanche_fleur_space': 'https://t.me/blanche_fleur_space',
-        'https://boosty.to/yourpage': 'https://boosty.to/aimorwind',
-        'https://boosty.to/aimorwind': 'https://boosty.to/aimorwind',
-        
-        // ДОБАВИЛИ PATREON:
-        'https://patreon.com/yourpage': 'https://patreon.com/Alter_Ego_TTRPG',
-        'https://patreon.com/Alter_Ego_TTRPG': 'https://patreon.com/Alter_Ego_TTRPG'
-    };
+    // 14. СОЦИАЛЬНЫЕ ССЫЛКИ В ФУТЕРЕ (централизованно)
+    // ============================================================
+    (function() {
+        var replacements = {
+            'https://t.me/yourchannel': 'https://t.me/blanche_fleur_space',
+            'https://t.me/blanche_fleur_space': 'https://t.me/blanche_fleur_space',
+            'https://boosty.to/yourpage': 'https://boosty.to/aimorwind',
+            'https://boosty.to/aimorwind': 'https://boosty.to/aimorwind',
+            'https://patreon.com/yourpage': 'https://patreon.com/Alter_Ego_TTRPG',
+            'https://patreon.com/Alter_Ego_TTRPG': 'https://patreon.com/Alter_Ego_TTRPG'
+        };
 
-    document.querySelectorAll('.footer-socials a').forEach(function(a) {
-        var current = a.getAttribute('href') || '';
-        if (replacements[current]) {
-            a.href = replacements[current];
-        }
-    });
-})();
-
-// ============================================================
-// 15. АВТОМАТИЧЕСКАЯ ВСТАВКА НИЖНЕЙ ПАНЕЛИ (НА ВСЕ СТРАНИЦЫ)
-// ============================================================
-(function() {
-    // 1. Проверяем, есть ли уже панель на странице (чтобы не дублировать)
-    if (document.querySelector('.bottom-nav')) return;
-
-    // 2. Создаем HTML-код панели
-    const navHTML = `
-        <div class="bottom-nav" aria-label="Быстрая навигация">
-            <a href="index.html" data-page="index.html">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
-                <span>Главная</span>
-            </a>
-            <a href="races.html" data-page="races.html">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2z"></path><path d="M8 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0"></path><path d="M12 2a10 10 0 0 0 0 20"></path></svg>
-                <span>Расы</span>
-            </a>
-            <a href="lore.html" data-page="lore.html">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-                <span>Лор</span>
-            </a>
-            <a href="#" id="profileBtn">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                <span>Профиль</span>
-            </a>
-            <a href="#" id="mobileMenuBtn">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>
-                <span>Меню</span>
-            </a>
-        </div>
-    `;
-
-    // 3. Вставляем панель в конец страницы (в body)
-    document.body.insertAdjacentHTML('beforeend', navHTML);
-    
-    // 4. Добавляем класс на body, чтобы работали отступы из CSS
-    document.body.classList.add('has-bottom-nav');
-
-    // 5. Подсвечиваем активную страницу
-    let currentPage = window.location.pathname.split('/').pop();
-    if (currentPage === '' || currentPage === '/') currentPage = 'index.html';
-    
-    // Если мы в папке (например en/index.html), берем только последнее слово
-    document.querySelectorAll('.bottom-nav a[data-page]').forEach(link => {
-        if (link.getAttribute('data-page').toLowerCase() === currentPage.toLowerCase()) {
-            link.classList.add('active');
-        }
-    });
-
-    // 6. Логика открытия меню из нижней панели
-    const menuBtn = document.getElementById('mobileMenuBtn');
-    const navLinks = document.getElementById('navLinks');
-    if (menuBtn && navLinks) {
-        menuBtn.addEventListener('click', function(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            navLinks.classList.toggle('open');
+        document.querySelectorAll('.footer-socials a').forEach(function(a) {
+            var current = a.getAttribute('href') || '';
+            if (replacements[current]) {
+                a.href = replacements[current];
+            }
         });
-    }
-})();
+    })();
+
+    // ============================================================
+    // 15. АВТОМАТИЧЕСКАЯ ВСТАВКА НИЖНЕЙ ПАНЕЛИ (НА ВСЕ СТРАНИЦЫ)
+    // ============================================================
+    (function() {
+        if (document.querySelector('.bottom-nav')) return;
+
+        const navHTML = `
+            <div class="bottom-nav" aria-label="Быстрая навигация">
+                <a href="index.html" data-page="index.html">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                    <span>Главная</span>
+                </a>
+                <a href="races.html" data-page="races.html">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2z"></path><path d="M8 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0"></path><path d="M12 2a10 10 0 0 0 0 20"></path></svg>
+                    <span>Расы</span>
+                </a>
+                <a href="lore.html" data-page="lore.html">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                    <span>Лор</span>
+                </a>
+                <a href="#" id="profileBtn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                    <span>Профиль</span>
+                </a>
+                <a href="#" id="mobileMenuBtn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                    <span>Меню</span>
+                </a>
+            </div>
+        `;
+
+        document.body.insertAdjacentHTML('beforeend', navHTML);
+        document.body.classList.add('has-bottom-nav');
+
+        let currentPage = window.location.pathname.split('/').pop();
+        if (currentPage === '' || currentPage === '/') currentPage = 'index.html';
+        
+        document.querySelectorAll('.bottom-nav a[data-page]').forEach(link => {
+            if (link.getAttribute('data-page').toLowerCase() === currentPage.toLowerCase()) {
+                link.classList.add('active');
+            }
+        });
+
+        const menuBtn = document.getElementById('mobileMenuBtn');
+        const navLinks = document.getElementById('navLinks');
+        if (menuBtn && navLinks) {
+            menuBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                navLinks.classList.toggle('open');
+            });
+        }
+    })();
 
 })();
