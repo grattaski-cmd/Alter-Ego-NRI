@@ -1338,3 +1338,18 @@ a:active { opacity: 0.7; }
     .search-wrap { margin-bottom: 1.5rem !important; }
     .search-input { padding: 0.6rem 1.2rem !important; font-size: 0.9rem !important; }
 }
+
+@media (max-width: 1100px) {
+    .nav-links {
+        z-index: 99999 !important; /* Меню будет поверх всего */
+        display: flex !important; /* Всегда включено */
+    }
+    
+    .nav-links.open {
+        display: flex !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        transform: translateY(0) !important;
+        pointer-events: auto !important;
+    }
+}
