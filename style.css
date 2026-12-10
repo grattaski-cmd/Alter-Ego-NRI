@@ -1,5 +1,38 @@
 /* ============================================================
-   RESET & BASE
+   ALTER-EGO — СТИЛИ (объединённая версия без дублей)
+   Разделы:
+     1. Reset & Base
+     2. Тема (переменные)
+     3. Загрузочный экран
+     4. Фон и частицы
+     5. Скроллбар
+     6. Прогресс-бар и кнопка «наверх»
+     7. Навигация (+ auth-btn)
+     8. Хлебные крошки
+     9. Поиск
+    10. Контейнер
+    11. Кнопка темы
+    12. Заголовки секций
+    13. Hero
+    14. Карточки
+    15. Сетка
+    16. Цитата
+    17. Ссылка назад
+    18. Комментарии (НОВОЕ)
+    19. Подвал
+    20. Плавающее оглавление (TOC)
+    21. Нижняя навигация (НОВОЕ)
+    22. Анимация переключения темы
+    23. Микро-взаимодействия
+    24. Фильтры
+    25. Черты
+    26. Coming soon / Tips
+    27. Адаптив (media queries)
+   ============================================================ */
+
+
+/* ============================================================
+   1. RESET & BASE
    ============================================================ */
 * {
     margin: 0;
@@ -7,6 +40,26 @@
     box-sizing: border-box;
 }
 
+a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    min-height: 100vh;
+    overflow-x: hidden;
+    transition: background var(--transition), color var(--transition);
+    margin: 0;
+}
+
+
+/* ============================================================
+   2. ТЕМА (переменные)
+   ============================================================ */
 :root {
     --bg: #0a0815;
     --bg-card: rgba(18, 15, 28, 0.6);
@@ -35,24 +88,9 @@ body.light {
     --shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
 }
 
-body {
-    font-family: var(--font-body);
-    background: var(--bg);
-    color: var(--text);
-    line-height: 1.7;
-    min-height: 100vh;
-    overflow-x: hidden;
-    transition: background var(--transition), color var(--transition);
-    margin: 0;
-}
-
-a {
-    color: var(--accent);
-    text-decoration: none;
-}
 
 /* ============================================================
-   ЗАГРУЗОЧНЫЙ ЭКРАН
+   3. ЗАГРУЗОЧНЫЙ ЭКРАН
    ============================================================ */
 #loader {
     position: fixed;
@@ -98,8 +136,9 @@ a {
     50% { opacity: 1; }
 }
 
+
 /* ============================================================
-   ДИНАМИЧЕСКИЙ ГРАДИЕНТНЫЙ ФОН
+   4. ФОН И ЧАСТИЦЫ
    ============================================================ */
 #gradient-bg {
     position: fixed;
@@ -115,16 +154,28 @@ body.light #gradient-bg {
     background: radial-gradient(circle at 70% 40%, #f0ebe5, #f7f3ee 80%);
 }
 
+#particlesCanvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+}
+
+
 /* ============================================================
-   СКРОЛЛБАР
+   5. СКРОЛЛБАР
    ============================================================ */
 ::-webkit-scrollbar { width: 8px; }
 ::-webkit-scrollbar-track { background: var(--bg); }
 ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 10px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
 
+
 /* ============================================================
-   ПРОГРЕСС-БАР
+   6. ПРОГРЕСС-БАР И КНОПКА «НАВЕРХ»
    ============================================================ */
 #progressBar {
     position: fixed;
@@ -138,9 +189,6 @@ body.light #gradient-bg {
     box-shadow: 0 0 12px var(--accent-glow);
 }
 
-/* ============================================================
-   КНОПКА «НАВЕРХ»
-   ============================================================ */
 #backToTop {
     position: fixed;
     bottom: 2rem;
@@ -163,21 +211,9 @@ body.light #gradient-bg {
 #backToTop.visible { opacity: 1; pointer-events: auto; }
 #backToTop:hover { background: var(--accent); color: #fff; transform: scale(1.1); }
 
-/* ============================================================
-   ЧАСТИЦЫ
-   ============================================================ */
-#particlesCanvas {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 0;
-    pointer-events: none;
-}
 
 /* ============================================================
-   ШАПКА
+   7. НАВИГАЦИЯ (+ auth-btn)
    ============================================================ */
 header {
     text-align: center;
@@ -194,9 +230,6 @@ header h1 {
     text-transform: uppercase;
 }
 
-/* ============================================================
-   НАВИГАЦИЯ (fixed, glass)
-   ============================================================ */
 nav {
     position: fixed;
     top: 0;
@@ -243,30 +276,6 @@ body.light nav.scrolled {
     align-items: center;
 }
 
-.lang-switch {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.2rem;
-    margin-left: 0.35rem;
-    padding-left: 0.7rem;
-    border-left: 1px solid var(--border);
-}
-.lang-switch a {
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    padding: 0.12rem 0.55rem !important;
-    font-size: 0.72rem;
-    letter-spacing: 0.08em;
-    line-height: 1.4;
-}
-.lang-switch a::after {
-    display: none !important;
-}
-.lang-switch a.active {
-    background: var(--accent);
-    color: #fff !important;
-    border-color: var(--accent);
-}
 nav a {
     position: relative;
     color: var(--text-muted);
@@ -296,6 +305,56 @@ nav a.active::after {
     width: 100%;
 }
 
+.lang-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    margin-left: 0.35rem;
+    padding-left: 0.7rem;
+    border-left: 1px solid var(--border);
+}
+.lang-switch a {
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 0.12rem 0.55rem !important;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    line-height: 1.4;
+}
+.lang-switch a::after {
+    display: none !important;
+}
+.lang-switch a.active {
+    background: var(--accent);
+    color: #fff !important;
+    border-color: var(--accent);
+}
+
+/* --- НОВОЕ: кнопка входа в навигации --- */
+.auth-btn {
+    background: var(--accent-glow);
+    border: 1px solid var(--border);
+    color: var(--accent);
+    padding: 0.35rem 1rem;
+    border-radius: 60px;
+    font-family: var(--font-body);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin-left: 0.5rem;
+}
+.auth-btn:hover {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+    box-shadow: 0 0 20px var(--accent-glow);
+}
+.auth-btn.signed-in {
+    background: transparent;
+}
+
 .nav-toggle {
     display: none;
     flex-direction: column;
@@ -316,32 +375,9 @@ nav a.active::after {
 .nav-toggle.active span:nth-child(2) { opacity: 0; }
 .nav-toggle.active span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
 
-@media (max-width: 1100px) {
-    nav { padding: 0.6rem 1rem; }
-    .nav-toggle { display: flex; }
-    .nav-links {
-        display: none;
-        flex-direction: column;
-        position: absolute;
-        top: 100%;
-        left: 0;
-        width: 100%;
-        background: rgba(10, 8, 15, 0.98);
-        backdrop-filter: blur(12px);
-        padding: 1rem 1.5rem;
-        border-bottom: 1px solid var(--border);
-        gap: 0.5rem;
-    }
-    body.light .nav-links {
-        background: rgba(240, 235, 245, 0.98);
-    }
-    .nav-links.open { display: flex; }
-    nav a { padding: 0.5rem 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
-    nav a::after { display: none; }
-}
 
 /* ============================================================
-   ХЛЕБНЫЕ КРОШКИ
+   8. ХЛЕБНЫЕ КРОШКИ
    ============================================================ */
 .breadcrumbs {
     display: flex;
@@ -362,16 +398,15 @@ nav a.active::after {
     color: var(--text);
     text-decoration: underline;
 }
-.breadcrumbs .separator {
-    opacity: 0.4;
-}
+.breadcrumbs .separator { opacity: 0.4; }
 .breadcrumbs .current {
     color: var(--text);
     font-weight: 500;
 }
 
+
 /* ============================================================
-   ПОИСК
+   9. ПОИСК
    ============================================================ */
 .search-wrap {
     margin: 0 0 2rem 0;
@@ -401,8 +436,9 @@ nav a.active::after {
     background: var(--bg-nav);
 }
 
+
 /* ============================================================
-   ОСНОВНОЙ КОНТЕЙНЕР
+   10. КОНТЕЙНЕР
    ============================================================ */
 .content,
 .container {
@@ -411,10 +447,16 @@ nav a.active::after {
     padding: 7rem 1.5rem 3rem;
     position: relative;
     z-index: 1;
+    animation: fadeIn 0.8s ease;
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
+
 /* ============================================================
-   ТЕМА (кнопка переключения)
+   11. КНОПКА ТЕМЫ
    ============================================================ */
 .theme-toggle {
     position: fixed;
@@ -438,8 +480,9 @@ nav a.active::after {
 }
 .theme-toggle:hover { transform: scale(1.1) rotate(10deg); border-color: var(--accent); }
 
+
 /* ============================================================
-   ЗАГОЛОВКИ СЕКЦИЙ
+   12. ЗАГОЛОВКИ СЕКЦИЙ
    ============================================================ */
 .section-title {
     font-family: var(--font-heading);
@@ -465,8 +508,9 @@ nav a.active::after {
     margin-bottom: 1.5rem;
 }
 
+
 /* ============================================================
-   ГЕРОЙ (для главной)
+   13. HERO
    ============================================================ */
 .hero {
     text-align: center;
@@ -490,8 +534,9 @@ nav a.active::after {
     margin-bottom: 1.5rem;
 }
 
+
 /* ============================================================
-   КАРТОЧКИ-ССЫЛКИ (для главной)
+   14. КАРТОЧКИ
    ============================================================ */
 .cards-grid {
     display: grid;
@@ -543,9 +588,6 @@ nav a.active::after {
     margin: 0;
 }
 
-/* ============================================================
-   ОБЩИЕ КАРТОЧКИ
-   ============================================================ */
 .card {
     background: var(--bg-card);
     backdrop-filter: blur(8px);
@@ -600,8 +642,9 @@ nav a.active::after {
 }
 .card a:hover { gap: 8px; }
 
+
 /* ============================================================
-   СЕТКА
+   15. СЕТКА
    ============================================================ */
 .grid {
     display: grid;
@@ -610,8 +653,9 @@ nav a.active::after {
     margin-top: 1rem;
 }
 
+
 /* ============================================================
-   ЦИТАТА
+   16. ЦИТАТА
    ============================================================ */
 .quote-block {
     background: var(--bg-card);
@@ -650,8 +694,9 @@ nav a.active::after {
     font-size: 0.9rem;
 }
 
+
 /* ============================================================
-   ССЫЛКА НАЗАД
+   17. ССЫЛКА НАЗАД
    ============================================================ */
 .back-link {
     display: inline-flex;
@@ -665,8 +710,120 @@ nav a.active::after {
 }
 .back-link:hover { gap: 12px; text-decoration: underline; }
 
+
 /* ============================================================
-   ПОДВАЛ
+   18. КОММЕНТАРИИ (НОВОЕ)
+   ============================================================ */
+.comments-section {
+    margin: 3rem 0 2rem;
+    padding: 1.8rem 1.6rem;
+    background: var(--bg-card);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+}
+.comments-section .section-title { margin-top: 0; }
+
+.auth-status {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    padding: 0.8rem 1rem;
+    background: var(--bg-nav);
+    border-radius: 10px;
+    margin-bottom: 1.2rem;
+    backdrop-filter: blur(4px);
+}
+.auth-status strong { color: var(--text); }
+.auth-status a {
+    color: var(--accent);
+    font-weight: 600;
+    margin-left: 0.2rem;
+}
+.auth-status a:hover { text-decoration: underline; }
+
+.comment-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    margin-bottom: 1.8rem;
+}
+.comment-form textarea {
+    width: 100%;
+    padding: 0.9rem 1.1rem;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--bg-nav);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    line-height: 1.5;
+    resize: vertical;
+    min-height: 90px;
+    outline: none;
+    transition: border-color 0.3s, box-shadow 0.3s;
+    backdrop-filter: blur(4px);
+}
+.comment-form textarea::placeholder {
+    color: var(--text-muted);
+    opacity: 0.6;
+}
+.comment-form textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 4px var(--accent-glow);
+    background: var(--bg-card);
+}
+.comment-form button {
+    align-self: flex-end;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 0.6rem 1.6rem;
+    border-radius: 60px;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.3s;
+}
+.comment-form button:hover { box-shadow: 0 0 24px var(--accent-glow); }
+.comment-form button:active { transform: scale(0.96); }
+
+.comment-item {
+    padding: 1.1rem 0;
+    border-top: 1px solid var(--border);
+}
+.comment-item:first-child { border-top: none; }
+.comment-author {
+    font-weight: 600;
+    color: var(--accent);
+    font-size: 0.95rem;
+}
+.comment-date {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    opacity: 0.7;
+    margin-left: 0.4rem;
+}
+.comment-item p {
+    margin-top: 0.4rem;
+    color: var(--text);
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+.comment-empty {
+    color: var(--text-muted);
+    text-align: center;
+    padding: 1.5rem;
+    font-style: italic;
+    font-size: 0.9rem;
+}
+
+
+/* ============================================================
+   19. ПОДВАЛ
    ============================================================ */
 footer {
     margin-top: 4rem;
@@ -696,8 +853,9 @@ footer {
     fill: currentColor;
 }
 
+
 /* ============================================================
-   ПЛАВАЮЩЕЕ ОГЛАВЛЕНИЕ (TOC)
+   20. ПЛАВАЮЩЕЕ ОГЛАВЛЕНИЕ (TOC)
    ============================================================ */
 .toc-fab {
     position: fixed;
@@ -781,8 +939,15 @@ body.light .toc-panel {
     transform: translateX(4px);
 }
 
+
 /* ============================================================
-   АНИМАЦИЯ ПЕРЕКЛЮЧЕНИЯ ТЕМЫ
+   21. НИЖНЯЯ НАВИГАЦИЯ (НОВОЕ) — только на мобильных
+   ============================================================ */
+.bottom-nav { display: none; }
+
+
+/* ============================================================
+   22. АНИМАЦИЯ ПЕРЕКЛЮЧЕНИЯ ТЕМЫ
    ============================================================ */
 .theme-switching {
     animation: themeFade 0.3s ease;
@@ -793,46 +958,21 @@ body.light .toc-panel {
     100% { opacity: 1; }
 }
 
+
 /* ============================================================
-   МИКРО-ВЗАИМОДЕЙСТВИЯ (hover, focus, active)
+   23. МИКРО-ВЗАИМОДЕЙСТВИЯ
    ============================================================ */
 *:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
 }
-.btn:active {
-    transform: scale(0.96);
-}
-.card:active {
-    transform: scale(0.99) !important;
-}
-a:active {
-    opacity: 0.7;
-}
+.btn:active { transform: scale(0.96); }
+.card:active { transform: scale(0.99) !important; }
+a:active { opacity: 0.7; }
 
-/* плавное появление при загрузке */
-.content, .container {
-    animation: fadeIn 0.8s ease;
-}
-@keyframes fadeIn {
-    from { opacity: 0; transform: translateY(20px); }
-    to { opacity: 1; transform: translateY(0); }
-}
 
 /* ============================================================
-   АДАПТИВ
-   ============================================================ */
-@media (max-width: 700px) {
-    header h1 { font-size: 1.4rem; }
-    .content, .container { padding: 7rem 1rem 2rem; }
-    .grid, .cards-grid { grid-template-columns: 1fr; }
-    .theme-toggle { width: 38px; height: 38px; font-size: 1rem; top: 3.8rem; right: 0.8rem; }
-    #backToTop { width: 40px; height: 40px; font-size: 1.2rem; bottom: 1.5rem; right: 1rem; }
-    .breadcrumbs { font-size: 0.75rem; }
-}
-
-/* ============================================================
-   ФИЛЬТРЫ (для страницы черт)
+   24. ФИЛЬТРЫ
    ============================================================ */
 .filter-wrap {
     display: flex;
@@ -841,112 +981,6 @@ a:active {
     justify-content: center;
     margin-bottom: 2rem;
 }
-
-.filter-btn {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    color: var(--text-muted);
-    padding: 0.4rem 1.2rem;
-    border-radius: 40px;
-    font-size: 0.85rem;
-    font-weight: 500;
-    cursor: pointer;
-    transition: all 0.3s;
-    backdrop-filter: blur(4px);
-    box-shadow: var(--shadow);
-}
-.filter-btn:hover {
-    border-color: var(--accent);
-    color: var(--accent);
-    transform: translateY(-2px);
-}
-.filter-btn.active {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #fff;
-    box-shadow: 0 0 20px var(--accent-glow);
-}
-
-/* ============================================================
-   СЕТКА ЧЕРТ
-   ============================================================ */
-.trait-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 1.2rem;
-    margin-top: 1rem;
-}
-
-.trait-card {
-    background: var(--bg-card);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 1.2rem 1.2rem 1rem;
-    box-shadow: var(--shadow);
-    transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
-    opacity: 0;
-    transform: translateY(20px);
-    display: flex;
-    flex-direction: column;
-}
-.trait-card.visible {
-    opacity: 1;
-    transform: translateY(0);
-}
-.trait-card:hover {
-    transform: translateY(-4px) !important;
-    border-color: var(--accent);
-    box-shadow: 0 12px 40px rgba(180, 138, 217, 0.15);
-}
-.trait-card .tag {
-    display: inline-block;
-    background: var(--accent-glow);
-    color: var(--accent);
-    padding: 0.1rem 0.6rem;
-    border-radius: 60px;
-    font-size: 0.7rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    margin-bottom: 0.4rem;
-    align-self: flex-start;
-}
-.trait-card h3 {
-    font-size: 1.2rem;
-    color: var(--accent);
-    margin-bottom: 0.3rem;
-}
-.trait-card p {
-    font-size: 0.9rem;
-    color: var(--text-muted);
-    margin-bottom: 0.6rem;
-    flex: 1;
-}
-.trait-card a {
-    color: var(--accent);
-    font-weight: 600;
-    font-size: 0.9rem;
-    transition: gap 0.3s;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    margin-top: auto;
-}
-.trait-card a:hover { gap: 8px; }
-
-/* ============================================================
-   ФИЛЬТРЫ (для страницы черт)
-   ============================================================ */
-.filter-wrap {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem;
-    justify-content: center;
-    margin-bottom: 2rem;
-}
-
 .filter-btn {
     background: var(--bg-card);
     border: 1px solid var(--border);
@@ -975,9 +1009,8 @@ a:active {
 }
 
 
-
 /* ============================================================
-   СТРАНИЦА ЧЕРТ
+   25. ЧЕРТЫ
    ============================================================ */
 .trait-grid {
     display: grid;
@@ -985,7 +1018,6 @@ a:active {
     gap: 1.2rem;
     margin-top: 1rem;
 }
-
 .trait-card {
     background: var(--bg-card);
     backdrop-filter: blur(8px);
@@ -1034,38 +1066,17 @@ a:active {
     margin: 0;
     flex: 1;
 }
-
-.filter-wrap {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.6rem;
-    justify-content: center;
-    margin-bottom: 2rem;
-}
-.filter-btn {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    color: var(--text-muted);
-    padding: 0.4rem 1.4rem;
-    border-radius: 40px;
-    font-size: 0.85rem;
-    font-weight: 500;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    backdrop-filter: blur(4px);
-    box-shadow: var(--shadow);
-}
-.filter-btn:hover {
-    border-color: var(--accent);
+.trait-card a {
     color: var(--accent);
-    transform: translateY(-2px);
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: gap 0.3s;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: auto;
 }
-.filter-btn.active {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: #fff;
-    box-shadow: 0 0 24px var(--accent-glow);
-}
+.trait-card a:hover { gap: 8px; }
 
 #no-results-traits {
     text-align: center;
@@ -1073,13 +1084,9 @@ a:active {
     margin-top: 2rem;
 }
 
-@media (max-width: 700px) {
-    .trait-grid { grid-template-columns: 1fr; }
-    .filter-wrap { gap: 0.4rem; }
-    .filter-btn { font-size: 0.75rem; padding: 0.3rem 1rem; }
-}
+
 /* ============================================================
-   COMING SOON, TIPS, CLASS PAGE STABILITY
+   26. COMING SOON / TIPS
    ============================================================ */
 .coming-soon {
     max-width: 640px;
@@ -1131,22 +1138,117 @@ a:active {
     margin-top: 0.15rem;
 }
 
-.class-block:hover {
-    transform: none !important;
+.class-block:hover { transform: none !important; }
+
+
+/* ============================================================
+   27. АДАПТИВ
+   ============================================================ */
+
+/* --- Планшеты: бургер-меню --- */
+@media (max-width: 1100px) {
+    nav { padding: 0.6rem 1rem; }
+    .nav-toggle { display: flex; }
+    .nav-links {
+        display: none;
+        flex-direction: column;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        background: rgba(10, 8, 15, 0.98);
+        backdrop-filter: blur(12px);
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid var(--border);
+        gap: 0.5rem;
+    }
+    body.light .nav-links {
+        background: rgba(240, 235, 245, 0.98);
+    }
+    .nav-links.open { display: flex; }
+    nav a { padding: 0.5rem 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    nav a::after { display: none; }
+
+    /* кнопка входа в бургере */
+    .auth-btn {
+        width: 100%;
+        padding: 0.6rem 1rem;
+        margin: 0.3rem 0 0;
+        text-align: center;
+    }
 }
 
-body {
-    font-family: var(--font-body);
-    background: var(--bg);
-    color: var(--text);
-    line-height: 1.7;
-    min-height: 100vh;
-    overflow-x: hidden;
-    transition: background var(--transition), color var(--transition);
-    margin: 0;
-}
+/* --- Мобильные --- */
+@media (max-width: 700px) {
+    header h1 { font-size: 1.4rem; }
+    .content,
+    .container { padding: 7rem 1rem 2rem; }
+    .grid,
+    .cards-grid { grid-template-columns: 1fr; }
+    .trait-grid { grid-template-columns: 1fr; }
+    .theme-toggle { width: 38px; height: 38px; font-size: 1rem; top: 3.8rem; right: 0.8rem; }
+    #backToTop { width: 40px; height: 40px; font-size: 1.2rem; bottom: 1.5rem; right: 1rem; }
+    .breadcrumbs { font-size: 0.75rem; }
+    .filter-wrap { gap: 0.4rem; }
+    .filter-btn { font-size: 0.75rem; padding: 0.3rem 1rem; }
 
-a {
-    color: var(--accent);
-    text-decoration: none;
+    /* --- НОВОЕ: нижняя навигация --- */
+    .bottom-nav {
+        display: flex;
+        position: fixed;
+        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+        left: 12px;
+        right: 12px;
+        z-index: 500;
+        background: rgba(14, 11, 22, 0.85);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 8px 4px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        justify-content: space-around;
+        align-items: center;
+    }
+    body.light .bottom-nav {
+        background: rgba(240, 235, 245, 0.9);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+    }
+    .bottom-nav a {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        min-height: 48px;
+        min-width: 56px;
+        padding: 4px 8px;
+        border-radius: 12px;
+        color: var(--text-muted);
+        text-decoration: none;
+        font-size: 0.7rem;
+        font-weight: 500;
+        transition: background 0.15s, transform 0.1s, color 0.2s;
+    }
+    .bottom-nav a:active { transform: scale(0.94); }
+    .bottom-nav a.active {
+        color: var(--accent);
+        background: var(--accent-glow);
+    }
+    .bottom-nav a span:first-child {
+        font-size: 1.15rem;
+        line-height: 1;
+    }
+
+    /* Поднимаем FAB-кнопки, чтобы не перекрывались с панелью */
+    body.has-bottom-nav #backToTop {
+        bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+    }
+    body.has-bottom-nav .toc-fab {
+        bottom: calc(9rem + env(safe-area-inset-bottom, 0px));
+    }
+    body.has-bottom-nav .content,
+    body.has-bottom-nav .container {
+        padding-bottom: calc(7rem + env(safe-area-inset-bottom, 0px));
+    }
 }
