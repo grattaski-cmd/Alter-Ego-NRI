@@ -1353,3 +1353,21 @@ a:active { opacity: 0.7; }
         pointer-events: auto !important;
     }
 }
+
+@media (max-width: 1100px) {
+    /* 1. Убираем баг с backdrop-filter, ломающий position: fixed */
+    nav#mainNav {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        background: rgba(14, 11, 22, 0.98) !important; /* Делаем фон плотным */
+    }
+    
+    body.light nav#mainNav {
+        background: rgba(240, 235, 245, 0.98) !important;
+    }
+
+    /* 2. Даем меню максимальный приоритет, чтобы оно было поверх всего */
+    .nav-links {
+        z-index: 99999 !important;
+    }
+}
