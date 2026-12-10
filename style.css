@@ -1898,7 +1898,7 @@ a:active { opacity: 0.7; }
 }
 
 /* ============================================================
-   СТИЛИ ДЛЯ КНОПОК АВТОРИЗАЦИИ
+   ФИНАЛЬНЫЙ ФИКС КНОПОК АВТОРИЗАЦИИ (БЕЗ ПРЫЖКОВ)
    ============================================================ */
 #desktopProfileBtn {
     margin-left: 1rem;
@@ -1906,11 +1906,19 @@ a:active { opacity: 0.7; }
     color: var(--accent);
     text-decoration: none;
     transition: opacity 0.3s;
+    visibility: hidden; /* Кнопка невидима, но место занимает */
 }
+
 #desktopProfileBtn:hover {
     opacity: 0.7;
 }
 
+/* Убираем старую анимацию подчеркивания у кнопки Профиль */
+#desktopProfileBtn::after {
+    display: none !important;
+}
+
+/* На мобильных скрываем нафиг */
 @media (max-width: 1100px) {
     #desktopProfileBtn { display: none !important; }
 }
