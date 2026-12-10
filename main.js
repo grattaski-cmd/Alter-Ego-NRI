@@ -459,67 +459,62 @@
         }
     })();
 
-})();
+    // ============================================================
+    // 16. АВТОМАТИЧЕСКИЙ ПЕРЕКЛЮЧАТЕЛЬ ЯЗЫКОВ (RU / EN)
+    // ============================================================
+    (function() {
+        var langSwitch = document.querySelector('.lang-switch');
+        if (!langSwitch) return;
 
-// ============================================================
-// 16. АВТОМАТИЧЕСКИЙ ПЕРЕКЛЮЧАТЕЛЬ ЯЗЫКОВ (RU / EN)
-// ============================================================
-(function() {
-    var langSwitch = document.querySelector('.lang-switch');
-    if (!langSwitch) return;
+        var path = window.location.pathname;
+        var isEn = path.includes('/en/');
+        
+        var filename = path.split('/').pop();
+        if (!filename || filename === '') filename = 'index.html';
 
-    var path = window.location.pathname;
-    var isEn = path.includes('/en/');
-    
-    // Получаем имя текущего файла (например, races.html или index.html)
-    var filename = path.split('/').pop();
-    if (!filename || filename === '') filename = 'index.html';
+        var links = langSwitch.querySelectorAll('a');
+        if (links.length < 2) return;
 
-    // Находим ссылки внутри переключателя
-    var links = langSwitch.querySelectorAll('a');
-    if (links.length < 2) return;
+        var ruLink, enLink;
 
-    var ruLink, enLink;
-
-    if (isEn) {
-        // Если мы на английской версии
-        ruLink = '../' + filename;
-        enLink = filename;
-    } else {
-        // Если мы на русской версии
-        ruLink = filename;
-        enLink = 'en/' + filename;
-    }
-
-    // Применяем ссылки и классы
-    links.forEach(function(link) {
-        var text = link.textContent.trim().toUpperCase();
-        if (text === 'RU') {
-            link.href = ruLink;
-            link.classList.toggle('active', !isEn);
-        } else if (text === 'EN') {
-            link.href = enLink;
-            link.classList.toggle('active', isEn);
+        if (isEn) {
+            ruLink = '../' + filename;
+            enLink = filename;
+        } else {
+            ruLink = filename;
+            enLink = 'en/' + filename;
         }
-    });
-// ============================================================
-// 17. АВТОМАТИЧЕСКАЯ ВСТАВКА КНОПКИ "ВОЙТИ" В ШАПКУ
-// ============================================================
-(function() {
-    var navLinks = document.getElementById('navLinks');
-    if (!navLinks) return;
 
-    // Проверяем, есть ли уже кнопка (чтобы не дублировать на главной)
-    if (document.getElementById('authBtn')) return;
+        links.forEach(function(link) {
+            var text = link.textContent.trim().toUpperCase();
+            if (text === 'RU') {
+                link.href = ruLink;
+                link.classList.toggle('active', !isEn);
+            } else if (text === 'EN') {
+                link.href = enLink;
+                link.classList.toggle('active', isEn);
+            }
+        });
+    })(); // <--- ВОТ ЗДЕСЬ БЫЛА ОШИБКА (не хватало этой скобки)
 
-    // Создаем кнопку
-    var authBtn = document.createElement('button');
-    authBtn.className = 'auth-btn';
-    authBtn.id = 'authBtn';
-    authBtn.textContent = 'Войти';
+    // ============================================================
+    // 17. АВТОМАТИЧЕСКАЯ ВСТАВКА КНОПКИ "ВОЙТИ" В ШАПКУ
+    // ============================================================
+    (function() {
+        var navLinks = document.getElementById('navLinks');
+        if (!navLinks) return;
 
-    // Вставляем её в конец меню
-    navLinks.appendChild(authBtn);
-})();
+        // Проверяем, есть ли уже кнопка (чтобы не дублировать на главной)
+        if (document.getElementById('authBtn')) return;
 
-})();
+        // Создаем кнопку
+        var authBtn = document.createElement('button');
+        authBtn.className = 'auth-btn';
+        authBtn.id = 'authBtn';
+        authBtn.textContent = 'Войти';
+
+        // Вставляем её в конец меню
+        navLinks.appendChild(authBtn);
+    })();
+
+})(); // <--- ЭТА СКОБКА ЗАКРЫВАЕТ ГЛОБАЛЬНУЮ ФУНКЦИЮ (function() { 'use strict'; ... })
