@@ -200,24 +200,13 @@ function updateUI() {
     const desktopProfileBtn = document.getElementById('desktopProfileBtn');
 
     if (currentUser) {
-        // Если вошли
-        if (authBtn) {
-            authBtn.textContent = 'Выйти';
-            authBtn.classList.add('signed-in');
-        }
-        if (desktopProfileBtn) {
-            desktopProfileBtn.style.display = 'inline-block';
-        }
+        if (authBtn) authBtn.textContent = 'Выйти';
+        if (desktopProfileBtn) desktopProfileBtn.style.visibility = 'visible';
     } else {
-        // Если не вошли
-        if (authBtn) {
-            authBtn.textContent = 'Войти';
-            authBtn.classList.remove('signed-in');
-        }
-        if (desktopProfileBtn) {
-            desktopProfileBtn.style.display = 'none';
-        }
+        if (authBtn) authBtn.textContent = 'Войти';
+        if (desktopProfileBtn) desktopProfileBtn.style.visibility = 'hidden';
     }
+}
 
     // Убираем невидимость и плавно показываем кнопки!
     if (authBtn) authBtn.classList.add('auth-ready');
