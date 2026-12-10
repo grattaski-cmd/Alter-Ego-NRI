@@ -460,3 +460,46 @@
     })();
 
 })();
+
+// ============================================================
+// 16. АВТОМАТИЧЕСКИЙ ПЕРЕКЛЮЧАТЕЛЬ ЯЗЫКОВ (RU / EN)
+// ============================================================
+(function() {
+    var langSwitch = document.querySelector('.lang-switch');
+    if (!langSwitch) return;
+
+    var path = window.location.pathname;
+    var isEn = path.includes('/en/');
+    
+    // Получаем имя текущего файла (например, races.html или index.html)
+    var filename = path.split('/').pop();
+    if (!filename || filename === '') filename = 'index.html';
+
+    // Находим ссылки внутри переключателя
+    var links = langSwitch.querySelectorAll('a');
+    if (links.length < 2) return;
+
+    var ruLink, enLink;
+
+    if (isEn) {
+        // Если мы на английской версии
+        ruLink = '../' + filename;
+        enLink = filename;
+    } else {
+        // Если мы на русской версии
+        ruLink = filename;
+        enLink = 'en/' + filename;
+    }
+
+    // Применяем ссылки и классы
+    links.forEach(function(link) {
+        var text = link.textContent.trim().toUpperCase();
+        if (text === 'RU') {
+            link.href = ruLink;
+            link.classList.toggle('active', !isEn);
+        } else if (text === 'EN') {
+            link.href = enLink;
+            link.classList.toggle('active', isEn);
+        }
+    });
+})();
