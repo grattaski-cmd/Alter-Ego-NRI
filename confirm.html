@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Подтверждение почты — Альтер-Эго</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+    <!-- Фон и эффекты -->
+    <div id="gradient-bg"></div>
+    <canvas id="particlesCanvas"></canvas>
+
+    <!-- Верхняя навигация (упрощенная) -->
+    <nav id="mainNav">
+        <a href="index.html" class="nav-logo">АЛЬТЕР-ЭГО</a>
+    </nav>
+
+    <!-- Основной контент -->
+    <div class="content">
+        <div class="confirm-page-wrapper">
+            <div class="confirm-card">
+                <!-- Иконка загрузки / успеха -->
+                <svg class="confirm-icon" id="confirmIcon" viewBox="0 0 24 24" fill="none" stroke-width="1.5">
+                    <path d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"></path>
+                </svg>
+                
+                <h1 id="confirmTitle">Проверяем данные...</h1>
+                <p id="confirmText">Пожалуйста, подождите, мы подтверждаем ваш аккаунт.</p>
+                
+                <a href="index.html" class="auth-submit-btn" id="confirmBtn" style="display: none; text-decoration: none; display: inline-block;">Перейти на главную</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Скрипты -->
+    <script src="main.js" defer></script>
+    <script src="config.js" defer></script>
+    <script src="app.js" defer></script>
+    
+    <!-- Логика подтверждения -->
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const supabase = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+            const title = document.getElementById('confirmTitle');
+            const text = document.getElementById('confirmText');
+            const icon = document.getElementById('confirmIcon');
+            const btn = document.getElementById('confirmBtn');
+
+            // Supabase автоматически обрабатывает токен из URL и создает сессию
+            const { data: { session }, error } = await supabase.auth.getSession();
+
+            if (session) {
+                // Успех!
+                title.textContent = 'Аккаунт подтвержден!';
+                text.textContent = 'Добро пожаловать в Альтер-Эго. Теперь вы можете создавать персонажей и оставлять комментарии.';
+                
+                // Меняем иконку на галочку
+                icon.innerHTML = '<path d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>';
+                icon.style.stroke = '#4ade80'; // Зеленый цвет
+                
+                btn.style.display = 'inline-block';
+                btn.textContent = 'Перейти в профиль';
+                btn.href = 'profile.html'; // Если профиля еще нет, он покажет 404, но это ок
+                
+                // Через 4 секунды автоматически перекинем на главную
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 4000);
+
+            } else {
+                // Ошибка
+                title.textContent = 'Ошибка подтверждения';
+                text.textContent = 'Ссылка недействительна или устарела. Попробуйте войти на сайте или зарегистрироваться заново.';
+                icon.innerHTML = '<path d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"></path>';
+                icon.style.stroke = '#ff6b6b'; // Красный цвет
+                
+                btn.style.display = 'inline-block';
+                btn.textContent = 'На главную';
+                btn.href = 'index.html';
+            }
+        });
+    </script>
+</body>
+</html>
