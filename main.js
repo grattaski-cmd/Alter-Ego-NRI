@@ -498,23 +498,33 @@
     })(); // <--- ВОТ ЗДЕСЬ БЫЛА ОШИБКА (не хватало этой скобки)
 
     // ============================================================
-    // 17. АВТОМАТИЧЕСКАЯ ВСТАВКА КНОПКИ "ВОЙТИ" В ШАПКУ
-    // ============================================================
-    (function() {
-        var navLinks = document.getElementById('navLinks');
-        if (!navLinks) return;
+// 17. АВТОМАТИЧЕСКАЯ ВСТАВКА КНОПОК В ШАПКУ (ВОЙТИ / ПРОФИЛЬ)
+// ============================================================
+(function() {
+    var navLinks = document.getElementById('navLinks');
+    if (!navLinks) return;
 
-        // Проверяем, есть ли уже кнопка (чтобы не дублировать на главной)
-        if (document.getElementById('authBtn')) return;
+    // 1. Добавляем ссылку на Профиль (для ПК)
+    if (!document.getElementById('desktopProfileBtn')) {
+        var profileLink = document.createElement('a');
+        profileLink.href = 'profile.html';
+        profileLink.id = 'desktopProfileBtn';
+        profileLink.textContent = 'Профиль';
+        profileLink.style.display = 'none'; // По умолчанию скрыта
+        profileLink.style.marginLeft = '1rem';
+        profileLink.style.fontWeight = '600';
+        profileLink.style.color = 'var(--accent)';
+        profileLink.style.textDecoration = 'none';
+        navLinks.appendChild(profileLink);
+    }
 
-        // Создаем кнопку
+    // 2. Добавляем кнопку Войти/Выйти
+    if (!document.getElementById('authBtn')) {
         var authBtn = document.createElement('button');
         authBtn.className = 'auth-btn';
         authBtn.id = 'authBtn';
         authBtn.textContent = 'Войти';
-
-        // Вставляем её в конец меню
         navLinks.appendChild(authBtn);
-    })();
-
-})(); // <--- ЭТА СКОБКА ЗАКРЫВАЕТ ГЛОБАЛЬНУЮ ФУНКЦИЮ (function() { 'use strict'; ... })
+    }
+})();
+})();
