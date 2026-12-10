@@ -1412,3 +1412,86 @@ body.has-bottom-nav .container {
         font-size: 0.9rem !important;
     }
 }
+
+/* ============================================================
+   MAGIC CLEANUP — ВОЗДУХ, МАГИЯ И ИДЕАЛЬНЫЙ МОБИЛЬНЫЙ ВИД
+   ============================================================ */
+@media (max-width: 700px) {
+    /* 1. ВЕРХНЯЯ ПАНЕЛЬ: Делаем её парящей и тонкой */
+    nav#mainNav {
+        top: 10px !important;
+        left: 10px !important;
+        right: 10px !important;
+        width: auto !important;
+        border-radius: 16px !important;
+        padding: 8px 16px !important;
+        border: 1px solid var(--border) !important;
+        background: rgba(14, 11, 22, 0.85) !important;
+        backdrop-filter: blur(12px) !important;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4) !important;
+    }
+    body.light nav#mainNav {
+        background: rgba(240, 235, 245, 0.9) !important;
+    }
+    
+    /* Сдвигаем контент вниз, так как шапка теперь парит */
+    .content, .container {
+        padding-top: 5.5rem !important;
+    }
+
+    /* 2. КНОПКА ТЕМЫ: Убираем её с экрана телефона, 
+          так как она дублирует настройки системы */
+    .theme-toggle {
+        display: none !important;
+    }
+
+    /* 3. МАГИЧЕСКИЕ ИКОНКИ ВНИЗУ */
+    .bottom-nav {
+        background: rgba(14, 11, 22, 0.9) !important;
+        border: 1px solid rgba(180, 138, 217, 0.3) !important; /* Едва заметная магическая рамка */
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), 0 0 15px rgba(180, 138, 217, 0.1) !important; /* Легкое свечение */
+    }
+    
+    .bottom-nav a {
+        gap: 5px !important;
+    }
+
+    /* Стилизуем сами SVG-иконки */
+    .bottom-nav a svg {
+        width: 22px;
+        height: 22px;
+        transition: all 0.3s ease;
+    }
+
+    /* Активное состояние: иконка светится */
+    .bottom-nav a.active svg {
+        stroke: var(--accent);
+        filter: drop-shadow(0 0 6px var(--accent-glow)); /* Магическое свечение */
+        transform: translateY(-2px);
+    }
+    
+    .bottom-nav a.active span {
+        color: var(--accent);
+        text-shadow: 0 0 8px var(--accent-glow);
+    }
+
+    /* 4. КАРТОЧКИ: Убираем рамки, оставляем воздух и градиент */
+    .card, .card-link, .quote-block {
+        border: none !important; /* Убираем жесткие рамки */
+        background: linear-gradient(145deg, rgba(22, 18, 32, 0.9), rgba(14, 11, 22, 0.95)) !important;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4) !important;
+    }
+    body.light .card, 
+    body.light .card-link, 
+    body.light .quote-block {
+        background: linear-gradient(145deg, rgba(255, 255, 255, 0.95), rgba(240, 235, 245, 0.9)) !important;
+    }
+
+    /* 5. Убираем огромную цитату с главной на телефоне, 
+          чтобы не перегружать экран (по желанию) */
+    .quote-block {
+        padding: 1.2rem !important;
+        margin: 1.5rem 0 !important;
+        font-size: 0.9rem !important;
+    }
+}
