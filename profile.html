@@ -158,7 +158,4 @@ async function loadCharacters(userId) {
             </div>
             <h3>${char.name}</h3>
             <p>Создан: ${new Date(char.created_at).toLocaleDateString('ru-RU')}</p>
-            <a href="#" class="char-edit-link">Редактировать →</a>
-        </div>
-    `).join('');
-}
+            <a href="view-character.html?id=${char.id}" class="char-edit-link">Открыть →</a>
