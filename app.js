@@ -1,3 +1,5 @@
+window.__appJsLoaded = true;
+
 // app.js — аккаунт, модальное окно входа, регистрация и комментарии
 (function() {
     'use strict';
