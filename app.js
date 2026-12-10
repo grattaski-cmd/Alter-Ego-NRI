@@ -208,11 +208,6 @@ function updateUI() {
     }
 }
 
-    // Убираем невидимость и плавно показываем кнопки!
-    if (authBtn) authBtn.classList.add('auth-ready');
-    if (desktopProfileBtn) desktopProfileBtn.classList.add('auth-ready');
-}
-
         // --- Комментарии ---
         async function loadComments() {
             const commentsList = document.getElementById('comments-list');
