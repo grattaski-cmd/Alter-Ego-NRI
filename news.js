@@ -1,3 +1,5 @@
+window.__newsJsLoaded = true;
+
 // news.js — автоматическая загрузка и обновление новостей в реальном времени
 (function () {
     'use strict';
