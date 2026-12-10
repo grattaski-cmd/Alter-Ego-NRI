@@ -201,10 +201,10 @@ function updateUI() {
 
     if (currentUser) {
         if (authBtn) authBtn.textContent = 'Выйти';
-        if (desktopProfileBtn) desktopProfileBtn.style.visibility = 'visible';
+        if (desktopProfileBtn) desktopProfileBtn.style.display = 'inline-block';
     } else {
         if (authBtn) authBtn.textContent = 'Войти';
-        if (desktopProfileBtn) desktopProfileBtn.style.visibility = 'hidden';
+        if (desktopProfileBtn) desktopProfileBtn.style.display = 'none';
     }
 }
 
