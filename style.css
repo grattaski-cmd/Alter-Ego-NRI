@@ -1308,3 +1308,107 @@ body.has-bottom-nav .content,
 body.has-bottom-nav .container {
     padding-bottom: calc(8rem + env(safe-area-inset-bottom, 0px)) !important;
 }
+
+/* ============================================================
+   DESIGN CLEANUP — ЧИСТЫЙ ИНТЕРФЕЙС ДЛЯ МОБИЛЬНЫХ
+   ============================================================ */
+@media (max-width: 700px) {
+    /* 1. Убираем визуальный шум: скрываем TOC (оглавление), 
+          так как на главной оно не нужно, и оно мешает */
+    .toc-fab, .toc-panel { 
+        display: none !important; 
+    }
+
+    /* 2. Уменьшаем отступы сверху и размеры шрифтов */
+    .content, .container { 
+        padding: 5rem 1rem 2rem !important; 
+    }
+    .hero { 
+        padding: 1rem 0 2rem !important; 
+    }
+    .hero h1 { 
+        font-size: 2.4rem !important; 
+    }
+    .section-title { 
+        font-size: 1.3rem !important; 
+        margin-top: 1.5rem !important;
+    }
+    header h1 { 
+        font-size: 1.1rem !important; 
+        letter-spacing: 0.1em !important;
+    }
+    .nav-logo { 
+        font-size: 1rem !important; 
+    }
+
+    /* 3. Делаем карточки более "плоскими" и чистыми */
+    .card, .card-link, .quote-block {
+        /* Отключаем тяжелое размытие на телефоне */
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        /* Делаем фон чуть плотнее, чтобы текст читался лучше */
+        background: rgba(22, 18, 32, 0.95) !important;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
+        /* Убираем прыжок при наведении (на телефоне это не нужно) */
+        transform: none !important;
+    }
+    body.light .card, 
+    body.light .card-link, 
+    body.light .quote-block {
+        background: rgba(255, 255, 255, 0.95) !important;
+    }
+    .cards-grid { 
+        gap: 0.8rem !important; 
+        margin-top: 1rem !important; 
+    }
+
+    /* 4. Наводим порядок с кнопками */
+    /* Кнопку "наверх" поднимаем над нижней панелью, 
+       чтобы она не перекрывала контент и не мешала */
+    #backToTop {
+        bottom: calc(6rem + env(safe-area-inset-bottom, 0px)) !important;
+        right: 1rem !important;
+        width: 36px !important;
+        height: 36px !important;
+        font-size: 1rem !important;
+        opacity: 0.8 !important;
+    }
+    /* Кнопку темы делаем компактнее */
+    .theme-toggle {
+        top: 4rem !important;
+        right: 1rem !important;
+        width: 36px !important;
+        height: 36px !important;
+        font-size: 1rem !important;
+        opacity: 0.8 !important;
+    }
+
+    /* 5. Дорабатываем нижнюю навигацию (стиль Telegram/iOS) */
+    .bottom-nav {
+        padding: 6px !important;
+        border-radius: 16px !important;
+    }
+    .bottom-nav a {
+        font-size: 0.65rem !important;
+        padding: 4px 2px !important;
+        border-radius: 10px !important;
+    }
+    .bottom-nav a.active {
+        background: transparent !important; /* Убираем заливку */
+        color: var(--accent) !important;
+    }
+    .bottom-nav a.active span:first-child {
+        transform: translateY(-2px); /* Легкий прыжок иконки */
+        display: inline-block;
+    }
+    
+    /* 6. Скрываем огромный блок поиска, если он не нужен на главной 
+          (или делаем его аккуратнее) */
+    .search-wrap {
+        margin-bottom: 1.5rem !important;
+    }
+    .search-input {
+        padding: 0.6rem 1.2rem !important;
+        font-size: 0.9rem !important;
+    }
+}
