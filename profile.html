@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Личный кабинет — Альтер-Эго</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="has-bottom-nav">
+
+    <div id="gradient-bg"></div>
+    <div id="progressBar"></div>
+    <button id="backToTop" aria-label="Наверх">↑</button>
+    <canvas id="particlesCanvas"></canvas>
+
+    <!-- Навигация (как на главной) -->
+    <nav id="mainNav">
+        <a href="index.html" class="nav-logo">АЛЬТЕР-ЭГО</a>
+        <button class="nav-toggle" id="navToggle" aria-label="Меню"><span></span><span></span><span></span></button>
+        <div class="nav-links" id="navLinks">
+            <a href="index.html">Главная</a>
+            <a href="races.html">Расы</a>
+            <a href="lore.html">Лор</a>
+            <!-- Остальные ссылки скрыты для компактности, можете добавить -->
+            <div class="lang-switch" aria-label="Language">
+                <a href="profile.html" class="active">RU</a>
+                <a href="en/profile.html">EN</a>
+            </div>
+        </div>
+    </nav>
+
+    <button class="theme-toggle" id="themeToggle">🌙</button>
+
+    <div class="content">
+        <div class="breadcrumbs" id="breadcrumbs"></div>
+
+        <!-- ===== ПРОФИЛЬ ПОЛЬЗОВАТЕЛЯ ===== -->
+        <section class="profile-section">
+            <div class="profile-header">
+                <div class="profile-avatar">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0zM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632z"/>
+                    </svg>
+                </div>
+                <div class="profile-info">
+                    <h1>Личный кабинет</h1>
+                    <p id="profile-email">Загрузка...</p>
+                </div>
+                <button class="auth-btn logout-btn" id="profileLogoutBtn">Выйти</button>
+            </div>
+        </section>
+
+        <!-- ===== МОИ ПЕРСОНАЖИ ===== -->
+        <section class="characters-section">
+            <div class="news-header" style="margin-top: 2rem;">
+                <h2 class="section-title" style="margin: 0; border: none; font-size: 1.5rem;">Мои персонажи</h2>
+                <button class="auth-btn create-char-btn" id="createCharBtn" style="background: var(--accent); color: #fff; border: none;">+ Создать</button>
+            </div>
+            
+            <div class="characters-grid" id="characters-container">
+                <p style="color: var(--text-muted); grid-column: 1/-1; text-align: center;">Загрузка персонажей...</p>
+            </div>
+        </section>
+
+        <!-- Подвал -->
+        <footer style="margin-top: 4rem;">
+            <div class="footer-copy">Справочник по Альтер-Эго • 2026</div>
+        </footer>
+    </div>
+
+    <!-- Скрипты -->
+    <script src="main.js" defer></script>
+    <script src="config.js" defer></script>
+    <script src="app.js" defer></script>
+
+    <!-- Логика страницы профиля -->
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!window.supabase) return;
+            
+            const supabase = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+            const emailEl = document.getElementById('profile-email');
+            const logoutBtn = document.getElementById('profileLogoutBtn');
+            const createBtn = document.getElementById('createCharBtn');
+            const charContainer = document.getElementById('characters-container');
+
+            // 1. ПРОВЕРКА АВТОРИЗАЦИИ
+            const { data: { session }, error } = await supabase.auth.getSession();
+            
+            if (!session) {
+                // Если не вошли — на главную
+                window.location.href = 'index.html';
+                return;
+            }
+
+            const user = session.user;
+            emailEl.textContent = user.email;
+
+            // 2. КНОПКА ВЫХОДА
+            logoutBtn.addEventListener('click', async () => {
+                await supabase.auth.signOut();
+                window.location.href = 'index.html';
+            });
+
+            // 3. КНОПКА СОЗДАНИЯ (Пока заглушка)
+            createBtn.addEventListener('click', () => {
+                alert('Тут скоро появится чек-лист создания персонажа! (Этап 3)');
+            });
+
+            // 4. ЗАГРУЗКА ПЕРСОНАЖЕЙ
+            async function loadCharacters() {
+                const { data, error } = await supabase
+                    .from('characters')
+                    .select('*')
+                    .eq('user_id', user.id)
+                    .order('created_at', { ascending: false });
+
+                if (error) {
+                    charContainer.innerHTML = '<p style="color: red;">Ошибка загрузки персонажей.</p>';
+                    return;
+                }
+
+                if (data.length === 0) {
+                    charContainer.innerHTML = `
+                        <div class="empty-state">
+                            <p>У вас пока нет персонажей.</p>
+                            <p style="font-size: 0.85rem; opacity: 0.7;">Нажмите «+ Создать», чтобы начать.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                charContainer.innerHTML = data.map(char => `
+                    <div class="character-card">
+                        <div class="char-status ${char.is_public ? 'public' : 'private'}">
+                            ${char.is_public ? '🌐 Публичный' : '🔒 Скрытый'}
+                        </div>
+                        <h3>${char.name}</h3>
+                        <p>Создан: ${new Date(char.created_at).toLocaleDateString('ru-RU')}</p>
+                        <a href="#" class="char-edit-link">Редактировать →</a>
+                    </div>
+                `).join('');
+            }
+
+            loadCharacters();
+        });
+    </script>
+</body>
+</html>
