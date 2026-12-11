@@ -816,7 +816,7 @@
                     </div>
                 </div>
             `;
-            document.getElementById('character-view-container').innerHTML = html;
+            document.getElementById('character-view-container').innerHTML = html; spawnAshParticles();
         }
 
         function escapeHtml(str) {
@@ -854,21 +854,21 @@
             const amount = parseInt(prompt('Сколько урона?', '1'));
             if (!amount || amount <= 0) return;
             charData.checklist_data.combat.hp = Math.max(0, charData.checklist_data.combat.hp - amount);
-            saveToDb(); render();
+            saveToDb(); render(); spawnAshParticles();
         }
         function healHp() {
             const amount = parseInt(prompt('Сколько лечения?', '1'));
             if (!amount || amount <= 0) return;
             const d = charData.checklist_data;
             d.combat.hp = Math.min(d.maxHp, d.combat.hp + amount);
-            saveToDb(); render();
+            saveToDb(); render(); spawnAshParticles();
         }
         function setHpDirect() {
             const val = parseInt(prompt('Текущее HP:', charData.checklist_data.combat.hp));
             if (isNaN(val)) return;
             const d = charData.checklist_data;
             d.combat.hp = Math.max(0, Math.min(d.maxHp, val));
-            saveToDb(); render();
+            saveToDb(); render(); spawnAshParticles();
         }
 
         function updateStat(key, value) { charData.checklist_data.stats[key] = parseInt(value) || 10; saveToDb(); render(); }
