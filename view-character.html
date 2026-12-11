@@ -8,110 +8,128 @@
 <link rel="stylesheet" href="style.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
+/* ═══ RESET ═══ */
 body, html { overflow-x: hidden; width: 100%; }
 *, *::before, *::after { box-sizing: border-box; }
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+
 .sheet-container { max-width: 1000px; margin: 0 auto; padding-bottom: 3rem; width: 100%; }
 
-/* === SVG-фильтр для эффекта пепла (глобальный) === */
-.ash-filter-svg { position: absolute; width: 0; height: 0; }
-
-/* ============================================================
-   ШАПКА
-   ============================================================ */
+/* ═══ ШАПКА ═══ */
 .char-top-bar { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.8rem 1rem; margin-bottom: 1rem; display: flex; flex-direction: column; gap: 0.6rem; }
 .char-profile-row { display: flex; align-items: center; gap: 0.8rem; cursor: pointer; transition: opacity 0.2s; }
 .char-profile-row:hover { opacity: 0.8; }
-.avatar-small { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, rgba(180, 138, 217, 0.2), rgba(180, 138, 217, 0.05)); border: 2px solid var(--accent); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.avatar-small { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, rgba(180,138,217,0.2), rgba(180,138,217,0.05)); border: 2px solid var(--accent); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .avatar-small svg { width: 22px; height: 22px; stroke: var(--accent); fill: none; stroke-width: 1.5; }
 .name-block { flex-grow: 1; min-width: 0; }
-.name-block h2 { font-family: var(--font-heading); font-size: 1rem; color: var(--text); margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 0.4rem; }
+.name-block h2 { font-family: var(--font-heading); font-size: 1rem; color: var(--text); margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
 .level-badge { font-size: 0.62rem; font-weight: 600; padding: 0.1rem 0.4rem; background: var(--accent); color: #fff; border-radius: 8px; letter-spacing: 0.03em; text-transform: uppercase; }
-.name-block span { font-size: 0.7rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
-
-.radar-mini { width: 80px; height: 80px; flex-shrink: 0; cursor: pointer; transition: transform 0.2s; }
+.name-block > span { font-size: 0.7rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.radar-mini { width: 60px; height: 60px; flex-shrink: 0; cursor: pointer; transition: transform 0.2s; }
 .radar-mini:hover { transform: scale(1.1); }
 .radar-mini svg { width: 100%; height: 100%; filter: drop-shadow(0 0 6px var(--accent-glow)); }
+.header-actions { display: flex; gap: 0.3rem; align-items: center; flex-shrink: 0; }
+.icon-btn { background: transparent; border: 1px solid var(--border); color: var(--text-muted); width: 32px; height: 32px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; padding: 0; }
+.icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+.icon-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.icon-btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; }
 
-/* ============================================================
-   БОЕВАЯ ПАНЕЛЬ
-   ============================================================ */
+/* ═══ BOEBAYA ═══ */
 .combat-stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.3rem; padding-top: 0.6rem; border-top: 1px solid var(--border); }
-.stat-mini-box { display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(0,0,0,0.2); border-radius: 8px; padding: 0.35rem 0.15rem; position: relative; overflow: hidden; min-width: 0; }
+.stat-mini-box { display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(0,0,0,0.2); border-radius: 8px; padding: 0.35rem 0.15rem; position: relative; overflow: hidden; min-width: 0; cursor: pointer; }
 .stat-mini-label { font-size: 0.5rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); margin-bottom: 0.1rem; z-index: 1; white-space: nowrap; }
-.stat-mini-value { font-size: 0.85rem; font-weight: 700; color: var(--text); z-index: 1; display: flex; align-items: center; gap: 0.2rem; white-space: nowrap; }
+.stat-mini-value { font-size: 0.85rem; font-weight: 700; color: var(--text); z-index: 1; display: flex; align-items: center; gap: 0.15rem; white-space: nowrap; }
+.stat-mini-value input { width: 32px; text-align: center; background: transparent; border: none; color: inherit; font-weight: 700; font-size: 0.85rem; font-family: inherit; padding: 0; }
 .stat-dot { width: 4px; height: 4px; border-radius: 50%; margin-bottom: 0.15rem; }
 .stat-mini-box.ac .stat-dot { background: #8ba8d4; }
 .stat-mini-box.init .stat-dot { background: #d4a5c9; }
 .stat-mini-box.spd .stat-dot { background: #88c0c9; }
 .stat-mini-box.caps .stat-dot { background: #d4c095; }
 
-/* ============================================================
-   HP-БАР С ПЕПЛОМ
-   ============================================================ */
-.hp-row { display: flex; align-items: center; gap: 0.5rem; padding: 0.45rem 0.6rem; background: rgba(0,0,0,0.15); border-radius: 8px; margin-top: 0.5rem; }
+/* ═══ HP BAR + TEMP ═══ */
+.hp-row { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0.6rem; background: rgba(0,0,0,0.15); border-radius: 8px; margin-top: 0.5rem; }
 .hp-badge { font-family: var(--font-heading); font-size: 0.75rem; color: var(--accent); font-weight: 700; min-width: 34px; text-align: center; background: var(--accent-glow); padding: 0.15rem 0.3rem; border-radius: 4px; flex-shrink: 0; letter-spacing: 0.05em; }
 .hp-bar-wrapper { flex-grow: 1; min-width: 0; }
-.hp-bar-bg { height: 10px; background: rgba(0,0,0,0.4); border-radius: 5px; overflow: hidden; margin-bottom: 2px; position: relative; box-shadow: inset 0 1px 3px rgba(0,0,0,0.6); }
-.hp-bar-fill { height: 100%; border-radius: 5px; transition: width 0.6s cubic-bezier(0.25, 1, 0.5, 1), background 0.5s ease, box-shadow 0.5s ease; position: relative; overflow: hidden; }
-.hp-fill-high { background-color: var(--accent); box-shadow: 0 0 10px var(--accent-glow), inset 0 0 6px rgba(255,255,255,0.4); }
-.hp-fill-mid { background-color: #8b6bb0; box-shadow: 0 0 8px rgba(139, 107, 176, 0.5); }
-.hp-fill-low { background-color: #c44d2a; background-image: linear-gradient(90deg, rgba(90, 42, 26, 0.9), rgba(196, 77, 42, 0.95)); box-shadow: 0 0 12px rgba(196, 77, 42, 0.7), inset 0 0 8px rgba(255, 100, 50, 0.5); animation: smolder 2s ease-in-out infinite alternate; }
-@keyframes smolder { 0% { filter: brightness(1) drop-shadow(0 0 3px rgba(255,100,50,0.5)); } 100% { filter: brightness(1.25) drop-shadow(0 0 8px rgba(255,100,50,0.9)); } }
-.ash-particle { position: absolute; background: rgba(255, 255, 255, 0.9); border-radius: 50%; pointer-events: none; animation: float-ash 3s infinite linear; }
-.hp-fill-low .ash-particle { background: rgba(255, 150, 100, 0.95); box-shadow: 0 0 4px rgba(255, 100, 50, 0.9); }
-@keyframes float-ash { 0% { transform: translateY(0) translateX(0) scale(0.5); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-18px) translateX(10px) scale(1); opacity: 0; } }
-.hp-text { font-size: 0.6rem; color: var(--text-muted); display: flex; justify-content: space-between; }
-.hp-text .hp-current { color: var(--text); font-weight: 600; }
+.hp-bar-bg { height: 12px; background: rgba(0,0,0,0.4); border-radius: 6px; overflow: hidden; margin-bottom: 3px; position: relative; box-shadow: inset 0 1px 3px rgba(0,0,0,0.6); }
+.hp-bar-fill { height: 100%; border-radius: 6px; transition: width 0.5s ease, background 0.4s ease; position: absolute; left: 0; top: 0; }
+.hp-fill-high { background: linear-gradient(90deg, #9b6fcd, #b48ad9); box-shadow: inset 0 0 4px rgba(255,255,255,0.3); }
+.hp-fill-mid { background: linear-gradient(90deg, #7a5a9d, #8b6bb0); }
+.hp-fill-low { background: linear-gradient(90deg, #b05030, #c44d2a); box-shadow: 0 0 12px rgba(196,77,42,0.7); animation: hpPulse 1.8s ease-in-out infinite alternate; }
+@keyframes hpPulse { 0%,100% { opacity: 1; } 50% { opacity: 0.85; } }
+.hp-bar-temp { height: 100%; border-radius: 6px; background: linear-gradient(90deg, rgba(136,192,201,0.6), rgba(136,192,201,0.9)); position: absolute; top: 0; box-shadow: 0 0 8px rgba(136,192,201,0.7); }
+.hp-text { font-size: 0.65rem; color: var(--text-muted); display: flex; justify-content: space-between; }
+.hp-text .hp-current { color: var(--text); font-weight: 700; }
 .hp-text .hp-max { opacity: 0.6; }
+.hp-text .temp-hp-badge { background: rgba(136,192,201,0.25); color: #88c0c9; padding: 0.05rem 0.35rem; border-radius: 4px; font-weight: 600; font-size: 0.6rem; margin-left: 0.2rem; }
 .hp-text .hp-label { color: var(--accent); }
-.temp-hp-badge { background: rgba(136, 192, 201, 0.2); color: #88c0c9; padding: 0.1rem 0.4rem; border-radius: 4px; font-weight: 600; font-size: 0.65rem; margin-left: 0.2rem; }
-.hp-buttons { display: flex; gap: 0.2rem; flex-shrink: 0; }
-.hp-buttons button { background: transparent; border: 1px solid var(--border); color: var(--text-muted); width: 26px; height: 26px; border-radius: 50%; cursor: pointer; font-size: 0.7rem; display: flex; align-items: center; justify-content: center; transition: all 0.2s; font-family: inherit; line-height: 1; padding: 0; font-weight: 600; }
-.hp-buttons button:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-glow); transform: scale(1.1); }
-.hp-numbers-trigger { cursor: pointer; display: inline-flex; align-items: center; gap: 0.15rem; padding: 0.05rem 0.2rem; border-radius: 3px; transition: background 0.2s; }
-.hp-numbers-trigger:hover { background: rgba(180, 138, 217, 0.15); }
+.hp-btn { background: transparent; border: 1px solid var(--border); color: var(--text-muted); width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 0.9rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; padding: 0; transition: all 0.2s; }
+.hp-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-glow); }
+.hp-btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; }
 
-/* ============================================================
-   ВДОХНОВЕНИЕ / СОСТОЯНИЯ / XP
-   ============================================================ */
-.inspiration-row { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem; padding: 0.4rem 0.6rem; background: rgba(0,0,0,0.1); border-radius: 8px; }
-.inspiration-btn { background: transparent; border: 2px solid var(--border); color: var(--text-muted); width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-size: 1rem; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+/* ═══ DEATH SAVES ═══ */
+.death-saves { display: none; margin-top: 0.5rem; padding: 0.5rem 0.6rem; background: rgba(224,108,117,0.1); border: 1px solid rgba(224,108,117,0.4); border-radius: 8px; }
+.death-saves.active { display: block; }
+.death-saves-title { font-size: 0.65rem; color: #e06c75; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.3rem; text-align: center; }
+.death-saves-row { display: flex; justify-content: space-around; align-items: center; gap: 1rem; }
+.death-saves-group { display: flex; gap: 0.3rem; align-items: center; }
+.death-saves-group span { font-size: 0.65rem; color: var(--text-muted); margin-right: 0.2rem; }
+.death-save-circle { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--border); cursor: pointer; transition: all 0.2s; background: transparent; padding: 0; }
+.death-save-circle.success.filled { background: #7bb98a; border-color: #7bb98a; }
+.death-save-circle.fail.filled { background: #e06c75; border-color: #e06c75; }
+
+/* ═══ PASSIVE ═══ */
+.passive-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.3rem; padding: 0.4rem 0.6rem; background: rgba(0,0,0,0.15); border-radius: 8px; margin-top: 0.5rem; }
+.passive-item { text-align: center; }
+.passive-label { font-size: 0.55rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.04em; }
+.passive-value { font-size: 0.9rem; font-weight: 700; color: var(--accent); }
+
+/* ═══ INSPIRATION / CONDITIONS / RESTS ═══ */
+.inspiration-row { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem; padding: 0.35rem 0.6rem; background: rgba(0,0,0,0.1); border-radius: 8px; }
+.inspiration-btn { background: transparent; border: 2px solid var(--border); color: var(--text-muted); width: 26px; height: 26px; border-radius: 50%; cursor: pointer; font-size: 0.95rem; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
 .inspiration-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 0 12px var(--accent-glow); }
-.inspiration-label { font-size: 0.75rem; color: var(--text-muted); }
+.inspiration-label { font-size: 0.7rem; color: var(--text-muted); flex-grow: 1; }
+.rests-group { display: flex; gap: 0.3rem; margin-left: auto; }
+.rest-btn { background: transparent; border: 1px solid var(--border); color: var(--text-muted); padding: 0.25rem 0.5rem; border-radius: 6px; font-size: 0.65rem; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 0.2rem; }
+.rest-btn:hover { border-color: var(--accent); color: var(--accent); }
+.rest-btn svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 2; }
+
 .conditions-row { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.5rem; }
 .condition-btn { background: rgba(0,0,0,0.2); border: 1px solid var(--border); color: var(--text-muted); padding: 0.2rem 0.5rem; border-radius: 12px; font-size: 0.65rem; cursor: pointer; transition: all 0.2s; }
-.condition-btn.active { background: rgba(224, 108, 117, 0.2); border-color: #e06c75; color: #e06c75; }
+.condition-btn.active { background: rgba(224,108,117,0.2); border-color: #e06c75; color: #e06c75; }
 
-.xp-row { display: flex; align-items: center; gap: 0.5rem; padding: 0.45rem 0.6rem; background: rgba(0,0,0,0.15); border-radius: 8px; }
+/* ═══ XP ═══ */
+.xp-row { display: flex; align-items: center; gap: 0.5rem; padding: 0.45rem 0.6rem; background: rgba(0,0,0,0.15); border-radius: 8px; margin-top: 0.5rem; }
 .xp-level-badge { font-family: var(--font-heading); font-size: 0.85rem; color: var(--accent); font-weight: 700; min-width: 34px; text-align: center; background: var(--accent-glow); padding: 0.15rem 0.3rem; border-radius: 4px; flex-shrink: 0; }
 .xp-bar-wrapper { flex-grow: 1; min-width: 0; }
-.xp-bar-bg { height: 6px; background: rgba(180, 138, 217, 0.15); border-radius: 3px; overflow: hidden; margin-bottom: 2px; position: relative; }
-.xp-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), #d4a5f0); border-radius: 3px; transition: width 0.5s ease; box-shadow: 0 0 8px rgba(180, 138, 217, 0.5); position: relative; overflow: hidden; }
-.xp-bar-fill::after { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent); background-size: 200% 100%; animation: shine 3s linear infinite; }
-@keyframes shine { 0% { background-position: 200% 50%; } 100% { background-position: -200% 50%; } }
+.xp-bar-bg { height: 6px; background: rgba(180,138,217,0.15); border-radius: 3px; overflow: hidden; margin-bottom: 2px; }
+.xp-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), #d4a5f0); border-radius: 3px; transition: width 0.5s ease; box-shadow: 0 0 8px rgba(180,138,217,0.5); }
 .xp-text { font-size: 0.6rem; color: var(--text-muted); display: flex; justify-content: space-between; }
 .xp-text .prof-bonus { color: var(--accent); }
 .xp-add-btn { background: var(--accent); color: #fff; border: none; padding: 0.25rem 0.55rem; border-radius: 6px; cursor: pointer; font-size: 0.7rem; font-weight: 600; flex-shrink: 0; transition: all 0.2s; font-family: var(--font-body); }
 .xp-add-btn:hover { background: #9d6bb5; }
 
-/* ============================================================
-   ВКЛАДКИ
-   ============================================================ */
+/* ═══ ВКЛАДКИ ═══ */
 .tabs-wrapper { width: 100%; overflow-x: auto; margin-bottom: 1rem; border-bottom: 1px solid var(--border); -ms-overflow-style: none; scrollbar-width: none; }
 .tabs-wrapper::-webkit-scrollbar { display: none; }
 .tabs { display: flex; gap: 0.2rem; min-width: max-content; padding-bottom: 1px; align-items: center; }
-.tab-btn { background: transparent; border: none; padding: 0.7rem 0.8rem; color: var(--text-muted); font-weight: 500; font-size: 0.85rem; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; font-family: var(--font-body); }
+.tab-btn { background: transparent; border: none; padding: 0.7rem 0.8rem; color: var(--text-muted); font-weight: 500; font-size: 0.85rem; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; font-family: var(--font-body); position: relative; }
 .tab-btn:hover { color: var(--text); }
 .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+.tab-btn.dragging { opacity: 0.5; }
 .tab-content { display: none; animation: fadeIn 0.3s ease; width: 100%; }
 .tab-content.active { display: block; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-/* ============================================================
-   БЛОКИ
-   ============================================================ */
+/* ═══ БЛОКИ ═══ */
 .block { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; margin-bottom: 1rem; width: 100%; }
-.block-title { font-family: var(--font-heading); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); margin-bottom: 0.8rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+.block-title { font-family: var(--font-heading); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); margin-bottom: 0.8rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+.block-title-text { flex-grow: 1; }
+.block-actions { display: flex; gap: 0.2rem; align-items: center; }
+.block-reorder-btn { background: transparent; border: none; color: var(--text-muted); width: 20px; height: 20px; cursor: pointer; opacity: 0.5; padding: 0; display: flex; align-items: center; justify-content: center; }
+.block-reorder-btn:hover { opacity: 1; color: var(--accent); }
+.block-reorder-btn svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 2; }
 .block-collapse-btn { background: transparent; border: none; color: var(--text-muted); cursor: pointer; font-size: 0.9rem; padding: 0 0.3rem; transition: transform 0.2s; display: flex; align-items: center; }
 .block-collapse-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; }
 .block-collapse-btn.collapsed svg { transform: rotate(-90deg); }
@@ -120,24 +138,19 @@ body, html { overflow-x: hidden; width: 100%; }
 .sheet-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: start; width: 100%; }
 @media (max-width: 800px) { .sheet-grid-2 { grid-template-columns: 1fr; } }
 
-/* ============================================================
-   ХАРАКТЕРИСТИКИ
-   ============================================================ */
+/* ═══ ХАРАКТЕРИСТИКИ ═══ */
 .abilities-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; }
 .ability-card { background: rgba(0,0,0,0.15); border: 1px solid var(--border); border-radius: 6px; padding: 0.4rem; text-align: center; cursor: pointer; transition: all 0.2s; position: relative; }
-.ability-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(180, 138, 217, 0.3); }
-.ability-card:active { transform: scale(0.95); }
+.ability-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(180,138,217,0.3); }
 .ability-card .abbr { font-size: 0.55rem; text-transform: uppercase; color: var(--text-muted); }
 .ability-card .score { font-size: 1.2rem; font-weight: 600; color: var(--text); line-height: 1.1; }
 .ability-card .mod { font-size: 0.7rem; color: var(--accent); font-weight: 500; }
 .ability-card input { width: 100%; text-align: center; font-size: 1.2rem; font-weight: 600; background: transparent; border: none; color: var(--text); font-family: inherit; padding: 0; }
 
-/* ============================================================
-   НАВЫКИ (с кнопкой броска)
-   ============================================================ */
+/* ═══ НАВЫКИ / СПАСЫ ═══ */
 .skills-list { display: flex; flex-direction: column; gap: 1px; }
 .skill-row { display: grid; grid-template-columns: 12px 1fr auto auto 24px; gap: 0.4rem; align-items: center; padding: 0.3rem; font-size: 0.8rem; border-radius: 4px; position: relative; }
-.skill-row:hover { background: rgba(180, 138, 217, 0.06); }
+.skill-row:hover { background: rgba(180,138,217,0.06); }
 .skill-dot { width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--text-muted); opacity: 0.3; cursor: pointer; }
 .skill-row.prof .skill-dot { background: var(--accent); border-color: var(--accent); opacity: 1; }
 .skill-row.expertise .skill-dot { background: #e5c07b; border-color: #e5c07b; opacity: 1; }
@@ -149,28 +162,12 @@ body, html { overflow-x: hidden; width: 100%; }
 .skill-row.prof .bonus { color: var(--accent); }
 .skill-row.expertise .bonus { color: #e5c07b; }
 
-/* Кнопка броска */
-.roll-btn-icon {
-    background: transparent;
-    border: 1px solid transparent;
-    color: var(--text-muted);
-    width: 22px; height: 22px;
-    border-radius: 4px;
-    cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
-    opacity: 0.35;
-    transition: all 0.2s;
-    padding: 0;
-    line-height: 1;
-    flex-shrink: 0;
-}
+.roll-btn-icon { background: transparent; border: 1px solid transparent; color: var(--text-muted); width: 22px; height: 22px; border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; opacity: 0.35; transition: all 0.2s; padding: 0; line-height: 1; flex-shrink: 0; }
 .roll-btn-icon svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.6; }
 .roll-btn-icon:hover { opacity: 1; color: var(--accent); border-color: var(--accent); background: var(--accent-glow); }
 .roll-btn-icon:active { transform: scale(0.9); }
 
-/* ============================================================
-   ЧИПЫ / ЯЗЫКИ / ВЛАДЕНИЯ
-   ============================================================ */
+/* ═══ ЧИПЫ ═══ */
 .chip-group { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; }
 .chip-btn { background: var(--bg-nav); border: 1px solid var(--border); color: var(--text-muted); padding: 0.3rem 0.6rem; border-radius: 15px; font-size: 0.75rem; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 0.2rem; }
 .chip-btn:hover { border-color: var(--accent); color: var(--text); }
@@ -178,15 +175,16 @@ body, html { overflow-x: hidden; width: 100%; }
 .chip-btn.add-btn { border-style: dashed; padding: 0.3rem 0.5rem; font-size: 0.7rem; }
 .chip-btn .remove-x { margin-left: 0.1rem; opacity: 0.4; font-size: 0.8rem; }
 
-/* ============================================================
-   ИНВЕНТАРЬ / ОРУЖИЕ / КОМПОНЕНТЫ
-   ============================================================ */
+/* ═══ ИНВЕНТАРЬ / ОРУЖИЕ / БРОНЯ ═══ */
 .inv-stats { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.8rem; padding: 0.4rem 0.6rem; background: rgba(0,0,0,0.15); border-radius: 5px; }
 .inv-stats .val { color: var(--accent); font-weight: 500; }
 .inv-stats .overload { color: #e06c75 !important; }
 .inv-item { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.6rem; padding: 0.6rem; background: rgba(0,0,0,0.1); border-radius: 6px; margin-bottom: 0.5rem; width: 100%; border-left: 2px solid transparent; }
-.inv-item.equipped { background: rgba(180, 138, 217, 0.08); border-left-color: var(--accent); }
+.inv-item.equipped { background: rgba(180,138,217,0.08); border-left-color: var(--accent); }
 .inv-item.zero-qty .inv-name-input { opacity: 0.4; text-decoration: line-through; }
+.inv-reorder { display: flex; flex-direction: column; gap: 1px; flex-shrink: 0; }
+.inv-reorder button { background: transparent; border: none; color: var(--text-muted); cursor: pointer; font-size: 0.7rem; padding: 0; opacity: 0.4; width: 16px; height: 14px; display: flex; align-items: center; justify-content: center; }
+.inv-reorder button:hover { opacity: 1; color: var(--accent); }
 .custom-checkbox { position: relative; display: inline-block; width: 20px; height: 20px; flex-shrink: 0; cursor: pointer; margin-top: 2px; }
 .custom-checkbox input { opacity: 0; width: 0; height: 0; }
 .checkmark { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: transparent; border: 2px solid var(--border); border-radius: 4px; transition: all 0.2s; }
@@ -195,7 +193,7 @@ body, html { overflow-x: hidden; width: 100%; }
 .checkmark:after { content: ""; position: absolute; display: none; left: 6px; top: 2px; width: 5px; height: 10px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .custom-checkbox input:checked ~ .checkmark:after { display: block; }
 .inv-info { flex: 1 1 120px; display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
-.inv-name-input, .inv-props-input { background: transparent; border: 1px solid transparent; color: var(--text); font-family: inherit; padding: 2px 4px; border-radius: 3px; width: 100%; white-space: pre-wrap; word-break: break-word; line-height: 1.3; min-height: 1.3em; outline: none; cursor: text; }
+.inv-name-input, .inv-props-input { background: transparent; border: 1px solid transparent; color: var(--text); font-family: inherit; padding: 2px 4px; border-radius: 3px; width: 100%; word-break: break-word; line-height: 1.3; min-height: 1.3em; outline: none; cursor: text; resize: none; overflow: hidden; }
 .inv-name-input { font-size: 0.85rem; font-weight: 500; }
 .inv-props-input { font-size: 0.7rem; color: var(--text-muted); font-style: italic; min-height: 1.1em; }
 .inv-name-input:hover, .inv-props-input:hover { border-color: var(--border); }
@@ -213,63 +211,85 @@ body, html { overflow-x: hidden; width: 100%; }
 .add-item-row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 1rem; width: 100%; }
 .add-item-row input { flex: 1 1 100px; padding: 0.4rem 0.6rem; border-radius: 5px; border: 1px solid var(--border); background: var(--bg-nav); color: var(--text); font-family: inherit; font-size: 0.85rem; min-width: 0; }
 .add-item-row input[type="number"] { flex: 0 1 60px; }
-.add-item-row button { flex: 0 0 auto; background: var(--accent); color: #fff; border: none; padding: 0 1rem; border-radius: 5px; cursor: pointer; font-weight: 500; font-size: 1.2rem; }
+.add-item-row button { flex: 0 0 auto; background: var(--accent); color: #fff; border: none; padding: 0 1rem; border-radius: 5px; cursor: pointer; font-weight: 500; font-size: 0.85rem; }
+.add-item-row button.secondary { background: transparent; border: 1px dashed var(--border); color: var(--text-muted); }
+.add-item-row button.secondary:hover { border-color: var(--accent); color: var(--accent); }
 
-.weapon-item { border-left: 2px solid #e5c07b; cursor: default; transition: all 0.2s; }
-.weapon-item:hover { background: rgba(229, 192, 123, 0.08); }
+/* Поля брони */
+.armor-fields { display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center; margin-top: 0.3rem; font-size: 0.7rem; padding: 0.3rem 0.4rem; background: rgba(139,168,212,0.08); border-radius: 4px; border-left: 2px solid #8ba8d4; }
+.armor-fields.hidden { display: none; }
+.armor-fields span { color: var(--text-muted); }
+.armor-fields select, .armor-fields input { background: var(--bg-nav); border: 1px solid var(--border); color: var(--text); border-radius: 3px; padding: 2px 4px; font-size: 0.7rem; font-family: inherit; }
+.armor-fields input[type="number"] { width: 45px; text-align: center; }
+.armor-badge { display: inline-flex; align-items: center; gap: 0.2rem; background: rgba(139,168,212,0.2); color: #8ba8d4; padding: 0.1rem 0.4rem; border-radius: 4px; font-size: 0.65rem; font-weight: 600; }
+
+/* Оружие */
+.weapon-item { border-left: 2px solid #e5c07b; }
 .weapon-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); gap: 0.3rem; margin-top: 0.4rem; font-size: 0.7rem; }
 .weapon-stat { background: rgba(0,0,0,0.2); padding: 0.2rem 0.4rem; border-radius: 3px; }
 .weapon-stat-label { color: var(--text-muted); font-size: 0.6rem; }
 .weapon-stat-value { color: var(--text); font-weight: 500; display: flex; align-items: center; gap: 0.2rem; }
-.shield-btn { background: rgba(139, 168, 212, 0.2); border: 1px solid #8ba8d4; color: #8ba8d4; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.7rem; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 0.2rem; }
-.shield-btn.active { background: #8ba8d4; color: #fff; }
+.weapon-actions { display: flex; gap: 0.2rem; margin-top: 0.4rem; flex-wrap: wrap; }
+.weapon-action-btn { background: rgba(0,0,0,0.3); border: 1px solid var(--border); color: var(--text-muted); padding: 0.25rem 0.5rem; border-radius: 5px; font-size: 0.65rem; cursor: pointer; display: inline-flex; align-items: center; gap: 0.2rem; transition: all 0.2s; font-family: inherit; }
+.weapon-action-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-glow); }
+.weapon-action-btn svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 2; }
+.weapon-action-btn.shield-active { background: rgba(139,168,212,0.2); border-color: #8ba8d4; color: #8ba8d4; }
+.shield-indicator { display: inline-flex; align-items: center; gap: 0.3rem; background: rgba(139,168,212,0.15); border: 1px solid #8ba8d4; color: #8ba8d4; padding: 0.25rem 0.6rem; border-radius: 15px; font-size: 0.7rem; font-weight: 600; }
+
+/* Компоненты */
 .component-item { border-left: 2px solid #88c0c9; }
 
-/* ============================================================
-   РЕДАКТОР
-   ============================================================ */
+/* ═══ РЕДАКТОР ═══ */
 .rich-editor { background: var(--bg-nav); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 0.8rem; overflow: hidden; width: 100%; }
 .rich-toolbar { display: flex; gap: 0.2rem; padding: 0.3rem 0.5rem; border-bottom: 1px solid var(--border); background: rgba(0,0,0,0.15); flex-wrap: wrap; }
 .rich-toolbar button { background: transparent; border: none; color: var(--text-muted); width: 26px; height: 26px; border-radius: 4px; cursor: pointer; font-size: 0.8rem; display: flex; align-items: center; justify-content: center; }
-.rich-toolbar button:hover { background: rgba(180, 138, 217, 0.1); color: var(--accent); }
+.rich-toolbar button:hover { background: rgba(180,138,217,0.1); color: var(--accent); }
 .rich-toolbar button svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; }
 .rich-toolbar .sep { width: 1px; background: var(--border); margin: 0 0.2rem; }
-.rich-content { min-height: 80px; padding: 0.6rem 0.8rem; color: var(--text); font-size: 0.85rem; line-height: 1.5; outline: none; word-break: break-word; }
+.rich-content { min-height: 80px; padding: 0.6rem 0.8rem; color: var(--text); font-size: 0.85rem; line-height: 1.6; outline: none; word-break: break-word; }
 .rich-content:empty::before { content: attr(data-placeholder); color: var(--text-muted); opacity: 0.5; font-style: italic; }
 .rich-content a { color: var(--accent); text-decoration: underline; }
+.rich-content ul, .rich-content ol { padding-left: 1.8rem; margin: 0.5rem 0; }
+.rich-content ul { list-style: disc outside; }
+.rich-content ol { list-style: decimal outside; }
+.rich-content li { display: list-item; padding-left: 0.2rem; margin: 0.15rem 0; }
+.rich-content strong, .rich-content b { color: var(--accent); font-weight: 600; }
+
 .notes-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
 @media (min-width: 768px) { .notes-grid { grid-template-columns: 1fr 1fr; } }
 .note-block { display: flex; flex-direction: column; gap: 0.4rem; width: 100%; }
 .note-title { background: transparent; border: none; border-bottom: 1px solid var(--border); color: var(--accent); font-family: var(--font-heading); font-size: 0.9rem; padding: 0.3rem 0; font-weight: 600; width: 100%; }
 .note-title:focus { outline: none; border-bottom-color: var(--accent); }
 
-/* ============================================================
-   СПОСОБНОСТИ
-   ============================================================ */
+/* ═══ СПОСОБНОСТИ ═══ */
 .ability-card-full { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 0.8rem; margin-bottom: 0.6rem; }
+.ability-card-full .ability-header { display: flex; gap: 0.5rem; align-items: flex-start; justify-content: space-between; }
+.ability-card-full .ability-body { flex: 1; min-width: 0; }
 .ability-card-full .ability-name { font-size: 0.9rem; font-weight: 600; color: var(--text); margin-bottom: 0.3rem; }
 .ability-card-full .ability-source { font-size: 0.7rem; color: var(--accent); margin-bottom: 0.4rem; }
 .ability-card-full .ability-desc { font-size: 0.8rem; color: var(--text-muted); line-height: 1.4; }
 .ability-card-full .ability-usage { font-size: 0.7rem; color: var(--text-muted); font-style: italic; margin-top: 0.3rem; }
+.ability-charges { display: flex; gap: 0.2rem; align-items: center; margin-top: 0.4rem; flex-wrap: wrap; font-size: 0.7rem; color: var(--text-muted); }
+.ability-charges .charge { width: 16px; height: 16px; border-radius: 3px; border: 1.5px solid var(--border); background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; transition: all 0.2s; }
+.ability-charges .charge.used { background: #e06c75; border-color: #e06c75; }
+.ability-charges .charge.used::after { content: '✓'; color: #fff; font-size: 0.6rem; font-weight: bold; }
+.ability-charges .reset-label { margin-left: 0.3rem; font-style: italic; }
 
-/* ============================================================
-   ЛОР
-   ============================================================ */
-.lore-assistant-card { background: rgba(180, 138, 217, 0.04); border: 1px solid rgba(180, 138, 217, 0.15); border-radius: 8px; padding: 1rem; margin-bottom: 0.8rem; }
+/* ═══ ЛОР ═══ */
+.lore-assistant-card { background: rgba(180,138,217,0.04); border: 1px solid rgba(180,138,217,0.15); border-radius: 8px; padding: 1rem; margin-bottom: 0.8rem; }
 .lore-assistant-card h4 { color: var(--accent); font-family: var(--font-heading); margin-bottom: 0.5rem; font-size: 0.95rem; }
 .lore-assistant-card p { color: var(--text); font-size: 0.85rem; line-height: 1.5; margin: 0; }
 .lore-sub { margin-top: 0.7rem; padding-top: 0.7rem; border-top: 1px dashed var(--border); }
 .lore-sub strong { color: var(--accent); font-size: 0.85rem; display: block; margin-bottom: 0.2rem; }
 .lore-sub span { color: var(--text-muted); font-size: 0.85rem; line-height: 1.5; display: block; }
 
-/* ============================================================
-   МОДАЛКИ
-   ============================================================ */
+/* ═══ МОДАЛКИ ═══ */
 .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(5px); display: none; align-items: flex-start; justify-content: center; z-index: 9999; padding: 1rem; overflow-y: auto; }
 .modal-overlay.active { display: flex; }
-.modal-content { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); max-width: 400px; width: 100%; padding: 1.2rem; position: relative; box-shadow: 0 10px 40px rgba(0,0,0,0.8); margin-top: 1rem; margin-bottom: 2rem; }
-.modal-close { position: absolute; top: 0.5rem; right: 0.8rem; background: transparent; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; }
-.modal-content h2 { font-family: var(--font-heading); color: var(--accent); margin-bottom: 1rem; font-size: 1.1rem; text-align: center; }
+.modal-content { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); max-width: 420px; width: 100%; padding: 1.2rem; position: relative; box-shadow: 0 10px 40px rgba(0,0,0,0.8); margin-top: 1rem; margin-bottom: 2rem; }
+.modal-close { position: absolute; top: 0.5rem; right: 0.8rem; background: transparent; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; line-height: 1; }
+.modal-close:hover { color: var(--accent); }
+.modal-content h2 { font-family: var(--font-heading); color: var(--accent); margin-bottom: 1rem; font-size: 1.05rem; text-align: center; }
 .modal-field { margin-bottom: 0.7rem; }
 .modal-field label { display: block; font-size: 0.7rem; color: var(--text-muted); margin-bottom: 0.2rem; text-transform: uppercase; }
 .modal-field input, .modal-field select, .modal-field textarea { width: 100%; padding: 0.5rem 0.6rem; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-nav); color: var(--text); font-family: var(--font-body); font-size: 0.85rem; }
@@ -277,34 +297,21 @@ body, html { overflow-x: hidden; width: 100%; }
 .modal-save { background: var(--accent); color: #fff; border: none; padding: 0.6rem; border-radius: 6px; cursor: pointer; font-weight: 600; width: 100%; font-size: 0.9rem; }
 .modal-save.danger { background: #7a4a6a; }
 .modal-save.danger:hover { background: #8a5a7a; }
+.modal-save.secondary { background: transparent; border: 1px solid var(--border); color: var(--text); }
+.modal-save.secondary:hover { border-color: var(--accent); color: var(--accent); }
+.modal-row { display: flex; gap: 0.5rem; }
+.modal-row > * { flex: 1; }
 .xp-buttons { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
 .xp-buttons .modal-save { margin-top: 0; }
 
-/* ============================================================
-   ТОСТЫ
-   ============================================================ */
-.toast { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px); background: linear-gradient(135deg, var(--accent), #9d6bb5); color: #fff; padding: 0.8rem 1.5rem; border-radius: 12px; box-shadow: 0 10px 40px rgba(180, 138, 217, 0.5); font-weight: 600; z-index: 10000; opacity: 0; transition: opacity 0.3s, transform 0.3s; text-align: center; max-width: 90%; pointer-events: none; }
-.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-.toast small { display: block; font-weight: 400; font-size: 0.75rem; opacity: 0.85; margin-top: 0.2rem; }
-.toast.crit { background: linear-gradient(135deg, #d4a020, #a07020) !important; box-shadow: 0 10px 40px rgba(212, 160, 32, 0.7) !important; animation: critPulse 0.6s ease; }
-.toast.fail { background: linear-gradient(135deg, #7a4a6a, #4a2a4a) !important; box-shadow: 0 10px 40px rgba(122, 74, 106, 0.7) !important; }
-@keyframes critPulse { 0% { transform: translateX(-50%) scale(0.8); } 50% { transform: translateX(-50%) scale(1.15); } 100% { transform: translateX(-50%) scale(1); } }
+/* HP модалка */
+.hp-modal .modal-content { max-width: 380px; }
+.hp-fields { display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 1rem; }
+.hp-field-row { display: flex; align-items: center; gap: 0.5rem; }
+.hp-field-label { font-size: 0.7rem; color: var(--text-muted); min-width: 60px; }
+.hp-field-input { flex: 1; padding: 0.5rem 0.6rem; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-nav); color: var(--text); font-size: 0.95rem; text-align: center; font-weight: 600; }
 
-/* ============================================================
-   GM-РЕЖИМ И ТРАВМА
-   ============================================================ */
-.gm-only { display: none !important; }
-body.gm-mode .gm-only { display: block !important; }
-.gm-toggle-btn { background: rgba(224, 108, 117, 0.1); border: 1px solid rgba(224, 108, 117, 0.3); color: #e06c75; margin-left: auto; }
-.gm-toggle-btn:hover { background: rgba(224, 108, 117, 0.2); }
-body.gm-mode .gm-toggle-btn { background: #e06c75; color: #fff; border-color: #e06c75; }
-.trauma-block { background: linear-gradient(135deg, rgba(180, 138, 217, 0.08) 0%, rgba(0,0,0,0.2) 100%); border: 1px solid rgba(180, 138, 217, 0.3); position: relative; overflow: hidden; }
-.trauma-block::before { content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 100%; background: var(--accent); box-shadow: 0 0 8px var(--accent-glow); }
-.trauma-block .block-title { color: var(--accent); border-bottom-color: rgba(180, 138, 217, 0.3); }
-
-/* ============================================================
-   CONFIRM МОДАЛКА
-   ============================================================ */
+/* Confirm */
 .confirm-modal .modal-content { max-width: 360px; }
 .confirm-modal .confirm-message { color: var(--text); font-size: 0.95rem; margin-bottom: 1rem; text-align: center; line-height: 1.5; }
 .confirm-modal .confirm-input { width: 100%; padding: 0.6rem 0.8rem; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-nav); color: var(--text); font-size: 1rem; font-family: var(--font-body); margin-bottom: 1rem; text-align: center; }
@@ -312,73 +319,70 @@ body.gm-mode .gm-toggle-btn { background: #e06c75; color: #fff; border-color: #e
 .confirm-modal .confirm-buttons { display: flex; gap: 0.5rem; }
 .confirm-modal .confirm-buttons button { flex: 1; padding: 0.6rem; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-nav); color: var(--text); font-weight: 600; cursor: pointer; transition: all 0.2s; font-family: var(--font-body); }
 .confirm-modal .confirm-buttons button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-.confirm-modal .confirm-buttons button.danger { background: rgba(224, 108, 117, 0.2); color: #e06c75; border-color: #e06c75; }
-.confirm-modal .confirm-buttons button:hover { transform: translateY(-1px); }
+.confirm-modal .confirm-buttons button.danger { background: rgba(224,108,117,0.2); color: #e06c75; border-color: #e06c75; }
 
-/* ============================================================
-   КУБИКИ
-   ============================================================ */
-.dice-fab { position: fixed; bottom: calc(7rem + env(safe-area-inset-bottom, 0px)); right: 1rem; width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), #9d6bb5); border: 2px solid var(--accent); box-shadow: 0 0 20px var(--accent-glow); cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 998; transition: all 0.3s; animation: diceFloat 3s ease-in-out infinite; -webkit-tap-highlight-color: transparent; }
-.dice-fab:hover { transform: scale(1.1) rotate(15deg); box-shadow: 0 0 30px var(--accent-glow); }
-.dice-fab:active { transform: scale(0.95); }
-.dice-fab svg { width: 30px; height: 30px; stroke: #fff; fill: none; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
-@keyframes diceFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+/* ═══ ТОСТЫ ═══ */
+.toast { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px); background: linear-gradient(135deg, var(--accent), #9d6bb5); color: #fff; padding: 0.8rem 1.5rem; border-radius: 12px; box-shadow: 0 10px 40px rgba(180,138,217,0.5); font-weight: 600; z-index: 10000; opacity: 0; transition: opacity 0.3s, transform 0.3s; text-align: center; max-width: 90%; pointer-events: none; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.toast.crit { background: linear-gradient(135deg, #d4a020, #a07020) !important; box-shadow: 0 10px 40px rgba(212,160,32,0.7) !important; }
+.toast.fail { background: linear-gradient(135deg, #7a4a6a, #4a2a4a) !important; }
+.toast small { display: block; font-weight: 400; font-size: 0.75rem; opacity: 0.85; margin-top: 0.2rem; }
 
-.dice-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 10001; display: none; align-items: flex-end; justify-content: center; padding: 0; }
-.dice-overlay.active { display: flex; animation: fadeIn 0.3s ease; }
-.dice-panel { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius) var(--radius) 0 0; width: 100%; max-width: 500px; max-height: 85vh; overflow-y: auto; padding: 1.5rem 1rem 2rem; box-shadow: 0 -10px 40px rgba(0,0,0,0.8); position: relative; animation: slideUp 0.3s ease; }
-@media (min-width: 700px) { .dice-overlay { align-items: center; padding: 1rem; } .dice-panel { border-radius: var(--radius); max-height: 80vh; } }
-.dice-panel h3 { font-family: var(--font-heading); color: var(--accent); margin-bottom: 1rem; font-size: 1.2rem; text-align: center; margin-top: 0.5rem; }
+/* ═══ MASTER MODE ═══ */
+.gm-only { display: none !important; }
+body.edit-mode .gm-only { display: block !important; }
+body.edit-mode .edit-only { display: flex !important; }
+.edit-only { display: none !important; }
+
+/* ═══ КУБИКИ ═══ */
+.dice-fab { position: fixed; bottom: calc(7rem + env(safe-area-inset-bottom, 0px)); right: 1rem; width: 52px; height: 52px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), #9d6bb5); border: 2px solid var(--accent); box-shadow: 0 0 20px var(--accent-glow); cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 998; transition: all 0.3s; -webkit-tap-highlight-color: transparent; }
+.dice-fab:hover { transform: scale(1.1) rotate(15deg); }
+.dice-fab svg { width: 28px; height: 28px; stroke: #fff; fill: none; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.dice-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); z-index: 10001; display: none; align-items: flex-end; justify-content: center; }
+.dice-overlay.active { display: flex; }
+.dice-panel { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius) var(--radius) 0 0; width: 100%; max-width: 500px; max-height: 85vh; overflow-y: auto; padding: 1.5rem 1rem 2rem; box-shadow: 0 -10px 40px rgba(0,0,0,0.8); position: relative; }
+@media (min-width: 700px) { .dice-overlay { align-items: center; padding: 1rem; } .dice-panel { border-radius: var(--radius); } }
+.dice-panel h3 { font-family: var(--font-heading); color: var(--accent); margin-bottom: 1rem; font-size: 1.2rem; text-align: center; }
 .dice-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.6rem; margin-bottom: 1.5rem; }
-.dice-btn { background: rgba(180, 138, 217, 0.08); border: 2px solid var(--border); border-radius: 12px; padding: 0.8rem 0.3rem; cursor: pointer; transition: all 0.3s; display: flex; flex-direction: column; align-items: center; gap: 0.3rem; min-height: 70px; -webkit-tap-highlight-color: transparent; user-select: none; }
-.dice-btn:hover { border-color: var(--accent); background: rgba(180, 138, 217, 0.15); transform: translateY(-3px) rotate(5deg); box-shadow: 0 8px 20px rgba(180, 138, 217, 0.4); }
-.dice-btn:active { transform: scale(0.92) rotate(-3deg); }
-.dice-btn svg { width: 32px; height: 32px; stroke: var(--accent); fill: none; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; transition: all 0.3s; }
-.dice-btn:hover svg { stroke: #fff; filter: drop-shadow(0 0 8px var(--accent)); }
+.dice-btn { background: rgba(180,138,217,0.08); border: 2px solid var(--border); border-radius: 12px; padding: 0.8rem 0.3rem; cursor: pointer; transition: all 0.3s; display: flex; flex-direction: column; align-items: center; gap: 0.3rem; min-height: 70px; }
+.dice-btn:hover { border-color: var(--accent); background: rgba(180,138,217,0.15); transform: translateY(-3px); }
+.dice-btn svg { width: 32px; height: 32px; stroke: var(--accent); fill: none; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
 .dice-btn .dice-label { font-size: 0.7rem; color: var(--text-muted); font-weight: 600; font-family: var(--font-heading); }
-.dice-result { background: rgba(0,0,0,0.3); border-radius: 12px; padding: 1rem; margin-bottom: 1rem; text-align: center; min-height: 80px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid var(--border); }
-.dice-result-value { font-size: 3rem; font-weight: 700; color: var(--accent); font-family: var(--font-heading); animation: diceRoll 0.5s ease; text-shadow: 0 0 20px var(--accent-glow); }
+.dice-result { background: rgba(0,0,0,0.3); border-radius: 12px; padding: 1rem; margin-bottom: 1rem; text-align: center; min-height: 80px; border: 1px solid var(--border); }
+.dice-result-value { font-size: 3rem; font-weight: 700; color: var(--accent); font-family: var(--font-heading); }
 .dice-result-formula { font-size: 0.85rem; color: var(--text-muted); margin-top: 0.3rem; }
-@keyframes diceRoll { 0% { transform: scale(0.3) rotate(-180deg); opacity: 0; } 50% { transform: scale(1.3) rotate(10deg); } 100% { transform: scale(1) rotate(0); opacity: 1; } }
-.dice-result.critical { animation: criticalFlash 0.6s ease; }
-@keyframes criticalFlash { 0%, 100% { background: rgba(0,0,0,0.3); } 50% { background: rgba(180, 138, 217, 0.3); box-shadow: 0 0 30px var(--accent); } }
-.dice-modifier { display: flex; gap: 0.5rem; align-items: center; margin-bottom: 1rem; }
+.dice-modifier { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
 .dice-modifier input { flex: 1; background: var(--bg-nav); border: 1px solid var(--border); border-radius: 6px; padding: 0.6rem; color: var(--text); font-size: 1rem; font-family: var(--font-body); }
-.dice-modifier input:focus { outline: none; border-color: var(--accent); }
-.dice-modifier button { background: var(--accent); color: #fff; border: none; padding: 0.6rem 1rem; border-radius: 6px; cursor: pointer; font-weight: 600; min-width: 80px; transition: all 0.2s; }
-.dice-modifier button:hover { background: #9d6bb5; transform: translateY(-1px); }
-.dice-modifier button:active { transform: scale(0.95); }
+.dice-modifier button { background: var(--accent); color: #fff; border: none; padding: 0.6rem 1rem; border-radius: 6px; cursor: pointer; font-weight: 600; }
 .dice-history { max-height: 120px; overflow-y: auto; border-top: 1px solid var(--border); padding-top: 1rem; }
-.dice-history-item { display: flex; justify-content: space-between; align-items: center; padding: 0.4rem 0; border-bottom: 1px solid rgba(180, 138, 217, 0.1); font-size: 0.85rem; }
-.dice-history-item:last-child { border-bottom: none; }
-.dice-history-formula { color: var(--text-muted); }
-.dice-history-result { color: var(--accent); font-weight: 600; }
+.dice-history-item { display: flex; justify-content: space-between; padding: 0.4rem 0; border-bottom: 1px solid rgba(180,138,217,0.1); font-size: 0.85rem; }
 
-@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
-
-/* ============================================================
-   RADAR MODAL
-   ============================================================ */
-.radar-modal .modal-content { max-width: 500px; }
-.radar-chart-container { width: 100%; aspect-ratio: 1; max-width: 400px; margin: 0 auto; position: relative; }
-.radar-chart-container svg { width: 100%; height: 100%; filter: drop-shadow(0 0 10px var(--accent-glow)); }
+/* ═══ RADAR ═══ */
+.radar-chart-container { width: 100%; aspect-ratio: 1; max-width: 400px; margin: 0 auto; }
 .radar-tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; justify-content: center; flex-wrap: wrap; }
-.radar-tab { background: var(--bg-nav); border: 1px solid var(--border); color: var(--text-muted); padding: 0.4rem 0.8rem; border-radius: 20px; cursor: pointer; font-size: 0.75rem; transition: all 0.2s; }
-.radar-tab:hover { border-color: var(--accent); color: var(--text); }
+.radar-tab { background: var(--bg-nav); border: 1px solid var(--border); color: var(--text-muted); padding: 0.4rem 0.8rem; border-radius: 20px; cursor: pointer; font-size: 0.75rem; }
 .radar-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* ═══ ПРИВАТНОСТЬ ═══ */
+.privacy-group { display: flex; flex-direction: column; gap: 0.4rem; }
+.privacy-option { display: flex; align-items: center; gap: 0.4rem; padding: 0.4rem; background: rgba(0,0,0,0.15); border-radius: 6px; cursor: pointer; font-size: 0.8rem; border: 1px solid transparent; }
+.privacy-option:hover { border-color: var(--border); }
+.privacy-option.selected { border-color: var(--accent); background: var(--accent-glow); }
+.privacy-option input { accent-color: var(--accent); }
+.privacy-option-text { display: flex; flex-direction: column; }
+.privacy-option-title { color: var(--text); font-weight: 500; }
+.privacy-option-desc { color: var(--text-muted); font-size: 0.7rem; }
+
+/* ═══ SORT MODAL ═══ */
+.sort-list { display: flex; flex-direction: column; gap: 0.3rem; margin-bottom: 1rem; }
+.sort-item { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem; background: rgba(0,0,0,0.15); border-radius: 6px; font-size: 0.85rem; }
+.sort-item-text { flex-grow: 1; color: var(--text); }
+.sort-item button { background: transparent; border: 1px solid var(--border); color: var(--text-muted); width: 24px; height: 24px; border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; }
+.sort-item button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.sort-item button:disabled { opacity: 0.3; cursor: not-allowed; }
 </style>
 </head>
 <body class="has-bottom-nav">
-
-<!-- SVG filter для пепла -->
-<svg class="ash-filter-svg" aria-hidden="true">
-<defs>
-<filter id="ash-edge">
-<feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" result="noise"/>
-<feDisplacementMap in="SourceGraphic" in2="noise" scale="3"/>
-</filter>
-</defs>
-</svg>
 
 <div id="gradient-bg"></div>
 <div id="progressBar"></div>
@@ -400,7 +404,7 @@ body.gm-mode .gm-toggle-btn { background: #e06c75; color: #fff; border-color: #e
 <div id="character-view-container"><p style="text-align: center; color: var(--text-muted); padding: 3rem;">Загрузка...</p></div>
 </div>
 
-<!-- МОДАЛКА НАСТРОЕК -->
+<!-- ═══ МОДАЛКА НАСТРОЕК ═══ -->
 <div class="modal-overlay" id="settingsModal">
 <div class="modal-content">
 <button class="modal-close" onclick="closeSettings()">×</button>
@@ -414,11 +418,25 @@ body.gm-mode .gm-toggle-btn { background: #e06c75; color: #fff; border-color: #e
 <div class="modal-field"><label>Подкласс</label><input type="text" id="set-subclass"></div>
 <div class="modal-field"><label>Якорь / Травма</label><textarea id="set-trauma"></textarea></div>
 <div class="modal-field"><label>Размер</label><select id="set-size"><option value="Крошечный">Крошечный</option><option value="Маленький">Маленький</option><option value="Средний">Средний</option><option value="Большой">Большой</option><option value="Огромный">Огромный</option></select></div>
-<button class="modal-save" onclick="saveSettings()" style="margin-top:0.5rem;">Сохранить</button>
+<div class="modal-field"><label>🔒 Приватность</label>
+<div class="privacy-group" id="privacyGroup">
+<div class="privacy-option" data-privacy="public" onclick="selectPrivacy('public')"><input type="radio" name="privacy" value="public"><div class="privacy-option-text"><span class="privacy-option-title">Публичный</span><span class="privacy-option-desc">Виден всем по ссылке</span></div></div>
+<div class="privacy-option" data-privacy="private" onclick="selectPrivacy('private')"><input type="radio" name="privacy" value="private"><div class="privacy-option-text"><span class="privacy-option-title">Приватный</span><span class="privacy-option-desc">Виден только вам</span></div></div>
+<div class="privacy-option" data-privacy="gm" onclick="selectPrivacy('gm')"><input type="radio" name="privacy" value="gm"><div class="privacy-option-text"><span class="privacy-option-title">Для мастера</span><span class="privacy-option-desc">Виден вам и вашим мастерам</span></div></div>
+</div>
+</div>
+<div class="modal-field" id="gmEmailsField" style="display:none;"><label>Email мастеров (через запятую)</label><input type="text" id="set-gm-emails" placeholder="master@example.com, co@master.com"></div>
+<div class="modal-field" style="display:flex;align-items:center;gap:0.5rem;"><input type="checkbox" id="set-locked" style="width:auto;"><label style="margin:0;text-transform:none;font-size:0.85rem;">🔒 Заблокировать лист (запрет редактирования даже в режиме редактора)</label></div>
+<div class="modal-row" style="margin-top:0.8rem;">
+<button class="modal-save secondary" onclick="exportCharacter()">📥 Экспорт JSON</button>
+<button class="modal-save secondary" onclick="document.getElementById('importFile').click()">📤 Импорт JSON</button>
+<input type="file" id="importFile" accept=".json" style="display:none;" onchange="importCharacter(event)">
+</div>
+<button class="modal-save" onclick="saveSettings()" style="margin-top:0.8rem;">Сохранить</button>
 </div>
 </div>
 
-<!-- МОДАЛКА ОПЫТА -->
+<!-- ═══ МОДАЛКА ОПЫТА ═══ -->
 <div class="modal-overlay" id="xpModal">
 <div class="modal-content" style="max-width: 340px;">
 <button class="modal-close" onclick="closeXpModal()">×</button>
@@ -428,7 +446,24 @@ body.gm-mode .gm-toggle-btn { background: #e06c75; color: #fff; border-color: #e
 </div>
 </div>
 
-<!-- МОДАЛКА ПОДТВЕРЖДЕНИЯ -->
+<!-- ═══ МОДАЛКА HP ═══ -->
+<div class="modal-overlay hp-modal" id="hpModal">
+<div class="modal-content">
+<button class="modal-close" onclick="closeHpModal()">×</button>
+<h2>Хиты</h2>
+<div class="hp-fields">
+<div class="hp-field-row"><span class="hp-field-label" style="color:#e06c75;">Урон</span><input type="number" class="hp-field-input" id="hp-damage" placeholder="0" min="0" style="border-color:#e06c75;"></div>
+<div class="hp-field-row"><span class="hp-field-label" style="color:#7bb98a;">Лечение</span><input type="number" class="hp-field-input" id="hp-heal" placeholder="0" min="0" style="border-color:#7bb98a;"></div>
+<div class="hp-field-row"><span class="hp-field-label" style="color:#88c0c9;">Временные</span><input type="number" class="hp-field-input" id="hp-temp" placeholder="0" min="0" style="border-color:#88c0c9;"></div>
+</div>
+<div class="modal-row">
+<button class="modal-save secondary" onclick="closeHpModal()">Отмена</button>
+<button class="modal-save" onclick="applyHpChanges()">Применить</button>
+</div>
+</div>
+</div>
+
+<!-- ═══ МОДАЛКА ПОДТВЕРЖДЕНИЯ ═══ -->
 <div class="modal-overlay confirm-modal" id="confirmModal">
 <div class="modal-content">
 <button class="modal-close" onclick="closeConfirmModal()">×</button>
@@ -439,37 +474,36 @@ body.gm-mode .gm-toggle-btn { background: #e06c75; color: #fff; border-color: #e
 </div>
 </div>
 
-<!-- МОДАЛКА ССЫЛКИ -->
+<!-- ═══ МОДАЛКА ССЫЛКИ ═══ -->
 <div class="modal-overlay" id="linkModal">
 <div class="modal-content">
 <button class="modal-close" onclick="closeLinkModal()">×</button>
 <h2>Вставить ссылку</h2>
-<div class="modal-field"><label>Текст ссылки</label><input type="text" id="linkText" placeholder="Например: Расы"></div>
+<div class="modal-field"><label>Текст</label><input type="text" id="linkText" placeholder="Например: Расы"></div>
 <div class="modal-field"><label>URL</label><input type="text" id="linkUrl" placeholder="https://... или /races.html"></div>
 <button class="modal-save" onclick="insertLink()">Вставить</button>
 </div>
 </div>
 
-<!-- МОДАЛКА ОРУЖИЯ -->
+<!-- ═══ МОДАЛКА ОРУЖИЯ ═══ -->
 <div class="modal-overlay" id="weaponConfigModal">
-<div class="modal-content" style="max-width:420px;">
+<div class="modal-content">
 <button class="modal-close" onclick="closeWeaponConfig()">×</button>
 <h2>Настройка оружия</h2>
 <div class="modal-field"><label>Название</label><input type="text" id="wcfg-name"></div>
-<div class="modal-field"><label>Урон (например 1d8)</label><input type="text" id="wcfg-damage"></div>
+<div class="modal-field"><label>Урон (1d8)</label><input type="text" id="wcfg-damage"></div>
 <div class="modal-field"><label>Тип урона</label><input type="text" id="wcfg-damageType"></div>
 <div class="modal-field"><label>Характеристика</label><select id="wcfg-ability"><option value="str">СИЛ</option><option value="dex">ЛОВ</option><option value="finesse">Фин. (лучшая из СИЛ/ЛОВ)</option><option value="cha">ХАР</option><option value="wis">МУД</option><option value="int">ИНТ</option></select></div>
 <div class="modal-field"><label>Магический бонус</label><input type="number" id="wcfg-magic" value="0"></div>
 <div class="modal-field"><label>Дальность</label><input type="text" id="wcfg-range"></div>
 <div class="modal-field"><label>Бонус щита</label><input type="number" id="wcfg-shieldBonus" value="2"></div>
-<div class="modal-field" style="display:flex;align-items:center;gap:0.5rem;"><input type="checkbox" id="wcfg-hasShield"><label style="margin:0;text-transform:none;">Это щит / даёт бонус КД</label></div>
 <button class="modal-save" onclick="saveWeaponConfig()">Сохранить</button>
 </div>
 </div>
 
-<!-- РАДАР -->
+<!-- ═══ МОДАЛКА РАДАРА ═══ -->
 <div class="modal-overlay radar-modal" id="radarModal">
-<div class="modal-content">
+<div class="modal-content" style="max-width:500px;">
 <button class="modal-close" onclick="closeRadarModal()">×</button>
 <h2>📊 Развитие персонажа</h2>
 <div class="radar-tabs">
@@ -481,44 +515,39 @@ body.gm-mode .gm-toggle-btn { background: #e06c75; color: #fff; border-color: #e
 </div>
 </div>
 
-<!-- КНОПКА КУБИКА -->
-<button class="dice-fab" onclick="openDiceOverlay()" title="Бросить кубик" aria-label="Кубики">
-<svg viewBox="0 0 24 24">
-<path d="M12 2 L21 7 L21 17 L12 22 L3 17 L3 7 Z"/>
-<path d="M12 7 L16.5 13.5 L7.5 13.5 Z"/>
-<path d="M12 2 L12 7"/>
-<path d="M21 7 L16.5 13.5"/>
-<path d="M21 17 L16.5 13.5"/>
-<path d="M3 7 L7.5 13.5"/>
-<path d="M3 17 L7.5 13.5"/>
-<path d="M12 22 L12 13.5"/>
-</svg>
+<!-- ═══ МОДАЛКА СОРТИРОВКИ ВКЛАДОК ═══ -->
+<div class="modal-overlay" id="sortModal">
+<div class="modal-content">
+<button class="modal-close" onclick="closeSortModal()">×</button>
+<h2>Порядок вкладок</h2>
+<div class="sort-list" id="sortList"></div>
+<button class="modal-save" onclick="closeSortModal()">Готово</button>
+</div>
+</div>
+
+<!-- ═══ КНОПКА КУБИКА ═══ -->
+<button class="dice-fab" onclick="openDiceOverlay()" title="Кубики">
+<svg viewBox="0 0 24 24"><path d="M12 2 L21 7 L21 17 L12 22 L3 17 L3 7 Z"/><path d="M12 7 L16.5 13.5 L7.5 13.5 Z"/><path d="M12 2 L12 7"/><path d="M21 7 L16.5 13.5"/><path d="M21 17 L16.5 13.5"/><path d="M3 7 L7.5 13.5"/><path d="M3 17 L7.5 13.5"/><path d="M12 22 L12 13.5"/></svg>
 </button>
 
-<!-- ОВЕРЛЕЙ КУБИКОВ -->
+<!-- ═══ ОВЕРЛЕЙ КУБИКОВ ═══ -->
 <div class="dice-overlay" id="diceOverlay" onclick="if(event.target === this) closeDiceOverlay()">
-<div class="dice-panel" id="dicePanel">
-<button class="modal-close" onclick="closeDiceOverlay()" style="position: absolute; top: 0.5rem; right: 0.8rem;">×</button>
+<div class="dice-panel">
+<button class="modal-close" onclick="closeDiceOverlay()" style="position:absolute;top:0.5rem;right:0.8rem;">×</button>
 <h3>🎲 Бросок кубиков</h3>
-<div class="dice-result" id="diceResult">
-<div class="dice-result-value" id="diceResultValue">—</div>
-<div class="dice-result-formula" id="diceResultFormula">Нажми на кубик</div>
-</div>
-<div class="dice-modifier">
-<input type="text" id="diceModifier" placeholder="Модификатор (например, +4 или 2d6+1)" inputmode="text">
-<button onclick="rollCustom()">Бросить</button>
-</div>
+<div class="dice-result"><div class="dice-result-value" id="diceResultValue">—</div><div class="dice-result-formula" id="diceResultFormula">Нажми на кубик</div></div>
+<div class="dice-modifier"><input type="text" id="diceModifier" placeholder="2d6+1 или +4"><button onclick="rollCustom()">Бросить</button></div>
 <div class="dice-grid">
-<button class="dice-btn" onclick="rollDice(4)"><svg viewBox="0 0 24 24"><path d="M12 2 L22 22 L2 22 Z"/><path d="M12 2 L12 15"/></svg><span class="dice-label">d4</span></button>
+<button class="dice-btn" onclick="rollDice(4)"><svg viewBox="0 0 24 24"><path d="M12 2 L22 22 L2 22 Z"/></svg><span class="dice-label">d4</span></button>
 <button class="dice-btn" onclick="rollDice(6)"><svg viewBox="0 0 24 24"><path d="M4 6 L12 2 L20 6 L20 16 L12 22 L4 16 Z"/><path d="M4 6 L12 10 L20 6"/><path d="M12 10 L12 22"/></svg><span class="dice-label">d6</span></button>
 <button class="dice-btn" onclick="rollDice(8)"><svg viewBox="0 0 24 24"><path d="M12 2 L22 12 L12 22 L2 12 Z"/><path d="M12 2 L12 22"/><path d="M2 12 L22 12"/></svg><span class="dice-label">d8</span></button>
 <button class="dice-btn" onclick="rollDice(10)"><svg viewBox="0 0 24 24"><path d="M8 3 L16 3 L20 21 L4 21 Z"/><path d="M8 3 L12 12 L16 3"/><path d="M12 12 L4 21"/><path d="M12 12 L20 21"/></svg><span class="dice-label">d10</span></button>
-<button class="dice-btn" onclick="rollDice(12)"><svg viewBox="0 0 24 24"><path d="M12 2 L22 9 L18 21 L6 21 L2 9 Z"/><path d="M12 8 L16 12 L14 17 L10 17 L8 12 Z"/><path d="M12 2 L12 8"/><path d="M22 9 L16 12"/><path d="M18 21 L14 17"/><path d="M6 21 L10 17"/><path d="M2 9 L8 12"/></svg><span class="dice-label">d12</span></button>
+<button class="dice-btn" onclick="rollDice(12)"><svg viewBox="0 0 24 24"><path d="M12 2 L22 9 L18 21 L6 21 L2 9 Z"/><path d="M12 8 L16 12 L14 17 L10 17 L8 12 Z"/></svg><span class="dice-label">d12</span></button>
 <button class="dice-btn" onclick="rollDice(20)"><svg viewBox="0 0 24 24"><path d="M12 2 L21 7 L21 17 L12 22 L3 17 L3 7 Z"/><path d="M12 7 L16.5 13.5 L7.5 13.5 Z"/><path d="M12 2 L12 7"/><path d="M21 7 L16.5 13.5"/><path d="M21 17 L16.5 13.5"/><path d="M3 7 L7.5 13.5"/><path d="M3 17 L7.5 13.5"/><path d="M12 22 L12 13.5"/></svg><span class="dice-label">d20</span></button>
-<button class="dice-btn" onclick="rollDice(100)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="7" stroke-dasharray="1 2"/><text x="12" y="16" text-anchor="middle" font-size="9" fill="currentColor" stroke="none" font-family="serif">%</text></svg><span class="dice-label">d100</span></button>
+<button class="dice-btn" onclick="rollDice(100)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><text x="12" y="16" text-anchor="middle" font-size="9" fill="currentColor" stroke="none">%</text></svg><span class="dice-label">d100</span></button>
 <button class="dice-btn" onclick="rollDice(2)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2 L12 22"/><circle cx="8" cy="12" r="1.5" fill="currentColor"/><circle cx="16" cy="12" r="1.5" fill="currentColor"/></svg><span class="dice-label">d2</span></button>
 </div>
-<div class="dice-history" id="diceHistory"><div style="color: var(--text-muted); font-size: 0.85rem; text-align: center;">История бросков пуста</div></div>
+<div class="dice-history" id="diceHistory"><div style="color:var(--text-muted); font-size:0.85rem; text-align:center;">История пуста</div></div>
 </div>
 </div>
 
@@ -529,1536 +558,9 @@ body.gm-mode .gm-toggle-btn { background: #e06c75; color: #fff; border-color: #e
 <script src="app.js" defer></script>
 
 <script>
-// ═══════════════════════════════════════════════════════════════════
-// ГЛОБАЛЬНОЕ СОСТОЯНИЕ
-// ═══════════════════════════════════════════════════════════════════
-let charData = null, isOwner = false, currentTab = 'sheet', supabaseClient = null;
-let gameData = { races: {}, gestalts: {}, backgrounds: {}, traits: {} };
-let loreData = { race: null, gestalt: null };
-let confirmCallback = null, currentWeaponIdx = null, currentRadarTab = 'stats';
-let diceHistory = [];
-const isMobile = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
-
-const ARMOR_TYPES = ['Лёгкая', 'Средняя', 'Тяжёлая'];
-const BASE_LANGUAGES = ['Общий', 'Древний', 'Иномирный', 'Машинный', 'Шёпот Пустошей'];
-const CONDITIONS = ['Отравлен', 'Ослеплён', 'Оглушён', 'Испуган', 'Парализован', 'Окаменел', 'Схвачен', 'Невидим', 'Без сознания'];
-const XP_THRESHOLDS = [0, 300, 900, 2700, 6500, 14000, 23000, 34000, 48000, 64000, 85000, 100000, 120000, 140000, 165000, 195000, 225000, 265000, 305000, 355000];
-
-const ICONS = {
-    arrowUp: '<svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>',
-    arrowDown: '<svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>',
-    chevron: '<svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>',
-    chevronDown: '<svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>',
-    minus: '<svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg>',
-    plus: '<svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
-    link: '<svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
-    d20: '<svg viewBox="0 0 24 24" stroke-linejoin="round"><path d="M12 2 L21 7 L21 17 L12 22 L3 17 L3 7 Z"/><path d="M12 7 L16.5 13.5 L7.5 13.5 Z"/></svg>'
-};
-
-// ═══════════════════════════════════════════════════════════════════
-// ИНИЦИАЛИЗАЦИЯ
-// ═══════════════════════════════════════════════════════════════════
-document.addEventListener('DOMContentLoaded', async () => {
-    if (!window.supabase) return;
-    supabaseClient = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
-    
-    const urlParams = new URLSearchParams(window.location.search);
-    const charId = urlParams.get('id');
-    if (!charId) {
-        document.getElementById('character-view-container').innerHTML = '<p style="text-align:center; color: #e06c75; padding: 3rem;">ID не указан.</p>';
-        return;
-    }
-    
-    try {
-        const [rRes, gRes, bRes, tRes] = await Promise.all([
-            fetch('data/races.json'), fetch('data/gestalts.json'),
-            fetch('data/backgrounds.json'), fetch('data/traits.json')
-        ]);
-        gameData.races = await rRes.json();
-        gameData.gestalts = await gRes.json();
-        gameData.backgrounds = await bRes.json();
-        gameData.traits = await tRes.json();
-    } catch (err) { console.warn('JSON не загружен'); }
-    
-    const { data: char, error } = await supabaseClient.from('characters').select('*').eq('id', charId).single();
-    if (error || !char) {
-        document.getElementById('character-view-container').innerHTML = '<p style="text-align:center; color: #e06c75; padding: 3rem;">Не найден.</p>';
-        return;
-    }
-    
-    charData = char;
-    const d = charData.checklist_data || {};
-    
-    // МИГРАЦИЯ
-    d.gmNotes = d.gmNotes || '';
-    d.combat = d.combat || { hp: 10, ac: 10, caps: 0, tempHp: 0 };
-    d.maxHp = d.maxHp || d.combat.hp || 10;
-    if (d.combat.hp > d.maxHp) d.combat.hp = d.maxHp;
-    d.stats = d.stats || { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 };
-    d.skills = d.skills || [];
-    d.saves = Array.isArray(d.saves) ? d.saves : [];
-    d.skillFormulas = d.skillFormulas || {};
-    d.saveFormulas = d.saveFormulas || {};
-    d.expertise = d.expertise || [];
-    d.languages = Array.isArray(d.languages) ? d.languages : [];
-    d.toolProfs = Array.isArray(d.toolProfs) ? d.toolProfs : [];
-    d.armorProfs = Array.isArray(d.armorProfs) ? d.armorProfs : [];
-    d.armorName = d.armorName || '';
-    d.speed = d.speed || 30;
-    d.size = d.size || 'Средний';
-    d.inventoryNotes = d.inventoryNotes || '';
-    d.personality = d.personality || { traits: '', ideals: '', bonds: '', flaws: '' };
-    d.inventory = Array.isArray(d.inventory) ? d.inventory : [];
-    d.weapons = Array.isArray(d.weapons) ? d.weapons : [];
-    d.components = Array.isArray(d.components) ? d.components : [];
-    d.abilities = Array.isArray(d.abilities) ? d.abilities : [];
-    d.conditions = Array.isArray(d.conditions) ? d.conditions : [];
-    d.inspiration = d.inspiration || false;
-    d.riskPoints = d.riskPoints || 0;
-    d.resourceCurrent = d.resourceCurrent || 0;
-    if (typeof d.xp !== 'number') d.xp = 0;
-    if (typeof d.level !== 'number') d.level = 1;
-    if (typeof d.resourceMax !== 'number') d.resourceMax = getProficiencyBonus(d.level) + 1;
-    
-    if (typeof d.notes === 'string') d.notes = [{ title: 'Заметки', content: d.notes }];
-    if (!Array.isArray(d.notes)) d.notes = [];
-    while (d.notes.length < 4) d.notes.push({ title: 'Заметка ' + (d.notes.length + 1), content: '' });
-    
-    charData.checklist_data = d;
-    
-    const { data: { session } } = await supabaseClient.auth.getSession();
-    isOwner = session && session.user.id === char.user_id;
-    
-    await loadLore();
-    render();
-    
-    if (localStorage.getItem('alterEgo_gmMode') === 'true') {
-        document.body.classList.add('gm-mode');
-        setTimeout(() => {
-            const btn = document.getElementById('gmToggleBtn');
-            if (btn) btn.textContent = '👁️ Обычный режим';
-        }, 50);
-    }
-});
-
-async function loadLore() {
-    const d = charData.checklist_data;
-    if (d.race && gameData.races[d.race]) {
-        try {
-            const res = await fetch(`data/lore/races/${encodeURIComponent(d.race)}.json`);
-            loreData.race = res.ok ? await res.json() : null;
-        } catch { loreData.race = null; }
-    }
-    if (d.gestalt && gameData.gestalts[d.gestalt]) {
-        try {
-            const res = await fetch(`data/lore/gestalts/${encodeURIComponent(d.gestalt)}.json`);
-            loreData.gestalt = res.ok ? await res.json() : null;
-        } catch { loreData.gestalt = null; }
-    }
-}
-
-// ═══════════════════════════════════════════════════════════════════
-// БАЗОВЫЕ РАСЧЁТЫ
-// ═══════════════════════════════════════════════════════════════════
-function getMod(val) { const mod = Math.floor((parseInt(val || 10) - 10) / 2); return mod >= 0 ? `+${mod}` : `${mod}`; }
-function getModNum(val) { return Math.floor((parseInt(val || 10) - 10) / 2); }
-function getProficiencyBonus(level) { return Math.floor((level - 1) / 4) + 2; }
-function getLevelFromXp(xp) {
-    let lvl = 1;
-    for (let i = 0; i < XP_THRESHOLDS.length; i++) {
-        if (xp >= XP_THRESHOLDS[i]) lvl = i + 1;
-        else break;
-    }
-    return Math.min(20, lvl);
-}
-
-function calculateAC() {
-    const d = charData.checklist_data;
-    const dexMod = getModNum(d.stats.dex);
-    let ac = 10 + dexMod;
-    let sources = ['10 + ЛОВ'];
-    
-    const equippedArmor = d.inventory.find(i => i.equipped && (i.armorBase || i.armorBonus || i.armorType));
-    if (equippedArmor) {
-        const base = parseInt(equippedArmor.armorBase || equippedArmor.armorBonus) || 10;
-        const type = (equippedArmor.armorType || 'light').toLowerCase();
-        let armorAC = base;
-        if (type === 'light' || type === 'лёгкая' || type === 'легкая') armorAC = base + dexMod;
-        else if (type === 'medium' || type === 'средняя') armorAC = base + Math.min(dexMod, 2);
-        else if (type === 'heavy' || type === 'тяжёлая' || type === 'тяжелая') armorAC = base;
-        else armorAC = base + dexMod;
-        ac = armorAC;
-        sources = [`${equippedArmor.name} (${type})`];
-    }
-    
-    const shieldWeapon = d.weapons.find(w => w.equipped && w.hasShield);
-    const shieldItem = d.inventory.find(i => i.equipped && i.isShield);
-    const shield = shieldWeapon || shieldItem;
-    if (shield) {
-        const shieldBonus = parseInt(shield.shieldBonus || 2);
-        ac += shieldBonus;
-        sources.push(`Щит +${shieldBonus}`);
-    }
-    
-    d.inventory.forEach(item => {
-        if (item.equipped && item.acBonus && !item.armorBase && !item.armorBonus && !item.isShield) {
-            ac += parseInt(item.acBonus) || 0;
-            sources.push(`${item.name} +${item.acBonus}`);
-        }
-    });
-    
-    return { ac, sources };
-}
-
-function getSkillBonus(skillId, statVal, isProf, isExp) {
-    const prof = getProficiencyBonus(charData.checklist_data.level || 1);
-    let b = getModNum(statVal);
-    if (isExp) b += prof * 2;
-    else if (isProf) b += prof;
-    return b >= 0 ? `+${b}` : `${b}`;
-}
-
-function getCarryingCapacity() { return parseInt(charData.checklist_data.stats.str || 10) * 15; }
-function getTotalWeight() {
-    const d = charData.checklist_data;
-    let w = d.inventory.reduce((sum, item) => sum + ((item.weight || 0) * (item.qty || 0)), 0);
-    w += d.weapons.reduce((sum, item) => sum + ((item.weight || 0) * (item.qty || 0)), 0);
-    w += d.components.reduce((sum, item) => sum + ((item.weight || 0) * (item.qty || 0)), 0);
-    return w;
-}
-
-function getHpLabel(percent) {
-    if (percent >= 100) return 'Здоров';
-    if (percent >= 50) return 'Ранен';
-    if (percent >= 25) return 'Тяжело ранен';
-    return '⚠ Крит';
-}
-
-const SKILLS_LIST = [
-    { id: 'acrobatics', name: 'Акробатика', stat: 'dex', ruStat: 'ЛОВ' },
-    { id: 'animal', name: 'Обращение с животными', stat: 'wis', ruStat: 'МУД' },
-    { id: 'arcana', name: 'Магия', stat: 'int', ruStat: 'ИНТ' },
-    { id: 'athletics', name: 'Атлетика', stat: 'str', ruStat: 'СИЛ' },
-    { id: 'deception', name: 'Обман', stat: 'cha', ruStat: 'ХАР' },
-    { id: 'history', name: 'История', stat: 'int', ruStat: 'ИНТ' },
-    { id: 'insight', name: 'Проницательность', stat: 'wis', ruStat: 'МУД' },
-    { id: 'intimidation', name: 'Запугивание', stat: 'cha', ruStat: 'ХАР' },
-    { id: 'investigation', name: 'Анализ', stat: 'int', ruStat: 'ИНТ' },
-    { id: 'medicine', name: 'Медицина', stat: 'wis', ruStat: 'МУД' },
-    { id: 'nature', name: 'Природа', stat: 'int', ruStat: 'ИНТ' },
-    { id: 'perception', name: 'Восприятие', stat: 'wis', ruStat: 'МУД' },
-    { id: 'performance', name: 'Выступление', stat: 'cha', ruStat: 'ХАР' },
-    { id: 'persuasion', name: 'Убеждение', stat: 'cha', ruStat: 'ХАР' },
-    { id: 'religion', name: 'Религия', stat: 'int', ruStat: 'ИНТ' },
-    { id: 'sleight', name: 'Ловкость рук', stat: 'dex', ruStat: 'ЛОВ' },
-    { id: 'stealth', name: 'Скрытность', stat: 'dex', ruStat: 'ЛОВ' },
-    { id: 'survival', name: 'Выживание', stat: 'wis', ruStat: 'МУД' }
-];
-const ABILITIES = [
-    { key: 'str', abbr: 'СИЛ' }, { key: 'dex', abbr: 'ЛОВ' }, { key: 'con', abbr: 'ТЕЛ' },
-    { key: 'int', abbr: 'ИНТ' }, { key: 'wis', abbr: 'МУД' }, { key: 'cha', abbr: 'ХАР' }
-];
-
-// ═══════════════════════════════════════════════════════════════════
-// РЕНДЕР
-// ═══════════════════════════════════════════════════════════════════
-function render() {
-    const d = charData.checklist_data;
-    const stats = d.stats;
-    const totalWeight = getTotalWeight();
-    const capacity = getCarryingCapacity();
-    const overload = totalWeight > capacity;
-    const allLanguages = Array.from(new Set([...BASE_LANGUAGES, ...d.languages]));
-    const hpPercent = Math.min(100, Math.max(0, (d.combat.hp / d.maxHp) * 100));
-    const hpClass = hpPercent < 25 ? 'hp-fill-low' : (hpPercent < 50 ? 'hp-fill-mid' : 'hp-fill-high');
-    const level = d.level;
-    const xp = d.xp;
-    const profBonus = getProficiencyBonus(level);
-    const currentThreshold = XP_THRESHOLDS[level - 1];
-    const nextThreshold = level < 20 ? XP_THRESHOLDS[level] : currentThreshold;
-    const xpInLevel = xp - currentThreshold;
-    const xpToNext = nextThreshold - currentThreshold;
-    const xpPercent = level >= 20 ? 100 : Math.min(100, Math.max(0, (xpInLevel / xpToNext) * 100));
-    const initiative = getMod(stats.dex);
-    const { ac: calculatedAC, sources: acSources } = calculateAC();
-    const radarSvg = generateMiniRadar();
-    
-    const html = `<div class="sheet-container">
-        <div class="char-top-bar">
-            <div class="char-profile-row" onclick="openSettings()">
-                <div class="avatar-small"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
-                <div class="radar-mini" onclick="event.stopPropagation(); openRadarModal()" title="Диаграмма развития">${radarSvg}</div>
-                <div class="name-block">
-                    <h2>${charData.name} <span class="level-badge">Ур. ${level}</span></h2>
-                    <span>${d.race || '—'}${d.subrace ? ` · ${d.subrace}` : ''}${d.backstory ? ` · ${d.backstory}` : ''}</span>
-                </div>
-                <div style="flex-shrink:0; color: var(--text-muted);">${ICONS.chevron}</div>
-            </div>
-            
-            <div class="combat-stats-row">
-                <div class="stat-mini-box ac" title="${acSources.join(' · ')}">
-                    <div class="stat-dot"></div>
-                    <div class="stat-mini-label">КД</div>
-                    <div class="stat-mini-value">${calculatedAC}</div>
-                </div>
-                <div class="stat-mini-box init">
-                    <div class="stat-dot"></div>
-                    <div class="stat-mini-label">Иниц</div>
-                    <div class="stat-mini-value">${initiative}</div>
-                </div>
-                <div class="stat-mini-box spd">
-                    <div class="stat-dot"></div>
-                    <div class="stat-mini-label">Скор</div>
-                    <div class="stat-mini-value">${d.speed}</div>
-                </div>
-                <div class="stat-mini-box caps">
-                    <div class="stat-dot"></div>
-                    <div class="stat-mini-label">Крышки</div>
-                    <div class="stat-mini-value">${d.combat.caps}</div>
-                </div>
-            </div>
-            
-            <div class="hp-row">
-                <div class="hp-badge">HP</div>
-                <div class="hp-bar-wrapper">
-                    <div class="hp-bar-bg">
-                        <div class="hp-bar-fill ${hpClass}" style="width:${hpPercent}%;" data-hp-fill></div>
-                    </div>
-                    <div class="hp-text">
-                        <span class="hp-numbers-trigger" onclick="${isOwner ? 'setHpDirect()' : ''}">
-                            <span class="hp-current">${d.combat.hp}</span>
-                            <span class="hp-max">/${d.maxHp}</span>
-                            ${d.combat.tempHp > 0 ? `<span class="temp-hp-badge">+${d.combat.tempHp}</span>` : ''}
-                        </span>
-                        <span class="hp-label">${getHpLabel(hpPercent)}</span>
-                    </div>
-                </div>
-                ${isOwner ? `<div class="hp-buttons">
-                    <button onclick="quickDamage(1)" title="-1">${ICONS.minus}</button>
-                    <button onclick="quickDamage(5)" title="-5">5</button>
-                    <button onclick="quickHeal(1)" title="+1">${ICONS.plus}</button>
-                    <button onclick="quickHeal(5)" title="+5">+5</button>
-                </div>` : ''}
-            </div>
-            
-            <div class="inspiration-row">
-                <button class="inspiration-btn ${d.inspiration ? 'active' : ''}" onclick="toggleInspiration()">✦</button>
-                <span class="inspiration-label">Вдохновение</span>
-            </div>
-            
-            <div class="conditions-row">
-                ${CONDITIONS.map(c => `<button class="condition-btn ${d.conditions.includes(c) ? 'active' : ''}" onclick="toggleCondition('${c}')">${c}</button>`).join('')}
-            </div>
-            
-            <div class="xp-row">
-                <div class="xp-level-badge">${level}</div>
-                <div class="xp-bar-wrapper">
-                    <div class="xp-bar-bg"><div class="xp-bar-fill" style="width: ${xpPercent}%"></div></div>
-                    <div class="xp-text">
-                        <span>${level >= 20 ? 'Максимум' : `${xp.toLocaleString('ru-RU')} / ${nextThreshold.toLocaleString('ru-RU')} XP`}</span>
-                        <span class="prof-bonus">+${profBonus} мастерство</span>
-                    </div>
-                </div>
-                ${isOwner ? `<button class="xp-add-btn" onclick="openXpModal()">XP</button>` : ''}
-            </div>
-        </div>
-        
-        <div class="tabs-wrapper">
-            <div class="tabs" id="tabsContainer">
-                <button class="tab-btn ${currentTab === 'sheet' ? 'active' : ''}" data-tab="sheet" onclick="switchTab('sheet')">Лист</button>
-                <button class="tab-btn ${currentTab === 'inventory' ? 'active' : ''}" data-tab="inventory" onclick="switchTab('inventory')">Инвентарь</button>
-                <button class="tab-btn ${currentTab === 'personality' ? 'active' : ''}" data-tab="personality" onclick="switchTab('personality')">Личность</button>
-                <button class="tab-btn ${currentTab === 'abilities' ? 'active' : ''}" data-tab="abilities" onclick="switchTab('abilities')">Приёмы</button>
-                <button class="tab-btn ${currentTab === 'notes' ? 'active' : ''}" data-tab="notes" onclick="switchTab('notes')">Заметки</button>
-                <button class="tab-btn ${currentTab === 'lore' ? 'active' : ''}" data-tab="lore" onclick="switchTab('lore')">Лор</button>
-                <button class="tab-btn ${currentTab === 'gestalt' ? 'active' : ''}" data-tab="gestalt" onclick="switchTab('gestalt')">Гештальт</button>
-                ${isOwner ? `<button class="chip-btn gm-toggle-btn" id="gmToggleBtn" onclick="toggleGMMode()">🔍</button>` : ''}
-            </div>
-        </div>
-        
-        <div id="tab-sheet" class="tab-content ${currentTab === 'sheet' ? 'active' : ''}">
-            <div class="sheet-grid-2">
-                <div>
-                    <div class="block">
-                        <div class="block-title">Характеристики <button class="block-collapse-btn" onclick="toggleBlockCollapse('abilities-content')">${ICONS.chevronDown}</button></div>
-                        <div class="block-content" id="abilities-content" style="max-height: 500px;">
-                            <div class="abilities-grid">
-                                ${ABILITIES.map(a => `<div class="ability-card" onclick="${isOwner ? `rollAbility('${a.key}')` : ''}">
-                                    <div class="abbr">${a.abbr}</div>
-                                    <div class="score">${isOwner ? `<input type="number" value="${stats[a.key]}" onclick="event.stopPropagation()" onchange="updateStat('${a.key}', this.value)">` : stats[a.key]}</div>
-                                    <div class="mod">${getMod(stats[a.key])}</div>
-                                </div>`).join('')}
-                            </div>
-                            <div class="block-title" style="margin-top:0.8rem; font-size:0.75rem;">Спасброски</div>
-                            <div class="skills-list" style="margin-top:0.3rem;">
-                                ${ABILITIES.map(a => {
-                                    const isProf = (d.saves || []).includes(a.key);
-                                    const mod = getModNum(stats[a.key]);
-                                    const prof = getProficiencyBonus(d.level || 1);
-                                    const bonus = mod + (isProf ? prof : 0);
-                                    const bonusStr = (bonus >= 0 ? '+' : '') + bonus;
-                                    return `<div class="skill-row ${isProf ? 'prof' : ''}">
-                                        <span class="skill-dot" onclick="${isOwner ? `toggleSave('${a.key}')` : ''}"></span>
-                                        <span class="name" onclick="${isOwner ? `toggleSave('${a.key}')` : ''}">${a.abbr}</span>
-                                        <span class="stat"></span>
-                                        <span class="bonus">${bonusStr}</span>
-                                        <button class="roll-btn-icon" onclick="rollSave('${a.key}')" title="Спасбросок">${ICONS.d20}</button>
-                                    </div>`;
-                                }).join('')}
-                            </div>
-                        </div>
-                    </div>
-                    <div class="block">
-                        <div class="block-title">Владение бронёй <button class="block-collapse-btn" onclick="toggleBlockCollapse('armor-content')">${ICONS.chevronDown}</button></div>
-                        <div class="block-content" id="armor-content" style="max-height: 500px;">
-                            <div class="chip-group">${ARMOR_TYPES.map(t => `<button class="chip-btn ${d.armorProfs.includes(t) ? 'active' : ''}" onclick="${isOwner ? `toggleArmorProf('${t}')` : ''}">${t}</button>`).join('')}</div>
-                            ${isOwner ? `<input class="chip-btn" style="margin-top:0.6rem; width:100%; text-align:left; padding:0.4rem 0.7rem;" type="text" value="${d.armorName}" placeholder="Носимая броня..." onchange="setArmorName(this.value)">` : (d.armorName ? `<div style="margin-top:0.5rem; color:var(--text-muted); font-size:0.8rem;">Носит: ${d.armorName}</div>` : '')}
-                        </div>
-                    </div>
-                    <div class="block">
-                        <div class="block-title">Языки <button class="block-collapse-btn" onclick="toggleBlockCollapse('lang-content')">${ICONS.chevronDown}</button></div>
-                        <div class="block-content" id="lang-content" style="max-height: 500px;">
-                            <div class="chip-group">
-                                ${allLanguages.map(l => `<button class="chip-btn ${d.languages.includes(l) ? 'active' : ''}" onclick="${isOwner ? `toggleLanguage('${l}')` : ''}">${l}${isOwner && !BASE_LANGUAGES.includes(l) ? `<span class="remove-x" onclick="event.stopPropagation(); removeLanguage('${l}')">×</span>` : ''}</button>`).join('')}
-                            </div>
-                        </div>
-                    </div>
-                    <div class="block">
-                        <div class="block-title">Доп. владения <button class="block-collapse-btn" onclick="toggleBlockCollapse('tool-content')">${ICONS.chevronDown}</button></div>
-                        <div class="block-content" id="tool-content" style="max-height: 500px;">
-                            <div class="chip-group">
-                                ${d.toolProfs.map(t => `<button class="chip-btn active">${t}${isOwner ? `<span class="remove-x" onclick="event.stopPropagation(); removeToolProf('${t}')">×</span>` : ''}</button>`).join('')}
-                            </div>
-                            ${isOwner ? `<input class="chip-btn add-btn" style="margin-top:0.6rem; width:100%; text-align:left; padding:0.4rem 0.7rem;" type="text" placeholder="+ Добавить (набор травника, инструмент...)" onkeypress="if(event.key==='Enter'){addToolProf(this.value); this.value='';}">` : ''}
-                        </div>
-                    </div>
-                </div>
-                <div>
-                    <div class="block">
-                        <div class="block-title">Навыки <button class="block-collapse-btn" onclick="toggleBlockCollapse('skills-content')">${ICONS.chevronDown}</button></div>
-                        <div class="block-content" id="skills-content" style="max-height: 1000px;">
-                            <div class="skills-list">
-                                ${SKILLS_LIST.map(s => {
-                                    const isExp = d.expertise.includes(s.id);
-                                    const isProf = d.skills.includes(s.id);
-                                    const cls = isExp ? 'expertise' : (isProf ? 'prof' : '');
-                                    const bonus = getSkillBonus(s.id, stats[s.stat], isProf, isExp);
-                                    return `<div class="skill-row ${cls}">
-                                        <span class="skill-dot" onclick="${isOwner ? `cycleSkill('${s.id}')` : ''}"></span>
-                                        <span class="name" onclick="${isOwner ? `cycleSkill('${s.id}')` : ''}">${s.name}</span>
-                                        <span class="stat">${s.ruStat}</span>
-                                        <span class="bonus">${bonus}</span>
-                                        <button class="roll-btn-icon" onclick="rollSkillCheck('${s.id}')" title="Проверка">${ICONS.d20}</button>
-                                    </div>`;
-                                }).join('')}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        
-        <div id="tab-inventory" class="tab-content ${currentTab === 'inventory' ? 'active' : ''}">
-            ${renderInventoryTab()}
-        </div>
-        
-        <div id="tab-personality" class="tab-content ${currentTab === 'personality' ? 'active' : ''}">
-            ${d.trauma ? `<div class="block trauma-block"><div class="block-title">⚠ Якорь / Травма <button class="block-collapse-btn" onclick="toggleBlockCollapse('trauma-content')">${ICONS.chevronDown}</button></div><div class="block-content" id="trauma-content" style="max-height: 500px;"><p style="font-style:italic; color:var(--text); font-size:0.9rem; line-height: 1.5; margin:0;">"${d.trauma}"</p></div></div>` : ''}
-            <div class="block"><div class="block-title">Черты</div>${isOwner ? renderRichEditor('personality-traits', d.personality.traits, 'Характер...') : `<div style="font-size:0.85rem;">${d.personality.traits || '<em style="color:var(--text-muted);">Пусто</em>'}</div>`}</div>
-            <div class="block"><div class="block-title">Идеалы</div>${isOwner ? renderRichEditor('personality-ideals', d.personality.ideals, 'Ради чего рискует?') : `<div style="font-size:0.85rem;">${d.personality.ideals || '<em style="color:var(--text-muted);">Пусто</em>'}</div>`}</div>
-            <div class="block"><div class="block-title">Привязанности</div>${isOwner ? renderRichEditor('personality-bonds', d.personality.bonds, 'Кого защищает?') : `<div style="font-size:0.85rem;">${d.personality.bonds || '<em style="color:var(--text-muted);">Пусто</em>'}</div>`}</div>
-            <div class="block"><div class="block-title">Слабости</div>${isOwner ? renderRichEditor('personality-flaws', d.personality.flaws, 'Чего боится?') : `<div style="font-size:0.85rem;">${d.personality.flaws || '<em style="color:var(--text-muted);">Пусто</em>'}</div>`}</div>
-        </div>
-        
-        <div id="tab-abilities" class="tab-content ${currentTab === 'abilities' ? 'active' : ''}">
-            ${renderAbilitiesTab()}
-        </div>
-        
-        <div id="tab-notes" class="tab-content ${currentTab === 'notes' ? 'active' : ''}">
-            <div class="notes-grid">
-                ${isOwner ? `<div class="gm-only note-block" style="grid-column: 1 / -1; border: 1px solid rgba(224, 108, 117, 0.3); border-radius: var(--radius); padding: 0.8rem; background: rgba(224, 108, 117, 0.05);">
-                    <input type="text" class="note-title" value="🔒 Заметки Мастера" style="color: #e06c75; border-bottom-color: rgba(224, 108, 117, 0.3);" readonly>
-                    ${renderRichEditor('gm-notes', d.gmNotes, 'Истинные мотивы NPC, скрытые зацепки, результаты тайных бросков...')}
-                </div>` : ''}
-                ${d.notes.map((note, i) => `<div class="note-block">
-                    <input type="text" class="note-title" value="${note.title || 'Заметка'}" ${isOwner ? `onchange="updateNoteTitle(${i}, this.value)"` : 'readonly'}>
-                    ${isOwner ? renderRichEditor('note-' + i, note.content, 'Текст заметки...') : `<div style="font-size:0.85rem; padding:0.4rem 0;">${note.content || '<em style="color:var(--text-muted);">Пусто</em>'}</div>`}
-                </div>`).join('')}
-            </div>
-        </div>
-        
-        <div id="tab-lore" class="tab-content ${currentTab === 'lore' ? 'active' : ''}">
-            ${renderLore()}
-        </div>
-        
-        <div id="tab-gestalt" class="tab-content ${currentTab === 'gestalt' ? 'active' : ''}">
-            ${renderGestaltRisk()}
-        </div>
-    </div>`;
-    
-    document.getElementById('character-view-container').innerHTML = html;
-    spawnAshParticles();
-    updateAllWeaponFormulas();
-}
-
-// ═══════════════════════════════════════════════════════════════════
-// РЕНДЕР: ИНВЕНТАРЬ
-// ═══════════════════════════════════════════════════════════════════
-function renderInventoryTab() {
-    const d = charData.checklist_data;
-    const totalWeight = getTotalWeight();
-    const capacity = getCarryingCapacity();
-    const overload = totalWeight > capacity;
-    
-    return `<div class="block">
-        <div class="block-title">Снаряжение <button class="block-collapse-btn" onclick="toggleBlockCollapse('inv-content')">${ICONS.chevronDown}</button></div>
-        <div class="block-content" id="inv-content" style="max-height: 2000px;">
-            <div class="inv-stats">
-                <span>Вес: <span class="val ${overload ? 'overload' : ''}">${totalWeight.toFixed(1)}</span> / ${capacity} кг</span>
-                <span>Предметов: <span class="val">${d.inventory.length + d.weapons.length + d.components.length}</span></span>
-            </div>
-            <div id="inventory-list">
-                ${d.inventory.map((item, i) => `<div class="inv-item ${item.equipped ? 'equipped' : ''} ${item.qty === 0 ? 'zero-qty' : ''}">
-                    ${isOwner ? `<label class="custom-checkbox"><input type="checkbox" ${item.equipped ? 'checked' : ''} onchange="toggleEquip(${i})"><span class="checkmark"></span></label>` : ''}
-                    <div class="inv-info">
-                        ${isOwner ? `<div class="inv-name-input" contenteditable="true" data-idx="${i}" data-field="name" onblur="updateItemFieldDiv(this)">${escapeHtml(item.name)}</div>
-                        <div class="inv-props-input" contenteditable="true" data-idx="${i}" data-field="properties" onblur="updateItemFieldDiv(this)">${escapeHtml(item.properties)}</div>` : `<div style="font-size:0.85rem; font-weight:500;">${item.name}</div><div style="font-size:0.7rem; color:var(--text-muted); font-style:italic;">${item.properties}</div>`}
-                    </div>
-                    <div class="inv-controls-row">
-                        <div class="inv-qty-controls">
-                            ${isOwner ? `<button onclick="adjustQty(${i}, -1)">−</button><input type="number" class="inv-qty-input" value="${item.qty}" onchange="setQty(${i}, this.value)"><button onclick="adjustQty(${i}, 1)">+</button>` : `<div style="color:var(--accent); font-weight:600; font-size:0.85rem;">x${item.qty}</div>`}
-                        </div>
-                        <div class="inv-weight">${((item.weight || 0) * (item.qty || 0)).toFixed(1)} кг</div>
-                        ${isOwner ? `<button class="inv-del" onclick="removeItem(${i})">×</button>` : ''}
-                    </div>
-                </div>`).join('')}
-                ${d.inventory.length === 0 ? '<p style="color:var(--text-muted); text-align:center; font-size:0.85rem;">Пусто</p>' : ''}
-            </div>
-            ${isOwner ? `<div class="add-item-row">
-                <input type="text" id="new-item-name" placeholder="Название...">
-                <input type="number" id="new-item-weight" placeholder="Вес" value="0" step="0.1">
-                <input type="number" id="new-item-qty" placeholder="Кол-во" value="1">
-                <button onclick="addItem()">+</button>
-            </div>` : ''}
-        </div>
-    </div>
-    
-    <div class="block">
-        <div class="block-title">Оружие <button class="block-collapse-btn" onclick="toggleBlockCollapse('weapon-content')">${ICONS.chevronDown}</button></div>
-        <div class="block-content" id="weapon-content" style="max-height: 2000px;">
-            <div id="weapon-list">
-                ${d.weapons.map((item, i) => `<div class="inv-item weapon-item">
-                    ${isOwner ? `<label class="custom-checkbox"><input type="checkbox" ${item.equipped ? 'checked' : ''} onchange="toggleWeaponEquip(${i})"><span class="checkmark"></span></label>` : ''}
-                    <div class="inv-info">
-                        ${isOwner ? `<div class="inv-name-input" contenteditable="true" data-weapon-idx="${i}" data-field="name" onblur="updateWeaponFieldDiv(this)">${escapeHtml(item.name)}</div>
-                        <div class="inv-props-input" contenteditable="true" data-weapon-idx="${i}" data-field="properties" onblur="updateWeaponFieldDiv(this)">${escapeHtml(item.properties)}</div>` : `<div style="font-size:0.85rem; font-weight:500;">${item.name}</div><div style="font-size:0.7rem; color:var(--text-muted); font-style:italic;">${item.properties}</div>`}
-                        <div class="weapon-stats">
-                            <div class="weapon-stat"><div class="weapon-stat-label">Урон</div><div class="weapon-stat-value">${item.damage || '1d6'}</div></div>
-                            <div class="weapon-stat"><div class="weapon-stat-label">Атака</div><div class="weapon-stat-value" id="w-atk-${i}">—</div></div>
-                            <div class="weapon-stat"><div class="weapon-stat-label">Хар-ка</div><div class="weapon-stat-value">${(item.ability || 'str').toUpperCase()}</div></div>
-                            ${isOwner ? `<div class="weapon-stat"><div class="weapon-stat-label"></div><div class="weapon-stat-value"><button class="chip-btn" style="font-size:0.65rem;padding:0.15rem 0.4rem;" onclick="openWeaponConfig(${i})">Настроить</button></div></div>` : ''}
-                        </div>
-                        <div class="weapon-formula" style="font-size:0.65rem; color:var(--text-muted); margin-top:0.3rem;" id="w-formula-${i}"></div>
-                        ${item.hasShield ? `<div style="margin-top: 0.3rem;"><span class="shield-btn active">🛡️ Щит +${item.shieldBonus || 2} к КД</span></div>` : ''}
-                    </div>
-                    <div class="inv-controls-row">
-                        <button class="roll-btn-icon" onclick="rollWeaponAttack(${i})" title="Бросок атаки">${ICONS.d20}</button>
-                        ${isOwner ? `<button class="shield-btn ${item.hasShield ? 'active' : ''}" onclick="toggleWeaponShield(${i})">🛡️</button>` : ''}
-                        <div class="inv-qty-controls">
-                            ${isOwner ? `<button onclick="adjustWeaponQty(${i}, -1)">−</button><input type="number" class="inv-qty-input" value="${item.qty}" onchange="setWeaponQty(${i}, this.value)"><button onclick="adjustWeaponQty(${i}, 1)">+</button>` : `<div style="color:var(--accent); font-weight:600; font-size:0.85rem;">x${item.qty}</div>`}
-                        </div>
-                        <div class="inv-weight">${((item.weight || 0) * (item.qty || 0)).toFixed(1)} кг</div>
-                        ${isOwner ? `<button class="inv-del" onclick="removeWeapon(${i})">×</button>` : ''}
-                    </div>
-                </div>`).join('')}
-                ${d.weapons.length === 0 ? '<p style="color:var(--text-muted); text-align:center; font-size:0.85rem;">Нет оружия</p>' : ''}
-            </div>
-            ${isOwner ? `<div class="add-item-row"><input type="text" id="new-weapon-name" placeholder="Название оружия..."><button onclick="addWeapon()">+ Добавить</button></div>` : ''}
-        </div>
-    </div>
-    
-    <div class="block">
-        <div class="block-title">Компоненты <button class="block-collapse-btn" onclick="toggleBlockCollapse('component-content')">${ICONS.chevronDown}</button></div>
-        <div class="block-content" id="component-content" style="max-height: 2000px;">
-            <div id="component-list">
-                ${d.components.map((item, i) => `<div class="inv-item component-item">
-                    <div class="inv-info">
-                        ${isOwner ? `<div class="inv-name-input" contenteditable="true" data-component-idx="${i}" data-field="name" onblur="updateComponentFieldDiv(this)">${escapeHtml(item.name)}</div>
-                        <div class="inv-props-input" contenteditable="true" data-component-idx="${i}" data-field="description" onblur="updateComponentFieldDiv(this)">${escapeHtml(item.description)}</div>` : `<div style="font-size:0.85rem; font-weight:500;">${item.name}</div><div style="font-size:0.7rem; color:var(--text-muted); font-style:italic;">${item.description}</div>`}
-                    </div>
-                    <div class="inv-controls-row">
-                        <div class="inv-qty-controls">
-                            ${isOwner ? `<button onclick="adjustComponentQty(${i}, -1)">−</button><input type="number" class="inv-qty-input" value="${item.qty}" onchange="setComponentQty(${i}, this.value)"><button onclick="adjustComponentQty(${i}, 1)">+</button>` : `<div style="color:var(--accent); font-weight:600; font-size:0.85rem;">x${item.qty}</div>`}
-                        </div>
-                        <div class="inv-weight">${((item.weight || 0) * (item.qty || 0)).toFixed(1)} кг</div>
-                        ${isOwner ? `<button class="inv-del" onclick="removeComponent(${i})">×</button>` : ''}
-                    </div>
-                </div>`).join('')}
-                ${d.components.length === 0 ? '<p style="color:var(--text-muted); text-align:center; font-size:0.85rem;">Нет компонентов</p>' : ''}
-            </div>
-            ${isOwner ? `<div class="add-item-row"><input type="text" id="new-component-name" placeholder="Название компонента..."><input type="number" id="new-component-weight" placeholder="Вес" value="0.1" step="0.1"><input type="number" id="new-component-qty" placeholder="Кол-во" value="1"><button onclick="addComponent()">+</button></div>` : ''}
-        </div>
-    </div>
-    
-    <div class="block">
-        <div class="block-title">Мелкие записи <button class="block-collapse-btn" onclick="toggleBlockCollapse('inv-notes-content')">${ICONS.chevronDown}</button></div>
-        <div class="block-content" id="inv-notes-content" style="max-height: 500px;">
-            ${isOwner ? renderRichEditor('inventory-notes', d.inventoryNotes, 'Записи о мелочи...') : `<div style="font-size:0.85rem;">${d.inventoryNotes || '<em style="color:var(--text-muted);">Пусто</em>'}</div>`}
-        </div>
-    </div>`;
-}
-
-// ═══════════════════════════════════════════════════════════════════
-// РЕНДЕР: СПОСОБНОСТИ
-// ═══════════════════════════════════════════════════════════════════
-function renderAbilitiesTab() {
-    const d = charData.checklist_data;
-    return `<div class="block">
-        <div class="block-title">Способности и Приёмы</div>
-        <div>
-            ${d.abilities.map((ab, i) => `<div class="ability-card-full">
-                <div style="display: flex; justify-content: space-between; align-items: start;">
-                    <div style="flex: 1;">
-                        ${isOwner ? `<input type="text" class="ability-name" value="${escapeHtml(ab.name)}" onchange="updateAbility(${i}, 'name', this.value)" style="background: transparent; border: none; border-bottom: 1px solid var(--border); color: var(--text); font-size: 0.9rem; font-weight: 600; width: 100%; padding: 0.2rem 0;">` : `<div class="ability-name">${ab.name}</div>`}
-                        ${isOwner ? `<input type="text" class="ability-source" value="${escapeHtml(ab.source)}" onchange="updateAbility(${i}, 'source', this.value)" style="background: transparent; border: none; color: var(--accent); font-size: 0.7rem; width: 100%; padding: 0.2rem 0;">` : `<div class="ability-source">${ab.source}</div>`}
-                        ${isOwner ? renderRichEditor('ability-' + i, ab.description, 'Описание способности...') : `<div class="ability-desc">${ab.description}</div>`}
-                        ${isOwner ? `<input type="text" class="ability-usage" value="${escapeHtml(ab.usage || '')}" onchange="updateAbility(${i}, 'usage', this.value)" placeholder="Использование: 1/день, действие..." style="background: transparent; border: none; color: var(--text-muted); font-size: 0.7rem; font-style: italic; width: 100%; padding: 0.2rem 0;">` : (ab.usage ? `<div class="ability-usage">${ab.usage}</div>` : '')}
-                    </div>
-                    ${isOwner ? `<button class="inv-del" onclick="removeAbility(${i})" style="margin-left: 0.5rem;">×</button>` : ''}
-                </div>
-            </div>`).join('')}
-            ${d.abilities.length === 0 ? '<p style="color:var(--text-muted); text-align:center; font-size:0.85rem;">Нет способностей</p>' : ''}
-            ${isOwner ? `<button class="chip-btn add-btn" style="margin-top: 0.5rem; width: 100%; justify-content: center;" onclick="addAbility()">+ Добавить способность</button>` : ''}
-        </div>
-    </div>`;
-}
-
-// ═══════════════════════════════════════════════════════════════════
-// РЕНДЕР: ЛОР
-// ═══════════════════════════════════════════════════════════════════
-function renderLore() {
-    const d = charData.checklist_data;
-    let html = '';
-    if (loreData.race) {
-        html += `<div class="lore-assistant-card">
-            <h4>${loreData.race.title || d.race}</h4>
-            <p>${loreData.race.description || ''}</p>
-            ${d.subrace && loreData.race.subraces?.[d.subrace] ? `<div class="lore-sub"><strong>${d.subrace}</strong><span>${loreData.race.subraces[d.subrace]}</span></div>` : ''}
-        </div>`;
-    } else if (d.race) {
-        html += `<div class="lore-assistant-card"><h4>${d.race}${d.subrace ? ' · ' + d.subrace : ''}</h4><p>${gameData.races?.[d.race]?.bonus || 'Подробное описание на странице расы.'}</p></div>`;
-    }
-    if (d.gestalt) {
-        html += `<div class="lore-assistant-card"><h4>А. Гештальт ${d.gestalt.toUpperCase()}${d.subclass ? ' · ' + d.subclass : ''}</h4><p>Искусственный дух на данных души. Сила из незакрытого цикла.</p></div>`;
-    }
-    if (d.backstory) {
-        html += `<div class="lore-assistant-card"><h4>Предыстория: ${d.backstory}</h4><p>${gameData.backgrounds?.[d.backstory] || ''}</p></div>`;
-    }
-    if (d.trait) {
-        html += `<div class="lore-assistant-card"><h4>Черта: ${d.trait}</h4><p>${gameData.traits?.[d.trait] || ''}</p></div>`;
-    }
-    return html || '<p style="text-align:center; color:var(--text-muted); padding:2rem;">Заполни расу и Гештальт в настройках.</p>';
-}
-
-// ═══════════════════════════════════════════════════════════════════
-// РЕНДЕР: ГЕШТАЛЬТ
-// ═══════════════════════════════════════════════════════════════════
-const GESTALT_ABILITIES = {
-    'F': [
-        { level: 1, name: 'Проявление Воспоминания', desc: 'Бонусным действием потрать 1 Воспоминание, чтобы проявить Гештальт на 1 мин.' },
-        { level: 2, name: 'След Прошлого', desc: 'После перемещения ≥15 фт и атаки — доп. 1d6.' },
-        { level: 5, name: 'Дополнительная атака', desc: 'Атакуешь дважды, когда используешь действие Атака.' },
-        { level: 7, name: 'Живое Воспоминание', desc: 'Усиление режимов.' },
-        { level: 11, name: 'Тень Прошлого', desc: 'Переключение Тени бонусным действием.' },
-        { level: 15, name: 'Пережитое', desc: '1/длинный: реакцией отменить урон.' },
-        { level: 20, name: 'Апофеоз Воспоминания', desc: '+3 макс. Воспоминаний.' }
-    ]
-};
-
-function getGestaltAbilities(gestalt, subclass, level) {
-    const main = GESTALT_ABILITIES[gestalt] || [];
-    const sub = subclass ? (GESTALT_ABILITIES[subclass] || []) : [];
-    return [...main, ...sub].filter(a => a.level <= level).sort((a, b) => a.level - b.level);
-}
-
-function renderGestaltRisk() {
-    const d = charData.checklist_data;
-    const g = (d.gestalt || '').toUpperCase();
-    const subclass = d.subclass || '';
-    const level = d.level || 1;
-    const risk = d.riskPoints || 0;
-    const resource = d.resourceCurrent || 0;
-    const resourceMax = d.resourceMax || getProficiencyBonus(level) + 1;
-    const riskData = {
-        'F': { name: 'Отзвук', resource: 'Воспоминания', effects: ['1: помеха на спасброски Мудрости', '2: скорость −10 фт + помеха на Ловкость', '3: в начале хода урон = уровню (психический)', '4+: помеха на все атаки и спасброски'] },
-        'U': { name: 'Поглощение', resource: 'Узлы', effects: ['Преимущество на проверки, связанные с привязанностью', 'Ур. 2–3: Связь влияет на решения', 'Ур. 4–5: риск потери контроля'] },
-        'E': { name: 'Поглощение / Срыв', resource: 'Эмоции', effects: ['Сильные чувства усиливают и риск, и силу', 'На высоких уровнях — эмоциональный срыв'] },
-        'R': { name: 'Фрустрация', resource: 'Потенциал', effects: ['Накапливается при нереализованных целях', 'Высокая фрустрация даёт бонусы, но риск срыва'] },
-        'M': { name: 'Диссоциация', resource: 'Весы (−3…+3)', effects: ['Весы показывают внутренний раскол', 'Крайние значения: бонусы + риск потери контроля'] }
-    };
-    const info = riskData[g] || { name: 'Риск Гештальта', resource: 'Ресурс', effects: ['Выбери Гештальт в настройках'] };
-    
-    let html = `<div class="block trauma-block">
-        <div class="block-title">А. Гештальт ${g || '—'} ${subclass ? '· ' + subclass : ''}</div>
-        <div style="display:flex; gap:1rem; flex-wrap:wrap; margin-bottom:1rem;">
-            <div style="flex:1; min-width:140px; background:rgba(0,0,0,0.2); padding:0.6rem; border-radius:8px;">
-                <div style="font-size:0.65rem; color:var(--text-muted); text-transform:uppercase;">Ресурс (${info.resource})</div>
-                <div style="font-size:1.4rem; font-weight:700; color:var(--accent);">${resource} / ${resourceMax}</div>
-                ${isOwner ? `<div style="margin-top:0.3rem;"><button class="chip-btn" onclick="adjustResource(-1)">−</button> <button class="chip-btn" onclick="adjustResource(1)">+</button></div>` : ''}
-            </div>
-            <div style="flex:1; min-width:140px; background:rgba(0,0,0,0.2); padding:0.6rem; border-radius:8px;">
-                <div style="font-size:0.65rem; color:var(--text-muted); text-transform:uppercase;">${info.name}</div>
-                <div style="font-size:1.4rem; font-weight:700; color:#e06c75;">${risk}</div>
-                ${isOwner ? `<div style="margin-top:0.3rem;"><button class="chip-btn" onclick="adjustRisk(-1)">−</button> <button class="chip-btn" onclick="adjustRisk(1)">+</button></div>` : ''}
-            </div>
-        </div>
-        <div style="font-size:0.85rem; color:var(--text); margin-bottom:0.6rem;"><strong>Эффекты риска:</strong></div>
-        <ul style="margin:0; padding-left:1.2rem; color:var(--text-muted); font-size:0.8rem; line-height:1.5;">
-            ${info.effects.map(e => `<li>${e}</li>`).join('')}
-        </ul>
-    </div>`;
-    
-    const abs = getGestaltAbilities(g, subclass, level);
-    if (abs.length) {
-        html += `<div class="block"><div class="block-title">Способности (${abs.length})</div>
-            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0.6rem;">
-                ${abs.map(ab => `<div class="ability-card-full" style="margin:0;padding:0.7rem;"><div class="ability-name" style="font-size:0.85rem;">${ab.name}</div><div class="ability-source">Ур. ${ab.level}</div><div class="ability-desc" style="font-size:0.75rem;">${ab.desc}</div></div>`).join('')}
-            </div>
-        </div>`;
-    }
-    
-    if (d.trauma) html += `<div class="block"><div class="block-title">Якорь / Травма</div><p style="font-style:italic; margin:0;">"${d.trauma}"</p></div>`;
-    return html;
-}
-
-function adjustResource(delta) {
-    const d = charData.checklist_data;
-    const max = d.resourceMax || getProficiencyBonus(d.level || 1) + 1;
-    d.resourceCurrent = Math.max(0, Math.min(max, (d.resourceCurrent || 0) + delta));
-    saveToDb(); render();
-}
-function adjustRisk(delta) {
-    const d = charData.checklist_data;
-    d.riskPoints = Math.max(0, (d.riskPoints || 0) + delta);
-    saveToDb(); render();
-}
-
-// ═══════════════════════════════════════════════════════════════════
-// РЕДАКТОР
-// ═══════════════════════════════════════════════════════════════════
-function renderRichEditor(id, content, placeholder) {
-    return `<div class="rich-editor">
-        <div class="rich-toolbar">
-            <button onclick="fmt('${id}', 'bold')" title="Жирный"><b>B</b></button>
-            <button onclick="fmt('${id}', 'italic')" title="Курсив"><i>I</i></button>
-            <button onclick="fmt('${id}', 'underline')" title="Подчёркнутый"><u>U</u></button>
-            <div class="sep"></div>
-            <button onclick="fmt('${id}', 'insertUnorderedList')" title="Список">•</button>
-            <button onclick="fmt('${id}', 'insertOrderedList')" title="Нумерация">1.</button>
-            <div class="sep"></div>
-            <button onclick="openLinkModal('${id}')" title="Ссылка">${ICONS.link}</button>
-        </div>
-        <div class="rich-content" id="${id}" contenteditable="true" data-placeholder="${placeholder}" onblur="onRichBlur('${id}')">${content}</div>
-    </div>`;
-}
-
-function fmt(id, command) {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.focus();
-    document.execCommand(command, false, null);
-}
-
-function onRichBlur(id) {
-    const el = document.getElementById(id);
-    if (!el) return;
-    const html = el.innerHTML;
-    const d = charData.checklist_data;
-    if (id.startsWith('note-')) d.notes[parseInt(id.replace('note-', ''))].content = html;
-    else if (id.startsWith('personality-')) d.personality[id.replace('personality-', '')] = html;
-    else if (id === 'inventory-notes') d.inventoryNotes = html;
-    else if (id === 'gm-notes') d.gmNotes = html;
-    else if (id.startsWith('ability-')) d.abilities[parseInt(id.replace('ability-', ''))].description = html;
-    saveToDb();
-}
-
-let currentLinkEditor = null;
-function openLinkModal(editorId) {
-    currentLinkEditor = editorId;
-    document.getElementById('linkText').value = '';
-    document.getElementById('linkUrl').value = '';
-    document.getElementById('linkModal').classList.add('active');
-    setTimeout(() => document.getElementById('linkText').focus(), 100);
-}
-function closeLinkModal() {
-    document.getElementById('linkModal').classList.remove('active');
-    currentLinkEditor = null;
-}
-function insertLink() {
-    const text = document.getElementById('linkText').value.trim();
-    const url = document.getElementById('linkUrl').value.trim();
-    if (!url || !currentLinkEditor) { closeLinkModal(); return; }
-    const el = document.getElementById(currentLinkEditor);
-    if (!el) { closeLinkModal(); return; }
-    el.focus();
-    const displayText = text || url;
-    document.execCommand('insertHTML', false, `<a href="${url}" target="_blank">${displayText}</a>`);
-    closeLinkModal();
-    onRichBlur(currentLinkEditor);
-}
-
-function escapeHtml(str) {
-    if (!str) return '';
-    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}
-
-// ═══════════════════════════════════════════════════════════════════
-// СОХРАНЕНИЕ
-// ═══════════════════════════════════════════════════════════════════
-async function saveToDb() {
-    if (!isOwner) return;
-    await supabaseClient.from('characters').update({
-        checklist_data: charData.checklist_data,
-        name: charData.name
-    }).eq('id', charData.id);
-}
-
-// ═══════════════════════════════════════════════════════════════════
-// БОЕВАЯ ПАНЕЛЬ
-// ═══════════════════════════════════════════════════════════════════
-function toggleInspiration() {
-    charData.checklist_data.inspiration = !charData.checklist_data.inspiration;
-    saveToDb(); render();
-}
-function toggleCondition(condition) {
-    const d = charData.checklist_data;
-    if (d.conditions.includes(condition)) d.conditions = d.conditions.filter(c => c !== condition);
-    else d.conditions.push(condition);
-    saveToDb(); render();
-}
-function damageHp() {
-    showConfirmModal('Урон', 'Сколько урона получить?', '1', (val) => {
-        const amount = parseInt(val);
-        if (!amount || amount <= 0) return;
-        const d = charData.checklist_data;
-        let remaining = amount;
-        if (d.combat.tempHp > 0) {
-            const tempDamage = Math.min(d.combat.tempHp, remaining);
-            d.combat.tempHp -= tempDamage;
-            remaining -= tempDamage;
-        }
-        d.combat.hp = Math.max(0, d.combat.hp - remaining);
-        saveToDb(); render();
-    });
-}
-function healHp() {
-    showConfirmModal('Лечение', 'Сколько HP восстановить?', '1', (val) => {
-        const amount = parseInt(val);
-        if (!amount || amount <= 0) return;
-        const d = charData.checklist_data;
-        d.combat.hp = Math.min(d.maxHp, d.combat.hp + amount);
-        saveToDb(); render();
-    });
-}
-function setHpDirect() {
-    showConfirmModal('Установить HP', 'Текущее значение HP:', charData.checklist_data.combat.hp, (val) => {
-        const v = parseInt(val);
-        if (isNaN(v)) return;
-        const d = charData.checklist_data;
-        d.combat.hp = Math.max(0, Math.min(d.maxHp, v));
-        saveToDb(); render();
-    });
-}
-function quickDamage(amount) {
-    const d = charData.checklist_data;
-    let remaining = amount;
-    if (d.combat.tempHp > 0) {
-        const tempDamage = Math.min(d.combat.tempHp, remaining);
-        d.combat.tempHp -= tempDamage;
-        remaining -= tempDamage;
-    }
-    d.combat.hp = Math.max(0, d.combat.hp - remaining);
-    saveToDb(); render();
-}
-function quickHeal(amount) {
-    const d = charData.checklist_data;
-    d.combat.hp = Math.min(d.maxHp, d.combat.hp + amount);
-    saveToDb(); render();
-}
-
-// ═══════════════════════════════════════════════════════════════════
-// СТАТЫ / НАВЫКИ / СПАСБРОСКИ
-// ═══════════════════════════════════════════════════════════════════
-function updateStat(key, value) {
-    charData.checklist_data.stats[key] = parseInt(value) || 10;
-    saveToDb(); render();
-}
-function cycleSkill(skillId) {
-    const d = charData.checklist_data;
-    const isExp = d.expertise.includes(skillId);
-    const isProf = d.skills.includes(skillId);
-    if (!isProf && !isExp) d.skills.push(skillId);
-    else if (isProf && !isExp) { d.skills = d.skills.filter(id => id !== skillId); d.expertise.push(skillId); }
-    else d.expertise = d.expertise.filter(id => id !== skillId);
-    saveToDb(); render();
-}
-function toggleSave(key) {
-    const d = charData.checklist_data;
-    if (!d.saves) d.saves = [];
-    if (d.saves.includes(key)) d.saves = d.saves.filter(k => k !== key);
-    else d.saves.push(key);
-    saveToDb(); render();
-}
-function toggleArmorProf(type) {
-    let arr = charData.checklist_data.armorProfs;
-    if (arr.includes(type)) arr = arr.filter(t => t !== type);
-    else arr.push(type);
-    charData.checklist_data.armorProfs = arr;
-    saveToDb(); render();
-}
-function setArmorName(name) {
-    charData.checklist_data.armorName = name;
-    saveToDb();
-}
-function toggleLanguage(lang) {
-    let arr = charData.checklist_data.languages;
-    if (arr.includes(lang)) arr = arr.filter(l => l !== lang);
-    else arr.push(lang);
-    charData.checklist_data.languages = arr;
-    saveToDb(); render();
-}
-function addLanguage() {
-    showConfirmModal('Новый язык', 'Название языка:', '', (val) => {
-        if (val && val.trim() && !charData.checklist_data.languages.includes(val.trim())) {
-            charData.checklist_data.languages.push(val.trim());
-            saveToDb(); render();
-        }
-    });
-}
-function removeLanguage(lang) {
-    showActionConfirm(`Удалить язык "${lang}"?`, () => {
-        charData.checklist_data.languages = charData.checklist_data.languages.filter(l => l !== lang);
-        saveToDb(); render();
-    });
-}
-function addToolProf(tool) {
-    if (tool && tool.trim()) {
-        charData.checklist_data.toolProfs.push(tool.trim());
-        saveToDb(); render();
-    }
-}
-function removeToolProf(tool) {
-    showActionConfirm(`Удалить "${tool}"?`, () => {
-        charData.checklist_data.toolProfs = charData.checklist_data.toolProfs.filter(t => t !== tool);
-        saveToDb(); render();
-    });
-}
-
-// ═══════════════════════════════════════════════════════════════════
-// ИНВЕНТАРЬ
-// ═══════════════════════════════════════════════════════════════════
-function addItem() {
-    const name = document.getElementById('new-item-name').value.trim();
-    const weight = parseFloat(document.getElementById('new-item-weight').value) || 0;
-    const qty = parseInt(document.getElementById('new-item-qty').value) || 1;
-    if (name) {
-        charData.checklist_data.inventory.push({ name, qty, weight, equipped: false, properties: '' });
-        saveToDb(); render();
-    }
-}
-function adjustQty(idx, delta) {
-    charData.checklist_data.inventory[idx].qty = Math.max(0, charData.checklist_data.inventory[idx].qty + delta);
-    saveToDb(); render();
-}
-function setQty(idx, value) {
-    charData.checklist_data.inventory[idx].qty = Math.max(0, parseInt(value) || 0);
-    saveToDb(); render();
-}
-function toggleEquip(idx) {
-    charData.checklist_data.inventory[idx].equipped = !charData.checklist_data.inventory[idx].equipped;
-    saveToDb(); render();
-}
-function updateItemField(idx, field, value) {
-    const item = charData.checklist_data.inventory[idx];
-    if (!item) return;
-    if (['armorBase', 'armorBonus', 'acBonus'].includes(field)) item[field] = parseInt(value) || 0;
-    else item[field] = value;
-    saveToDb(); render();
-}
-function updateItemFieldDiv(el) {
-    const idx = parseInt(el.dataset.idx);
-    const field = el.dataset.field;
-    const value = el.innerText.replace(/\n$/, '');
-    charData.checklist_data.inventory[idx][field] = value;
-    saveToDb();
-}
-function removeItem(idx) {
-    showActionConfirm('Удалить предмет?', () => {
-        charData.checklist_data.inventory.splice(idx, 1);
-        saveToDb(); render();
-    });
-}
-
-// ═══════════════════════════════════════════════════════════════════
-// ОРУЖИЕ
-// ═══════════════════════════════════════════════════════════════════
-function addWeapon() {
-    const name = document.getElementById('new-weapon-name').value.trim();
-    if (name) {
-        charData.checklist_data.weapons.push({
-            name, qty: 1, weight: 2, equipped: false, properties: '',
-            damage: '1d6', damageType: 'рубящий', range: '5 фт.',
-            hasShield: false, shieldBonus: 2, ability: 'str', magicBonus: 0
-        });
-        saveToDb(); render();
-    }
-}
-function adjustWeaponQty(idx, delta) {
-    charData.checklist_data.weapons[idx].qty = Math.max(0, charData.checklist_data.weapons[idx].qty + delta);
-    saveToDb(); render();
-}
-function setWeaponQty(idx, value) {
-    charData.checklist_data.weapons[idx].qty = Math.max(0, parseInt(value) || 0);
-    saveToDb(); render();
-}
-function toggleWeaponEquip(idx) {
-    charData.checklist_data.weapons[idx].equipped = !charData.checklist_data.weapons[idx].equipped;
-    saveToDb(); render();
-}
-function toggleWeaponShield(idx) {
-    charData.checklist_data.weapons[idx].hasShield = !charData.checklist_data.weapons[idx].hasShield;
-    saveToDb(); render();
-}
-function updateWeaponFieldDiv(el) {
-    const idx = parseInt(el.dataset.weaponIdx);
-    const field = el.dataset.field;
-    const value = el.innerText.replace(/\n$/, '');
-    charData.checklist_data.weapons[idx][field] = value;
-    saveToDb();
-}
-function removeWeapon(idx) {
-    showActionConfirm('Удалить оружие?', () => {
-        charData.checklist_data.weapons.splice(idx, 1);
-        saveToDb(); render();
-    });
-}
-function openWeaponConfig(idx) {
-    const w = charData.checklist_data.weapons[idx];
-    if (!w) return;
-    currentWeaponIdx = idx;
-    document.getElementById('wcfg-name').value = w.name || '';
-    document.getElementById('wcfg-damage').value = w.damage || '1d6';
-    document.getElementById('wcfg-damageType').value = w.damageType || 'рубящий';
-    document.getElementById('wcfg-ability').value = w.ability || 'str';
-    document.getElementById('wcfg-magic').value = w.magicBonus || 0;
-    document.getElementById('wcfg-range').value = w.range || '5 фт.';
-    document.getElementById('wcfg-shieldBonus').value = w.shieldBonus || 2;
-    document.getElementById('wcfg-hasShield').checked = !!w.hasShield;
-    document.getElementById('weaponConfigModal').classList.add('active');
-}
-function closeWeaponConfig() {
-    document.getElementById('weaponConfigModal').classList.remove('active');
-    currentWeaponIdx = null;
-}
-function saveWeaponConfig() {
-    if (currentWeaponIdx === null) return;
-    const w = charData.checklist_data.weapons[currentWeaponIdx];
-    w.name = document.getElementById('wcfg-name').value.trim() || w.name;
-    w.damage = document.getElementById('wcfg-damage').value.trim() || '1d6';
-    w.damageType = document.getElementById('wcfg-damageType').value.trim() || 'рубящий';
-    w.ability = document.getElementById('wcfg-ability').value;
-    w.magicBonus = parseInt(document.getElementById('wcfg-magic').value) || 0;
-    w.range = document.getElementById('wcfg-range').value.trim() || '5 фт.';
-    w.shieldBonus = parseInt(document.getElementById('wcfg-shieldBonus').value) || 2;
-    w.hasShield = document.getElementById('wcfg-hasShield').checked;
-    saveToDb();
-    closeWeaponConfig();
-    render();
-}
-function updateAllWeaponFormulas() {
-    if (!charData) return;
-    const d = charData.checklist_data;
-    const prof = getProficiencyBonus(d.level || 1);
-    d.weapons.forEach((item, i) => {
-        const abilityKey = item.ability || 'str';
-        let usedKey = abilityKey;
-        if (abilityKey === 'finesse') usedKey = getModNum(d.stats.dex) >= getModNum(d.stats.str) ? 'dex' : 'str';
-        const mod = getModNum(d.stats[usedKey] || 10);
-        const magic = parseInt(item.magicBonus || 0) || 0;
-        const attack = mod + prof + magic;
-        const atkStr = (attack >= 0 ? '+' : '') + attack;
-        const dmgDice = item.damage || '1d6';
-        const dmgMod = mod + magic;
-        const dmgStr = dmgDice + (dmgMod >= 0 ? '+' : '') + dmgMod;
-        const atkEl = document.getElementById('w-atk-' + i);
-        const formEl = document.getElementById('w-formula-' + i);
-        if (atkEl) atkEl.textContent = atkStr;
-        if (formEl) formEl.innerHTML = `<strong>${atkStr}</strong> атака · <strong>${dmgStr}</strong> урон`;
-    });
-}
-
-// ═══════════════════════════════════════════════════════════════════
-// КОМПОНЕНТЫ
-// ═══════════════════════════════════════════════════════════════════
-function addComponent() {
-    const name = document.getElementById('new-component-name').value.trim();
-    const weight = parseFloat(document.getElementById('new-component-weight').value) || 0;
-    const qty = parseInt(document.getElementById('new-component-qty').value) || 1;
-    if (name) {
-        charData.checklist_data.components.push({ name, qty, weight, description: '' });
-        saveToDb(); render();
-    }
-}
-function adjustComponentQty(idx, delta) {
-    charData.checklist_data.components[idx].qty = Math.max(0, charData.checklist_data.components[idx].qty + delta);
-    saveToDb(); render();
-}
-function setComponentQty(idx, value) {
-    charData.checklist_data.components[idx].qty = Math.max(0, parseInt(value) || 0);
-    saveToDb(); render();
-}
-function updateComponentFieldDiv(el) {
-    const idx = parseInt(el.dataset.componentIdx);
-    const field = el.dataset.field;
-    const value = el.innerText.replace(/\n$/, '');
-    charData.checklist_data.components[idx][field] = value;
-    saveToDb();
-}
-function removeComponent(idx) {
-    showActionConfirm('Удалить компонент?', () => {
-        charData.checklist_data.components.splice(idx, 1);
-        saveToDb(); render();
-    });
-}
-
-// ═══════════════════════════════════════════════════════════════════
-// СПОСОБНОСТИ
-// ═══════════════════════════════════════════════════════════════════
-function addAbility() {
-    charData.checklist_data.abilities.push({ name: 'Новая способность', source: '', description: '', usage: '' });
-    saveToDb(); render();
-}
-function updateAbility(idx, field, value) {
-    charData.checklist_data.abilities[idx][field] = value;
-    saveToDb();
-}
-function removeAbility(idx) {
-    showActionConfirm('Удалить способность?', () => {
-        charData.checklist_data.abilities.splice(idx, 1);
-        saveToDb(); render();
-    });
-}
-
-// ═══════════════════════════════════════════════════════════════════
-// ЗАМЕТКИ
-// ═══════════════════════════════════════════════════════════════════
-function updateNoteTitle(idx, value) {
-    charData.checklist_data.notes[idx].title = value;
-    saveToDb();
-}
-
-// ═══════════════════════════════════════════════════════════════════
-// НАСТРОЙКИ
-// ═══════════════════════════════════════════════════════════════════
-function openSettings() {
-    if (!isOwner) return;
-    const d = charData.checklist_data;
-    document.getElementById('set-name').value = charData.name;
-    document.getElementById('set-maxhp').value = d.maxHp;
-    document.getElementById('set-race').value = d.race || '';
-    document.getElementById('set-subrace').value = d.subrace || '';
-    document.getElementById('set-backstory').value = d.backstory || '';
-    document.getElementById('set-gestalt').value = d.gestalt || '';
-    document.getElementById('set-subclass').value = d.subclass || '';
-    document.getElementById('set-trauma').value = d.trauma || '';
-    document.getElementById('set-size').value = d.size || 'Средний';
-    document.getElementById('settingsModal').classList.add('active');
-}
-function closeSettings() {
-    document.getElementById('settingsModal').classList.remove('active');
-}
-async function saveSettings() {
-    charData.name = document.getElementById('set-name').value;
-    const d = charData.checklist_data;
-    d.maxHp = Math.max(1, parseInt(document.getElementById('set-maxhp').value) || 10);
-    if (d.combat.hp > d.maxHp) d.combat.hp = d.maxHp;
-    d.race = document.getElementById('set-race').value;
-    d.subrace = document.getElementById('set-subrace').value;
-    d.backstory = document.getElementById('set-backstory').value;
-    d.gestalt = document.getElementById('set-gestalt').value;
-    d.subclass = document.getElementById('set-subclass').value;
-    d.trauma = document.getElementById('set-trauma').value;
-    d.size = document.getElementById('set-size').value;
-    await loadLore();
-    await saveToDb();
-    closeSettings();
-    render();
-}
-
-// ═══════════════════════════════════════════════════════════════════
-// ОПЫТ
-// ═══════════════════════════════════════════════════════════════════
-function openXpModal() {
-    document.getElementById('xp-amount').value = '';
-    document.getElementById('xpModal').classList.add('active');
-    setTimeout(() => document.getElementById('xp-amount').focus(), 100);
-}
-function closeXpModal() {
-    document.getElementById('xpModal').classList.remove('active');
-}
-async function changeXp(sign) {
-    const amount = parseInt(document.getElementById('xp-amount').value);
-    if (!amount || amount <= 0) { closeXpModal(); return; }
-    const d = charData.checklist_data;
-    const oldLevel = d.level;
-    d.xp = Math.max(0, (d.xp || 0) + sign * amount);
-    let newLevel = getLevelFromXp(d.xp);
-    if (newLevel > 20) newLevel = 20;
-    d.level = newLevel;
-    // Пересчёт ресурсов Гештальта
-    d.resourceMax = getProficiencyBonus(newLevel) + 1;
-    if (d.resourceCurrent > d.resourceMax) d.resourceCurrent = d.resourceMax;
-    await saveToDb();
-    closeXpModal();
-    render();
-    if (newLevel > oldLevel) {
-        let msg = `🎉 Повышение до ${newLevel} уровня!`;
-        if ([5, 9, 13, 17].includes(newLevel)) msg += `<small>Бонус мастерства: +${getProficiencyBonus(newLevel)}</small>`;
-        else msg += `<small>Не забудьте обновить HP и способности</small>`;
-        showToast(msg);
-    } else if (newLevel < oldLevel) {
-        showToast(`⚠️ Уровень понижен до ${newLevel}<small>Опыт был уменьшен</small>`);
-    }
-}
-
-// ═══════════════════════════════════════════════════════════════════
-// ПОДТВЕРЖДЕНИЕ
-// ═══════════════════════════════════════════════════════════════════
-function showConfirmModal(title, message, defaultValue, callback) {
-    document.getElementById('confirmTitle').textContent = title;
-    document.getElementById('confirmMessage').textContent = message;
-    const input = document.getElementById('confirmInput');
-    input.value = defaultValue !== undefined ? defaultValue : '';
-    input.style.display = '';
-    document.getElementById('confirmModal').classList.add('active');
-    setTimeout(() => input.focus(), 100);
-    confirmCallback = callback;
-    input.onkeypress = (e) => { if (e.key === 'Enter') submitConfirm(); };
-    const okBtn = document.getElementById('confirmOkBtn');
-    okBtn.textContent = 'OK';
-    okBtn.className = 'primary';
-    okBtn.onclick = submitConfirm;
-}
-function submitConfirm() {
-    const value = document.getElementById('confirmInput').value;
-    closeConfirmModal();
-    if (confirmCallback) confirmCallback(value);
-}
-function closeConfirmModal() {
-    document.getElementById('confirmModal').classList.remove('active');
-    confirmCallback = null;
-}
-function showActionConfirm(message, onYes) {
-    document.getElementById('confirmTitle').textContent = 'Подтверждение';
-    document.getElementById('confirmMessage').textContent = message;
-    document.getElementById('confirmInput').style.display = 'none';
-    const okBtn = document.getElementById('confirmOkBtn');
-    okBtn.textContent = 'Да';
-    okBtn.className = 'danger';
-    document.getElementById('confirmModal').classList.add('active');
-    okBtn.onclick = () => { if (onYes) onYes(); closeConfirmModal(); };
-}
-
-// ═══════════════════════════════════════════════════════════════════
-// ТОСТЫ
-// ═══════════════════════════════════════════════════════════════════
-function showToast(html) {
-    const toast = document.getElementById('toast');
-    toast.innerHTML = html;
-    toast.classList.remove('crit', 'fail');
-    toast.classList.add('show');
-    clearTimeout(window._toastTimer);
-    window._toastTimer = setTimeout(() => toast.classList.remove('show'), 3500);
-}
-
-function showRollToast(title, formula, total, isCrit, isFail) {
-    const toast = document.getElementById('toast');
-    toast.innerHTML = `
-        <div style="font-size: 2rem; font-weight: 700; line-height: 1; margin-bottom: 0.15rem;">${total}</div>
-        <div style="font-size: 0.75rem; opacity: 0.95;">${title}</div>
-        <div style="font-size: 0.7rem; opacity: 0.7; margin-top: 0.1rem;">${formula}</div>
-    `;
-    toast.classList.remove('crit', 'fail');
-    if (isCrit) toast.classList.add('crit');
-    if (isFail) toast.classList.add('fail');
-    toast.classList.add('show');
-    clearTimeout(window._toastTimer);
-    window._toastTimer = setTimeout(() => toast.classList.remove('show'), 3500);
-}
-
-// ═══════════════════════════════════════════════════════════════════
-// БРОСКИ (ТОЛЬКО ТОСТ)
-// ═══════════════════════════════════════════════════════════════════
-function rollSkillCheck(skillId) {
-    const d = charData.checklist_data;
-    const skill = SKILLS_LIST.find(s => s.id === skillId);
-    if (!skill) return;
-    const isProf = d.skills.includes(skillId);
-    const isExp = d.expertise.includes(skillId);
-    const bonusStr = getSkillBonus(skillId, d.stats[skill.stat], isProf, isExp);
-    const bonusNum = parseInt(bonusStr);
-    const roll = Math.floor(Math.random() * 20) + 1;
-    const total = roll + bonusNum;
-    const modStr = bonusNum >= 0 ? `+${bonusNum}` : `${bonusNum}`;
-    showRollToast(`Проверка: ${skill.name}`, `d20(${roll}) ${modStr}`, total, roll === 20, roll === 1);
-}
-
-function rollSave(ability) {
-    const d = charData.checklist_data;
-    const isProf = (d.saves || []).includes(ability);
-    const mod = getModNum(d.stats[ability]);
-    const prof = getProficiencyBonus(d.level || 1);
-    const bonus = mod + (isProf ? prof : 0);
-    const roll = Math.floor(Math.random() * 20) + 1;
-    const total = roll + bonus;
-    const modStr = bonus >= 0 ? `+${bonus}` : `${bonus}`;
-    const abbr = { str: 'СИЛ', dex: 'ЛОВ', con: 'ТЕЛ', int: 'ИНТ', wis: 'МУД', cha: 'ХАР' }[ability];
-    showRollToast(`Спасбросок ${abbr}`, `d20(${roll}) ${modStr}`, total, roll === 20, roll === 1);
-}
-
-function rollWeaponAttack(idx) {
-    const d = charData.checklist_data;
-    const w = d.weapons[idx];
-    if (!w) return;
-    const ability = w.ability === 'finesse'
-        ? (getModNum(d.stats.dex) >= getModNum(d.stats.str) ? 'dex' : 'str')
-        : w.ability;
-    const mod = getModNum(d.stats[ability] || 10);
-    const prof = getProficiencyBonus(d.level || 1);
-    const magic = parseInt(w.magicBonus || 0);
-    const attackBonus = mod + prof + magic;
-    const roll = Math.floor(Math.random() * 20) + 1;
-    const total = roll + attackBonus;
-    const modStr = attackBonus >= 0 ? `+${attackBonus}` : `${attackBonus}`;
-    showRollToast(`Атака: ${w.name}`, `d20(${roll}) ${modStr}`, total, roll === 20, roll === 1);
-}
-
-function rollAbility(ability) {
-    const d = charData.checklist_data;
-    const mod = getModNum(d.stats[ability]);
-    const roll = Math.floor(Math.random() * 20) + 1;
-    const total = roll + mod;
-    const modStr = mod >= 0 ? `+${mod}` : `${mod}`;
-    const abbr = { str: 'СИЛ', dex: 'ЛОВ', con: 'ТЕЛ', int: 'ИНТ', wis: 'МУД', cha: 'ХАР' }[ability];
-    showRollToast(`Проверка ${abbr}`, `d20(${roll}) ${modStr}`, total, roll === 20, roll === 1);
-}
-
-// ═══════════════════════════════════════════════════════════════════
-// КУБИКИ (ОВЕРЛЕЙ)
-// ═══════════════════════════════════════════════════════════════════
-function openDiceOverlay() {
-    document.getElementById('diceOverlay').classList.add('active');
-}
-function closeDiceOverlay() {
-    document.getElementById('diceOverlay').classList.remove('active');
-}
-
-function rollDice(sides) {
-    const roll = Math.floor(Math.random() * sides) + 1;
-    const resultEl = document.getElementById('diceResultValue');
-    const formulaEl = document.getElementById('diceResultFormula');
-    resultEl.textContent = roll;
-    formulaEl.textContent = `d${sides} = ${roll}`;
-    const resultBox = document.getElementById('diceResult');
-    resultBox.classList.remove('critical');
-    if (sides === 20 && roll === 20) { resultBox.classList.add('critical'); formulaEl.textContent = `d20 = 20 · КРИТ!`; }
-    else if (sides === 20 && roll === 1) { formulaEl.textContent = `d20 = 1 · Провал`; }
-    addDiceHistory(`d${sides}`, roll);
-}
-
-function rollCustom() {
-    const input = document.getElementById('diceModifier').value.trim();
-    if (!input) return;
-    const match = input.match(/^(\d+)d(\d+)([+-]\d+)?$/i);
-    if (match) {
-        const count = parseInt(match[1]);
-        const sides = parseInt(match[2]);
-        const bonus = parseInt(match[3] || 0);
-        let rolls = [];
-        for (let i = 0; i < count; i++) rolls.push(Math.floor(Math.random() * sides) + 1);
-        const sum = rolls.reduce((a, b) => a + b, 0);
-        const total = sum + bonus;
-        document.getElementById('diceResultValue').textContent = total;
-        document.getElementById('diceResultFormula').textContent = `${count}d${sides} (${rolls.join('+')}) ${bonus >= 0 ? '+' : ''}${bonus}`;
-        addDiceHistory(`${count}d${sides}${bonus >= 0 ? '+' : ''}${bonus}`, total);
-    } else {
-        const bonus = parseInt(input);
-        if (isNaN(bonus)) return;
-        const roll = Math.floor(Math.random() * 20) + 1;
-        const total = roll + bonus;
-        document.getElementById('diceResultValue').textContent = total;
-        document.getElementById('diceResultFormula').textContent = `d20 (${roll}) ${bonus >= 0 ? '+' : ''}${bonus}`;
-        addDiceHistory(`d20${bonus >= 0 ? '+' : ''}${bonus}`, total);
-    }
-}
-
-function addDiceHistory(formula, result) {
-    diceHistory.unshift({ formula, result });
-    if (diceHistory.length > 10) diceHistory.pop();
-    const historyEl = document.getElementById('diceHistory');
-    if (diceHistory.length === 0) {
-        historyEl.innerHTML = '<div style="color: var(--text-muted); font-size: 0.85rem; text-align: center;">История пуста</div>';
-        return;
-    }
-    historyEl.innerHTML = diceHistory.map(h => `<div class="dice-history-item"><span class="dice-history-formula">${h.formula}</span><span class="dice-history-result">${h.result}</span></div>`).join('');
-}
-
-// ═══════════════════════════════════════════════════════════════════
-// ПЕПЕЛ
-// ═══════════════════════════════════════════════════════════════════
-function spawnAshParticles() {
-    document.querySelectorAll('.ash-particle').forEach(p => p.remove());
-    const fill = document.querySelector('[data-hp-fill]');
-    if (!fill || !fill.classList.contains('hp-fill-low')) return;
-    for (let i = 0; i < 6; i++) {
-        const particle = document.createElement('span');
-        particle.className = 'ash-particle';
-        particle.style.left = Math.random() * 100 + '%';
-        particle.style.top = Math.random() * 100 + '%';
-        particle.style.animationDelay = (Math.random() * 3) + 's';
-        particle.style.width = particle.style.height = (Math.random() * 2 + 1) + 'px';
-        fill.appendChild(particle);
-    }
-}
-
-// ═══════════════════════════════════════════════════════════════════
-// РАДАР
-// ═══════════════════════════════════════════════════════════════════
-function generateMiniRadar() {
-    const d = charData.checklist_data;
-    const stats = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
-    const values = stats.map(k => Math.max(0, Math.min(20, parseInt(d.stats[k]) || 10)));
-    const cx = 50, cy = 50, maxR = 40;
-    const angleStep = (Math.PI * 2) / 6;
-    const points = values.map((v, i) => {
-        const angle = -Math.PI / 2 + i * angleStep;
-        const r = (v / 20) * maxR;
-        return [cx + Math.cos(angle) * r, cy + Math.sin(angle) * r];
-    });
-    const path = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p[0]} ${p[1]}`).join(' ') + ' Z';
-    const gridPoints = [];
-    [0.33, 0.66, 1].forEach(scale => {
-        const gp = values.map((_, i) => {
-            const angle = -Math.PI / 2 + i * angleStep;
-            return [cx + Math.cos(angle) * maxR * scale, cy + Math.sin(angle) * maxR * scale];
-        });
-        gridPoints.push(gp.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p[0]} ${p[1]}`).join(' ') + ' Z');
-    });
-    return `<svg viewBox="0 0 100 100">
-        ${gridPoints.map(g => `<path d="${g}" fill="none" stroke="var(--border)" stroke-width="0.4"/>`).join('')}
-        ${values.map((_, i) => {
-            const angle = -Math.PI / 2 + i * angleStep;
-            return `<line x1="${cx}" y1="${cy}" x2="${cx + Math.cos(angle) * maxR}" y2="${cy + Math.sin(angle) * maxR}" stroke="var(--border)" stroke-width="0.4"/>`;
-        }).join('')}
-        <path d="${path}" fill="var(--accent-glow)" stroke="var(--accent)" stroke-width="1.2"/>
-        ${points.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="1.5" fill="var(--accent)"/>`).join('')}
-    </svg>`;
-}
-
-function openRadarModal() {
-    currentRadarTab = 'stats';
-    document.querySelectorAll('.radar-tab').forEach(t => t.classList.toggle('active', t.dataset.radar === 'stats'));
-    drawRadarChart('stats');
-    document.getElementById('radarModal').classList.add('active');
-}
-function closeRadarModal() {
-    document.getElementById('radarModal').classList.remove('active');
-}
-function switchRadarTab(tab) {
-    currentRadarTab = tab;
-    document.querySelectorAll('.radar-tab').forEach(t => t.classList.toggle('active', t.dataset.radar === tab));
-    drawRadarChart(tab);
-}
-function drawRadarChart(tab) {
-    const d = charData.checklist_data;
-    const container = document.getElementById('radarChartContainer');
-    let labels, values;
-    if (tab === 'stats') {
-        labels = ['СИЛ', 'ЛОВ', 'ТЕЛ', 'ИНТ', 'МУД', 'ХАР'];
-        values = ['str', 'dex', 'con', 'int', 'wis', 'cha'].map(k => parseInt(d.stats[k]) || 10);
-    } else if (tab === 'saves') {
-        labels = ['СИЛ', 'ЛОВ', 'ТЕЛ', 'ИНТ', 'МУД', 'ХАР'];
-        values = ['str', 'dex', 'con', 'int', 'wis', 'cha'].map(k => 10 + (getModNum(d.stats[k]) + (d.saves || []).includes(k) ? getProficiencyBonus(d.level) : 0));
-    } else {
-        labels = SKILLS_LIST.map(s => s.name.substring(0, 4));
-        values = SKILLS_LIST.map(s => {
-            const isProf = d.skills.includes(s.id);
-            const isExp = d.expertise.includes(s.id);
-            return 10 + parseInt(getSkillBonus(s.id, d.stats[s.stat], isProf, isExp));
-        });
-    }
-    const cx = 50, cy = 50, maxR = 40;
-    const angleStep = (Math.PI * 2) / values.length;
-    const maxVal = Math.max(...values, 20);
-    const points = values.map((v, i) => {
-        const angle = -Math.PI / 2 + i * angleStep;
-        const r = (v / maxVal) * maxR;
-        return [cx + Math.cos(angle) * r, cy + Math.sin(angle) * r];
-    });
-    const path = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p[0]} ${p[1]}`).join(' ') + ' Z';
-    const labelsSvg = values.map((v, i) => {
-        const angle = -Math.PI / 2 + i * angleStep;
-        const x = cx + Math.cos(angle) * (maxR + 8);
-        const y = cy + Math.sin(angle) * (maxR + 8);
-        return `<text x="${x}" y="${y}" text-anchor="middle" font-size="4" fill="var(--text-muted)">${labels[i]}</text>`;
-    }).join('');
-    container.innerHTML = `<svg viewBox="0 0 100 100">
-        ${[0.33, 0.66, 1].map(scale => {
-            const gp = values.map((_, i) => {
-                const angle = -Math.PI / 2 + i * angleStep;
-                return [cx + Math.cos(angle) * maxR * scale, cy + Math.sin(angle) * maxR * scale];
-            });
-            return `<path d="${gp.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p[0]} ${p[1]}`).join(' ')} Z" fill="none" stroke="var(--border)" stroke-width="0.3"/>`;
-        }).join('')}
-        <path d="${path}" fill="var(--accent-glow)" stroke="var(--accent)" stroke-width="1.2"/>
-        ${points.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="1" fill="var(--accent)"/>`).join('')}
-        ${labelsSvg}
-    </svg>`;
-}
-
-// ═══════════════════════════════════════════════════════════════════
-// ВКЛАДКИ / GM / КОЛЛАПС
-// ═══════════════════════════════════════════════════════════════════
-function switchTab(tab) {
-    currentTab = tab;
-    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-    const content = document.getElementById('tab-' + tab);
-    if (content) content.classList.add('active');
-    const btn = document.querySelector(`.tab-btn[data-tab="${tab}"]`);
-    if (btn) btn.classList.add('active');
-}
-function toggleGMMode() {
-    const isGm = document.body.classList.toggle('gm-mode');
-    localStorage.setItem('alterEgo_gmMode', isGm);
-    const btn = document.getElementById('gmToggleBtn');
-    if (btn) btn.textContent = isGm ? '👁️ Обычный режим' : '🔍';
-}
-function toggleBlockCollapse(blockId) {
-    const content = document.getElementById(blockId);
-    if (!content) return;
-    const btn = content.previousElementSibling?.querySelector('.block-collapse-btn');
-    if (content.classList.contains('collapsed')) {
-        content.classList.remove('collapsed');
-        content.style.maxHeight = content.scrollHeight + 'px';
-        if (btn) btn.classList.remove('collapsed');
-    } else {
-        content.style.maxHeight = content.scrollHeight + 'px';
-        setTimeout(() => { content.classList.add('collapsed'); }, 10);
-        if (btn) btn.classList.add('collapsed');
-    }
-}
+// ═══════════════════════════════════════════════════════════
+// JS-КОД — ВО ВТОРОМ СООБЩЕНИИ
+// ═══════════════════════════════════════════════════════════
 </script>
 </body>
 </html>
-
