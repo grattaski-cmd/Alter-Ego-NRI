@@ -9,28 +9,60 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     
     <style>
-        /* ... (стили остались без изменений) ... */
         .create-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start; margin-top: 1rem; }
         @media (max-width: 900px) { .create-layout { grid-template-columns: 1fr; gap: 1rem; } }
+        
         .form-section { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1.5rem; backdrop-filter: blur(8px); box-shadow: var(--shadow); }
-        .form-section h3 { color: var(--accent); font-family: var(--font-heading); font-size: 1.15rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; }
+        .form-section h3 { color: var(--accent); font-family: var(--font-heading); font-size: 1.15rem; margin-bottom: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; display: flex; align-items: center; justify-content: space-between; }
+        
         .form-group { margin-bottom: 1rem; }
         .form-group:last-child { margin-bottom: 0; }
         .form-group label { display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.4rem; font-weight: 500; }
-        .form-control { width: 100%; padding: 0.75rem 1rem; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-nav); color: var(--text); font-family: var(--font-body); font-size: 0.95rem; outline: none; transition: border-color 0.3s, box-shadow 0.3s; }
+        
+        /* КРАСИВЫЕ ВЫПАДАЮЩИЕ СПИСКИ */
+        .form-control { 
+            width: 100%; padding: 0.8rem 1rem; border-radius: 10px; 
+            border: 1px solid var(--border); background: var(--bg-nav); 
+            color: var(--text); font-family: var(--font-body); font-size: 0.95rem; 
+            outline: none; transition: border-color 0.3s, box-shadow 0.3s;
+        }
         .form-control:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
-        select.form-control { cursor: pointer; appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23b48ad9' stroke-width='2.5'%3e%3cpolyline points='6 9 12 15 18 9'/%3e%3c/svg%3e"); background-repeat: no-repeat; background-position: right 1rem center; padding-right: 2.5rem; }
+        
+        /* Стилизация селекта */
+        select.form-control {
+            cursor: pointer;
+            appearance: none; -webkit-appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23b48ad9' stroke-width='2'%3e%3cpolyline points='6 9 12 15 18 9'/%3e%3c/svg%3e");
+            background-repeat: no-repeat; background-position: right 1rem center; padding-right: 2.5rem;
+        }
+        /* Стилизация опций (работает в некоторых браузерах) */
+        select.form-control option {
+            background: var(--bg-nav); color: var(--text); padding: 10px;
+        }
+
         .custom-input { margin-top: 0.5rem; animation: slideDown 0.3s ease; border-color: var(--accent) !important; border-style: dashed !important; }
         @keyframes slideDown { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
-        .stepper { display: flex; align-items: center; background: var(--bg-nav); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; transition: border-color 0.3s, box-shadow 0.3s; }
+        
+        /* Блок характеристик */
+        .stat-row { display: flex; align-items: center; gap: 0.5rem; }
+        .stepper { display: flex; align-items: center; background: var(--bg-nav); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; transition: border-color 0.3s, box-shadow 0.3s; flex: 1; }
         .stepper:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
-        .stepper-btn { width: 34px; height: 42px; border: none; background: transparent; color: var(--accent); font-size: 1.2rem; font-weight: 600; cursor: pointer; transition: background 0.2s, color 0.2s; display: flex; align-items: center; justify-content: center; flex-shrink: 0; user-select: none; line-height: 1; }
+        .stepper-btn { width: 34px; height: 42px; border: none; background: transparent; color: var(--accent); font-size: 1.2rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; }
         .stepper-btn:hover { background: var(--accent-glow); }
-        .stepper-btn:active { background: var(--accent); color: #fff; }
-        .stepper-input { flex: 1; min-width: 0; border: none; background: transparent; color: var(--text); text-align: center; font-size: 1rem; font-weight: 700; padding: 0.5rem 0; outline: none; font-family: var(--font-body); -moz-appearance: textfield; }
+        .stepper-input { flex: 1; min-width: 0; border: none; background: transparent; color: var(--text); text-align: center; font-size: 1rem; font-weight: 700; outline: none; -moz-appearance: textfield; }
         .stepper-input::-webkit-outer-spin-button, .stepper-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; }
-        @media (max-width: 500px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+        
+        /* Зеленый индикатор бонуса */
+        .bonus-indicator {
+            font-size: 0.85rem; font-weight: 700; color: #4ade80; 
+            min-width: 35px; text-align: left;
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes popIn { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.8rem; }
+        @media (min-width: 600px) { .stats-grid { grid-template-columns: repeat(3, 1fr); } }
+
         .toggle-group { display: flex; align-items: center; justify-content: space-between; background: var(--bg-nav); padding: 0.8rem 1rem; border-radius: 10px; border: 1px solid var(--border); }
         .toggle-switch { position: relative; display: inline-block; width: 46px; height: 24px; }
         .toggle-switch input { opacity: 0; width: 0; height: 0; }
@@ -38,6 +70,7 @@
         .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
         input:checked + .slider { background-color: var(--accent); }
         input:checked + .slider:before { transform: translateX(22px); }
+
         .preview-col { position: sticky; top: 100px; }
         @media (max-width: 900px) { .preview-col { position: static; } }
         .preview-card { background: linear-gradient(145deg, rgba(22, 18, 32, 0.95), rgba(14, 11, 22, 0.98)); border: 1px solid var(--accent-glow); border-radius: var(--radius); padding: 2rem; box-shadow: 0 0 40px rgba(180, 138, 217, 0.15); position: relative; overflow: hidden; }
@@ -51,8 +84,9 @@
         .stat-icon { width: 18px; height: 18px; vertical-align: middle; margin-right: 6px; stroke: var(--accent); stroke-width: 2; fill: none; filter: drop-shadow(0 0 4px var(--accent-glow)); flex-shrink: 0; }
         .caps-icon { width: 20px; height: 20px; vertical-align: middle; margin-right: 6px; stroke: #fbbf24; stroke-width: 2; fill: none; filter: drop-shadow(0 0 4px rgba(251, 191, 36, 0.4)); flex-shrink: 0; }
         .combat-stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 1rem; }
-        .save-row { margin-top: 2rem; display: flex; justify-content: center; }
-        .save-row .auth-submit-btn { max-width: 400px; width: 100%; padding: 1rem; font-size: 1.05rem; }
+        .save-row { margin-top: 2rem; display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+        .save-row .auth-submit-btn { max-width: 250px; width: 100%; padding: 1rem; font-size: 1.05rem; }
+        .save-row .roll-btn { max-width: 250px; width: 100%; padding: 1rem; font-size: 1.05rem; border-radius: 10px; }
         .hint-box { display: none; margin-top: 0.5rem; padding: 0.6rem 0.9rem; background: rgba(180, 138, 217, 0.08); border-left: 3px solid var(--accent); border-radius: 0 6px 6px 0; font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; animation: slideDown 0.3s ease; }
         .hint-box strong { color: var(--accent); }
         .skills-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0.5rem; }
@@ -60,8 +94,6 @@
         .skill-checkbox:hover { border-color: var(--accent); }
         .skill-checkbox input { accent-color: var(--accent); }
         .skill-checkbox.disabled { opacity: 0.4; pointer-events: none; }
-        .roll-btn { background: var(--bg-nav); border: 1px solid var(--border); color: var(--accent); padding: 0.4rem 1rem; border-radius: 20px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.3s; display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 1rem; }
-        .roll-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
     </style>
 </head>
 <body class="has-bottom-nav">
@@ -84,8 +116,9 @@
     <div class="content">
         <div class="breadcrumbs" id="breadcrumbs"></div>
 
-        <div style="margin-bottom: 2rem;">
-            <h1 style="font-family: var(--font-heading); color: var(--accent); font-size: 2rem; text-shadow: 0 0 10px var(--accent-glow);">Создание персонажа</h1>
+        <div style="margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+            <h1 style="font-family: var(--font-heading); color: var(--accent); font-size: 2rem; text-shadow: 0 0 10px var(--accent-glow); margin: 0;">Создание персонажа</h1>
+            <button type="button" class="roll-btn" id="randomizeBtn">🎲 Случайный герой</button>
         </div>
 
         <form id="characterForm">
@@ -121,7 +154,6 @@
                         </div>
 
                         <div class="form-group" id="subraceGroup" style="display: none;">
-                            <!-- ID для лейбла, чтобы менять текст -->
                             <label id="subraceLabel">Подраса</label>
                             <select id="charSubrace" class="form-control" onchange="updatePreview()">
                                 <option value="">— Не выбрано —</option>
@@ -176,15 +208,14 @@
                     </div>
 
                     <div class="form-section">
-                        <h3>Характеристики</h3>
-                        <button type="button" class="roll-btn" id="rollStatsBtn">🎲 Бросить кости (4d6)</button>
+                        <h3>Характеристики <button type="button" class="roll-btn" id="rollStatsBtn" style="margin:0; padding: 0.2rem 0.8rem; font-size: 0.75rem;">🎲 4d6</button></h3>
                         <div class="stats-grid">
-                            <div class="form-group"><label>Сила</label><div class="stepper"><button type="button" class="stepper-btn" onclick="stepVal('statStr', -1)">−</button><input type="number" id="statStr" class="stepper-input" value="10" min="1" max="30" oninput="updatePreview()"><button type="button" class="stepper-btn" onclick="stepVal('statStr', 1)">+</button></div></div>
-                            <div class="form-group"><label>Ловкость</label><div class="stepper"><button type="button" class="stepper-btn" onclick="stepVal('statDex', -1)">−</button><input type="number" id="statDex" class="stepper-input" value="10" min="1" max="30" oninput="updatePreview()"><button type="button" class="stepper-btn" onclick="stepVal('statDex', 1)">+</button></div></div>
-                            <div class="form-group"><label>Телосложение</label><div class="stepper"><button type="button" class="stepper-btn" onclick="stepVal('statCon', -1)">−</button><input type="number" id="statCon" class="stepper-input" value="10" min="1" max="30" oninput="updatePreview()"><button type="button" class="stepper-btn" onclick="stepVal('statCon', 1)">+</button></div></div>
-                            <div class="form-group"><label>Интеллект</label><div class="stepper"><button type="button" class="stepper-btn" onclick="stepVal('statInt', -1)">−</button><input type="number" id="statInt" class="stepper-input" value="10" min="1" max="30" oninput="updatePreview()"><button type="button" class="stepper-btn" onclick="stepVal('statInt', 1)">+</button></div></div>
-                            <div class="form-group"><label>Мудрость</label><div class="stepper"><button type="button" class="stepper-btn" onclick="stepVal('statWis', -1)">−</button><input type="number" id="statWis" class="stepper-input" value="10" min="1" max="30" oninput="updatePreview()"><button type="button" class="stepper-btn" onclick="stepVal('statWis', 1)">+</button></div></div>
-                            <div class="form-group"><label>Харизма</label><div class="stepper"><button type="button" class="stepper-btn" onclick="stepVal('statCha', -1)">−</button><input type="number" id="statCha" class="stepper-input" value="10" min="1" max="30" oninput="updatePreview()"><button type="button" class="stepper-btn" onclick="stepVal('statCha', 1)">+</button></div></div>
+                            <div class="form-group"><label>Сила</label><div class="stat-row"><div class="stepper"><button type="button" class="stepper-btn" onclick="stepVal('statStr', -1)">−</button><input type="number" id="statStr" class="stepper-input" value="10" min="1" max="30" oninput="updatePreview()"><button type="button" class="stepper-btn" onclick="stepVal('statStr', 1)">+</button></div><span class="bonus-indicator" id="bonusStr"></span></div></div>
+                            <div class="form-group"><label>Ловкость</label><div class="stat-row"><div class="stepper"><button type="button" class="stepper-btn" onclick="stepVal('statDex', -1)">−</button><input type="number" id="statDex" class="stepper-input" value="10" min="1" max="30" oninput="updatePreview()"><button type="button" class="stepper-btn" onclick="stepVal('statDex', 1)">+</button></div><span class="bonus-indicator" id="bonusDex"></span></div></div>
+                            <div class="form-group"><label>Телосложение</label><div class="stat-row"><div class="stepper"><button type="button" class="stepper-btn" onclick="stepVal('statCon', -1)">−</button><input type="number" id="statCon" class="stepper-input" value="10" min="1" max="30" oninput="updatePreview()"><button type="button" class="stepper-btn" onclick="stepVal('statCon', 1)">+</button></div><span class="bonus-indicator" id="bonusCon"></span></div></div>
+                            <div class="form-group"><label>Интеллект</label><div class="stat-row"><div class="stepper"><button type="button" class="stepper-btn" onclick="stepVal('statInt', -1)">−</button><input type="number" id="statInt" class="stepper-input" value="10" min="1" max="30" oninput="updatePreview()"><button type="button" class="stepper-btn" onclick="stepVal('statInt', 1)">+</button></div><span class="bonus-indicator" id="bonusInt"></span></div></div>
+                            <div class="form-group"><label>Мудрость</label><div class="stat-row"><div class="stepper"><button type="button" class="stepper-btn" onclick="stepVal('statWis', -1)">−</button><input type="number" id="statWis" class="stepper-input" value="10" min="1" max="30" oninput="updatePreview()"><button type="button" class="stepper-btn" onclick="stepVal('statWis', 1)">+</button></div><span class="bonus-indicator" id="bonusWis"></span></div></div>
+                            <div class="form-group"><label>Харизма</label><div class="stat-row"><div class="stepper"><button type="button" class="stepper-btn" onclick="stepVal('statCha', -1)">−</button><input type="number" id="statCha" class="stepper-input" value="10" min="1" max="30" oninput="updatePreview()"><button type="button" class="stepper-btn" onclick="stepVal('statCha', 1)">+</button></div><span class="bonus-indicator" id="bonusCha"></span></div></div>
                         </div>
                     </div>
 
@@ -217,30 +248,18 @@
                             </p>
                         </div>
                         
-                        <div class="preview-stat-box">
-                            <span>Гештальт:</span>
-                            <span id="previewGestalt" style="color: var(--accent);">—</span>
-                        </div>
-                        <div class="preview-stat-box" id="previewSubclassRow" style="display: none;">
-                            <span>Подкласс:</span>
-                            <span id="previewSubclass" style="color: var(--accent);">—</span>
-                        </div>
-                        <div class="preview-stat-box">
-                            <span>Якорь:</span>
-                            <span id="previewTrauma">—</span>
-                        </div>
-                        <div class="preview-stat-box" id="previewTraitRow" style="display: none;">
-                            <span>Черта:</span>
-                            <span id="previewTrait" style="color: #fbbf24;">—</span>
-                        </div>
+                        <div class="preview-stat-box"><span>Гештальт:</span><span id="previewGestalt" style="color: var(--accent);">—</span></div>
+                        <div class="preview-stat-box" id="previewSubclassRow" style="display: none;"><span>Подкласс:</span><span id="previewSubclass" style="color: var(--accent);">—</span></div>
+                        <div class="preview-stat-box"><span>Якорь:</span><span id="previewTrauma">—</span></div>
+                        <div class="preview-stat-box" id="previewTraitRow" style="display: none;"><span>Черта:</span><span id="previewTrait" style="color: #fbbf24;">—</span></div>
 
                         <div class="combat-stats-row">
                             <div class="preview-stat-box" style="margin-bottom: 0; background: rgba(180, 138, 217, 0.1); border: 1px solid var(--border);">
-                                <span><svg class="stat-icon" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg> HP</span> 
+                                <span><svg class="stat-icon" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg> HP</span> 
                                 <span id="previewHP">10</span>
                             </div>
                             <div class="preview-stat-box" style="margin-bottom: 0; background: rgba(180, 138, 217, 0.1); border: 1px solid var(--border);">
-                                <span><svg class="stat-icon" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg> AC</span> 
+                                <span><svg class="stat-icon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg> AC</span> 
                                 <span id="previewAC">10</span>
                             </div>
                         </div>
@@ -258,9 +277,8 @@
                         </div>
 
                         <div style="margin-top: 1.5rem; text-align: center; font-size: 1.2rem; color: #fbbf24; font-weight: 600; display: flex; align-items: center; justify-content: center;">
-                            <svg class="caps-icon" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2"></path></svg>
-                            <span id="previewCaps">0</span> 
-                            <span style="margin-left: 0.5rem; font-size: 0.9rem; color: var(--text-muted); font-weight: normal;">алюм. крышек</span>
+                            <svg class="caps-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2"></path></svg>
+                            <span id="previewCaps">0</span> <span style="margin-left: 0.5rem; font-size: 0.9rem; color: var(--text-muted); font-weight: normal;">алюм. крышек</span>
                         </div>
                     </div>
                 </div>
@@ -279,6 +297,7 @@
 
     <script>
         let gameData = { gestalts: {}, races: {}, backgrounds: {}, traits: {} };
+        let baseStats = { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 }; // База для бонусов
 
         async function loadGameData() {
             try {
@@ -302,55 +321,254 @@
         function populateSelects() {
             const raceSel = document.getElementById('charRace');
             raceSel.innerHTML = '<option value="">— Не выбрано —</option>';
-            for (const key in gameData.races) {
-                raceSel.innerHTML += `<option value="${key}">${gameData.races[key].label}</option>`;
-            }
+            for (const key in gameData.races) raceSel.innerHTML += `<option value="${key}">${gameData.races[key].label}</option>`;
             raceSel.innerHTML += '<option value="__custom__">— Своя раса —</option>';
 
             const gestaltSel = document.getElementById('charGestaltType');
             gestaltSel.innerHTML = '<option value="">— Не выбрано —</option>';
-            for (const key in gameData.gestalts) {
-                gestaltSel.innerHTML += `<option value="${key}">${gameData.gestalts[key].label}</option>`;
-            }
+            for (const key in gameData.gestalts) gestaltSel.innerHTML += `<option value="${key}">${gameData.gestalts[key].label}</option>`;
             gestaltSel.innerHTML += '<option value="__custom__">— Свой тип —</option>';
 
             const backSel = document.getElementById('charBackstory');
             backSel.innerHTML = '<option value="">— Не выбрано —</option>';
-            for (const key in gameData.backgrounds) {
-                backSel.innerHTML += `<option value="${key}">${key}</option>`;
-            }
+            for (const key in gameData.backgrounds) backSel.innerHTML += `<option value="${key}">${key}</option>`;
             backSel.innerHTML += '<option value="__custom__">— Своя предыстория —</option>';
 
             const traitSel = document.getElementById('charTrait');
             traitSel.innerHTML = '<option value="">— Не выбрано —</option>';
-            for (const key in gameData.traits) {
-                traitSel.innerHTML += `<option value="${key}">${key}</option>`;
-            }
+            for (const key in gameData.traits) traitSel.innerHTML += `<option value="${key}">${key}</option>`;
             traitSel.innerHTML += '<option value="__custom__">— Своя черта —</option>';
 
             initSkills();
         }
 
-        // Навыки...
+        // ============================================================
+        // АВТОМАТИЧЕСКИЕ БОНУСЫ ХАРАКТЕРИСТИК
+        // ============================================================
+        function parseBonuses(text) {
+            // Ищем паттерны вида "+2 ИНТ" или "+1 к ЛОВ"
+            const regex = /\+(\d+)\s*(?:к\s+)?(СИЛ|ЛОВ|ТЕЛ|ИНТ|МУД|ХАР|Сил|Лов|Тел|Инт|Муд|Хар)/gi;
+            let bonuses = { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0 };
+            let match;
+            while ((match = regex.exec(text)) !== null) {
+                const val = parseInt(match[1]);
+                const stat = match[2].toUpperCase().substring(0, 3);
+                if (stat === 'СИЛ') bonuses.str += val;
+                if (stat === 'ЛОВ') bonuses.dex += val;
+                if (stat === 'ТЕЛ') bonuses.con += val;
+                if (stat === 'ИНТ') bonuses.int += val;
+                if (stat === 'МУД') bonuses.wis += val;
+                if (stat === 'ХАР') bonuses.cha += val;
+            }
+            return bonuses;
+        }
+
+        function calculateTotalBonuses() {
+            let total = { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0 };
+            
+            // Раса
+            const raceKey = document.getElementById('charRace').value;
+            if (raceKey && raceKey !== '__custom__' && gameData.races[raceKey]) {
+                let b = parseBonuses(gameData.races[raceKey].bonus);
+                for (let k in b) total[k] += b[k];
+            }
+            // Подраса
+            const subraceKey = document.getElementById('charSubrace').value;
+            if (raceKey && subraceKey && gameData.races[raceKey]?.subraces?.[subraceKey]) {
+                let b = parseBonuses(gameData.races[raceKey].subraces[subraceKey]);
+                for (let k in b) total[k] += b[k];
+            }
+            // Черта
+            const traitKey = document.getElementById('charTrait').value;
+            if (traitKey && traitKey !== '__custom__' && gameData.traits[traitKey]) {
+                let b = parseBonuses(gameData.traits[traitKey]);
+                for (let k in b) total[k] += b[k];
+            }
+            // Предыстория
+            const backKey = document.getElementById('charBackstory').value;
+            if (backKey && backKey !== '__custom__' && gameData.backgrounds[backKey]) {
+                let b = parseBonuses(gameData.backgrounds[backKey]);
+                for (let k in b) total[k] += b[k];
+            }
+
+            // Обновляем зеленые индикаторы
+            document.getElementById('bonusStr').textContent = total.str > 0 ? `+${total.str}` : '';
+            document.getElementById('bonusDex').textContent = total.dex > 0 ? `+${total.dex}` : '';
+            document.getElementById('bonusCon').textContent = total.con > 0 ? `+${total.con}` : '';
+            document.getElementById('bonusInt').textContent = total.int > 0 ? `+${total.int}` : '';
+            document.getElementById('bonusWis').textContent = total.wis > 0 ? `+${total.wis}` : '';
+            document.getElementById('bonusCha').textContent = total.cha > 0 ? `+${total.cha}` : '';
+
+            // Обновляем превью
+            document.getElementById('previewStr').textContent = parseInt(document.getElementById('statStr').value) + total.str;
+            document.getElementById('previewDex').textContent = parseInt(document.getElementById('statDex').value) + total.dex;
+            document.getElementById('previewCon').textContent = parseInt(document.getElementById('statCon').value) + total.con;
+            document.getElementById('previewInt').textContent = parseInt(document.getElementById('statInt').value) + total.int;
+            document.getElementById('previewWis').textContent = parseInt(document.getElementById('statWis').value) + total.wis;
+            document.getElementById('previewCha').textContent = parseInt(document.getElementById('statCha').value) + total.cha;
+        }
+
+        // ============================================================
+        // ОСТАЛЬНЫЕ ФУНКЦИИ
+        // ============================================================
+        function stepVal(id, delta) {
+            const input = document.getElementById(id);
+            const min = input.min ? parseInt(input.min) : 0;
+            const max = input.max ? parseInt(input.max) : 9999;
+            let val = parseInt(input.value) || 0;
+            input.value = Math.max(min, Math.min(max, val + delta));
+            updatePreview();
+        }
+
+        function toggleCustom(selectId, inputId) {
+            const sel = document.getElementById(selectId);
+            const inp = document.getElementById(inputId);
+            if (sel.value === '__custom__') { inp.style.display = 'block'; inp.focus(); }
+            else { inp.style.display = 'none'; inp.value = ''; }
+        }
+
+        function getVal(selectId, customId, fallback = '—') {
+            const sel = document.getElementById(selectId);
+            if (sel.value === '__custom__') {
+                const inp = document.getElementById(customId);
+                return inp && inp.value.trim() ? inp.value.trim() : fallback;
+            }
+            return sel.value || fallback;
+        }
+
+        function onRaceChange() {
+            toggleCustom('charRace', 'charRaceCustom');
+            updateSubraces();
+            updateRaceHint();
+            updatePreview();
+        }
+
+        function updateSubraces() {
+            const raceKey = document.getElementById('charRace').value;
+            const subraceSel = document.getElementById('charSubrace');
+            const subraceGroup = document.getElementById('subraceGroup');
+            const subraceHint = document.getElementById('subraceHint');
+            const subraceLabel = document.getElementById('subraceLabel');
+            
+            subraceSel.innerHTML = '<option value="">— Не выбрано —</option>';
+            subraceHint.style.display = 'none';
+
+            if (!raceKey || raceKey === '__custom__') { subraceGroup.style.display = 'none'; return; }
+
+            const raceData = gameData.races[raceKey];
+            if (subraceLabel && raceData && raceData.subraceLabel) subraceLabel.textContent = raceData.subraceLabel;
+            else if (subraceLabel) subraceLabel.textContent = 'Подраса';
+
+            if (raceData && raceData.subraces && Object.keys(raceData.subraces).length > 0) {
+                subraceGroup.style.display = 'block';
+                for (const subKey in raceData.subraces) subraceSel.innerHTML += `<option value="${subKey}">${subKey}</option>`;
+            } else { subraceGroup.style.display = 'none'; }
+            updateSubraceHint();
+        }
+
+        function updateRaceHint() {
+            const raceKey = document.getElementById('charRace').value;
+            const hint = document.getElementById('raceHint');
+            if (raceKey && raceKey !== '__custom__' && gameData.races[raceKey]) {
+                hint.innerHTML = `<strong>Бонус:</strong> ${gameData.races[raceKey].bonus}`;
+                hint.style.display = 'block';
+            } else { hint.style.display = 'none'; }
+        }
+
+        function updateSubraceHint() {
+            const raceKey = document.getElementById('charRace').value;
+            const subKey = document.getElementById('charSubrace').value;
+            const hint = document.getElementById('subraceHint');
+            if (raceKey && subKey && gameData.races[raceKey]?.subraces?.[subKey]) {
+                hint.innerHTML = `<strong>Бонус:</strong> ${gameData.races[raceKey].subraces[subKey]}`;
+                hint.style.display = 'block';
+            } else { hint.style.display = 'none'; }
+        }
+
+        function onGestaltTypeChange() {
+            toggleCustom('charGestaltType', 'charGestaltTypeCustom');
+            updateSubclasses();
+            updatePreview();
+        }
+
+        function onSubclassChange() {
+            toggleCustom('charSubclass', 'charSubclassCustom');
+            updateSubclassHint();
+            updatePreview();
+        }
+
+        function updateSubclasses() {
+            const typeKey = document.getElementById('charGestaltType').value;
+            const subSel = document.getElementById('charSubclass');
+            const subCustom = document.getElementById('charSubclassCustom');
+            const subGroup = document.getElementById('subclassGroup');
+            
+            subCustom.style.display = 'none';
+            subCustom.value = '';
+            document.getElementById('subclassHint').style.display = 'none';
+
+            if (!typeKey || typeKey === '__custom__') { subGroup.style.display = 'none'; return; }
+
+            const data = gameData.gestalts[typeKey];
+            if (data && data.subclasses && Object.keys(data.subclasses).length > 0) {
+                subGroup.style.display = 'block';
+                subSel.innerHTML = '<option value="">— Не выбрано —</option>';
+                for (const subKey in data.subclasses) subSel.innerHTML += `<option value="${subKey}">${subKey}</option>`;
+                subSel.innerHTML += '<option value="__custom__">— Свой подкласс —</option>';
+            } else {
+                subGroup.style.display = 'block';
+                subSel.innerHTML = '<option value="__custom__">— Введите свой подкласс —</option>';
+                subSel.value = '__custom__';
+                subCustom.style.display = 'block';
+            }
+            updateSkillAvailability();
+        }
+
+        function updateSubclassHint() {
+            const typeKey = document.getElementById('charGestaltType').value;
+            const subKey = document.getElementById('charSubclass').value;
+            const hint = document.getElementById('subclassHint');
+            if (typeKey && typeKey !== '__custom__' && subKey && subKey !== '__custom__' && gameData.gestalts[typeKey]?.subclasses?.[subKey]) {
+                hint.innerHTML = `<strong>Описание:</strong> ${gameData.gestalts[typeKey].subclasses[subKey]}`;
+                hint.style.display = 'block';
+            } else { hint.style.display = 'none'; }
+        }
+
+        function onBackgroundChange() {
+            toggleCustom('charBackstory', 'charBackstoryCustom');
+            const val = document.getElementById('charBackstory').value;
+            const hint = document.getElementById('backgroundHint');
+            if (val && val !== '__custom__' && gameData.backgrounds[val]) {
+                hint.innerHTML = `<strong>Бонус:</strong> ${gameData.backgrounds[val]}`;
+                hint.style.display = 'block';
+            } else { hint.style.display = 'none'; }
+            updatePreview();
+        }
+
+        function onTraitChange() {
+            toggleCustom('charTrait', 'charTraitCustom');
+            const val = document.getElementById('charTrait').value;
+            const hint = document.getElementById('traitHint');
+            if (val && val !== '__custom__' && gameData.traits[val]) {
+                hint.innerHTML = `<strong>Эффект:</strong> ${gameData.traits[val]}`;
+                hint.style.display = 'block';
+            } else { hint.style.display = 'none'; }
+            updatePreview();
+        }
+
+        // ============================================================
+        // НАВЫКИ, РАНДОМ, ПРЕВЬЮ
+        // ============================================================
         const SKILLS = [
-            { id: 'acrobatics', name: 'Акробатика', stat: 'dex' },
-            { id: 'animal', name: 'Обращение с животными', stat: 'wis' },
-            { id: 'arcana', name: 'Магия', stat: 'int' },
-            { id: 'athletics', name: 'Атлетика', stat: 'str' },
-            { id: 'deception', name: 'Обман', stat: 'cha' },
-            { id: 'history', name: 'История', stat: 'int' },
-            { id: 'insight', name: 'Проницательность', stat: 'wis' },
-            { id: 'intimidation', name: 'Запугивание', stat: 'cha' },
-            { id: 'investigation', name: 'Анализ', stat: 'int' },
-            { id: 'medicine', name: 'Медицина', stat: 'wis' },
-            { id: 'nature', name: 'Природа', stat: 'int' },
-            { id: 'perception', name: 'Восприятие', stat: 'wis' },
-            { id: 'performance', name: 'Выступление', stat: 'cha' },
-            { id: 'persuasion', name: 'Убеждение', stat: 'cha' },
-            { id: 'religion', name: 'Религия', stat: 'int' },
-            { id: 'sleight', name: 'Ловкость рук', stat: 'dex' },
-            { id: 'stealth', name: 'Скрытность', stat: 'dex' },
-            { id: 'survival', name: 'Выживание', stat: 'wis' }
+            { id: 'acrobatics', name: 'Акробатика', stat: 'dex' }, { id: 'animal', name: 'Обращение с животными', stat: 'wis' },
+            { id: 'arcana', name: 'Магия', stat: 'int' }, { id: 'athletics', name: 'Атлетика', stat: 'str' },
+            { id: 'deception', name: 'Обман', stat: 'cha' }, { id: 'history', name: 'История', stat: 'int' },
+            { id: 'insight', name: 'Проницательность', stat: 'wis' }, { id: 'intimidation', name: 'Запугивание', stat: 'cha' },
+            { id: 'investigation', name: 'Анализ', stat: 'int' }, { id: 'medicine', name: 'Медицина', stat: 'wis' },
+            { id: 'nature', name: 'Природа', stat: 'int' }, { id: 'perception', name: 'Восприятие', stat: 'wis' },
+            { id: 'performance', name: 'Выступление', stat: 'cha' }, { id: 'persuasion', name: 'Убеждение', stat: 'cha' },
+            { id: 'religion', name: 'Религия', stat: 'int' }, { id: 'sleight', name: 'Ловкость рук', stat: 'dex' },
+            { id: 'stealth', name: 'Скрытность', stat: 'dex' }, { id: 'survival', name: 'Выживание', stat: 'wis' }
         ];
         let selectedSkills = [];
 
@@ -358,12 +576,7 @@
             const container = document.getElementById('skillsContainer');
             container.innerHTML = '';
             SKILLS.forEach(skill => {
-                container.innerHTML += `
-                    <label class="skill-checkbox" id="skill_${skill.id}">
-                        <input type="checkbox" value="${skill.id}" onchange="onSkillChange(this)">
-                        ${skill.name} <span style="color: var(--text-muted); font-size: 0.75rem;">(${skill.stat.toUpperCase()})</span>
-                    </label>
-                `;
+                container.innerHTML += `<label class="skill-checkbox" id="skill_${skill.id}"><input type="checkbox" value="${skill.id}" onchange="onSkillChange(this)">${skill.name} <span style="color: var(--text-muted); font-size: 0.75rem;">(${skill.stat.toUpperCase()})</span></label>`;
             });
             updateSkillHint();
         }
@@ -371,14 +584,9 @@
         function onSkillChange(checkbox) {
             const skillId = checkbox.value;
             if (checkbox.checked) {
-                if (selectedSkills.length >= getMaxSkills()) {
-                    checkbox.checked = false;
-                    return;
-                }
+                if (selectedSkills.length >= getMaxSkills()) { checkbox.checked = false; return; }
                 selectedSkills.push(skillId);
-            } else {
-                selectedSkills = selectedSkills.filter(id => id !== skillId);
-            }
+            } else { selectedSkills = selectedSkills.filter(id => id !== skillId); }
             updateSkillAvailability();
         }
 
@@ -414,196 +622,60 @@
             updatePreview();
         }
 
-        function toggleCustom(selectId, inputId) {
-            const sel = document.getElementById(selectId);
-            const inp = document.getElementById(inputId);
-            if (!sel || !inp) return;
-            if (sel.value === '__custom__') { inp.style.display = 'block'; inp.focus(); }
-            else { inp.style.display = 'none'; inp.value = ''; }
-        }
+        function randomizeCharacter() {
+            // Имя
+            const names = ["Элиас", "Вейн", "Кай", "Риан", "Зара", "Нокс", "Лира", "Сет", "Орион", "Векс", "Джин", "Мор"];
+            document.getElementById('charName').value = names[Math.floor(Math.random() * names.length)] + " " + names[Math.floor(Math.random() * names.length)];
 
-        function stepVal(id, delta) {
-            const input = document.getElementById(id);
-            if (!input) return;
-            const min = input.min ? parseInt(input.min) : 0;
-            const max = input.max ? parseInt(input.max) : 9999;
-            let val = parseInt(input.value) || 0;
-            val = Math.max(min, Math.min(max, val + delta));
-            input.value = val;
-            updatePreview();
-        }
+            // Раса
+            const races = Object.keys(gameData.races);
+            const r = races[Math.floor(Math.random() * races.length)];
+            document.getElementById('charRace').value = r;
+            onRaceChange();
 
-        function getVal(selectId, customId, fallback = '—') {
-            const sel = document.getElementById(selectId);
-            if (!sel) return fallback;
-            if (sel.value === '__custom__') {
-                const inp = document.getElementById(customId);
-                return inp && inp.value.trim() ? inp.value.trim() : fallback;
-            }
-            return sel.value || fallback;
-        }
-
-        function onRaceChange() {
-            toggleCustom('charRace', 'charRaceCustom');
-            updateSubraces();
-            updateRaceHint();
-            updatePreview();
-        }
-
-        function updateSubraces() {
-            const raceKey = document.getElementById('charRace').value;
-            const subraceSel = document.getElementById('charSubrace');
-            const subraceGroup = document.getElementById('subraceGroup');
-            const subraceHint = document.getElementById('subraceHint');
-            const subraceLabel = document.getElementById('subraceLabel'); // <-- Новый элемент
-            
-            subraceSel.innerHTML = '<option value="">— Не выбрано —</option>';
-            subraceHint.style.display = 'none';
-
-            if (!raceKey || raceKey === '__custom__') {
-                subraceGroup.style.display = 'none';
-                return;
+            // Подраса
+            const subraces = gameData.races[r]?.subraces ? Object.keys(gameData.races[r].subraces) : [];
+            if (subraces.length > 0) {
+                document.getElementById('charSubrace').value = subraces[Math.floor(Math.random() * subraces.length)];
+                updateSubraceHint();
             }
 
-            const raceData = gameData.races[raceKey];
-            
-            // Меняем слово "Подраса" на "Клан", если это указано в JSON
-            if (subraceLabel && raceData && raceData.subraceLabel) {
-                subraceLabel.textContent = raceData.subraceLabel;
-            } else if (subraceLabel) {
-                subraceLabel.textContent = 'Подраса';
+            // Предыстория
+            const backs = Object.keys(gameData.backgrounds);
+            document.getElementById('charBackstory').value = backs[Math.floor(Math.random() * backs.length)];
+            onBackgroundChange();
+
+            // Гештальт
+            const gestalts = Object.keys(gameData.gestalts);
+            const g = gestalts[Math.floor(Math.random() * gestalts.length)];
+            document.getElementById('charGestaltType').value = g;
+            onGestaltTypeChange();
+
+            // Подкласс
+            const subs = gameData.gestalts[g]?.subclasses ? Object.keys(gameData.gestalts[g].subclasses) : [];
+            if (subs.length > 0) {
+                document.getElementById('charSubclass').value = subs[Math.floor(Math.random() * subs.length)];
+                updateSubclassHint();
             }
 
-            if (raceData && raceData.subraces && Object.keys(raceData.subraces).length > 0) {
-                subraceGroup.style.display = 'block';
-                for (const subKey in raceData.subraces) {
-                    subraceSel.innerHTML += `<option value="${subKey}">${subKey}</option>`;
-                }
-            } else {
-                subraceGroup.style.display = 'none';
-            }
-            updateSubraceHint();
-        }
+            // Черта
+            const traits = Object.keys(gameData.traits);
+            document.getElementById('charTrait').value = traits[Math.floor(Math.random() * traits.length)];
+            onTraitChange();
 
-        function updateRaceHint() {
-            const raceKey = document.getElementById('charRace').value;
-            const hint = document.getElementById('raceHint');
-            if (raceKey && raceKey !== '__custom__' && gameData.races[raceKey]) {
-                hint.innerHTML = `<strong>Бонус:</strong> ${gameData.races[raceKey].bonus}`;
-                hint.style.display = 'block';
-            } else {
-                hint.style.display = 'none';
-            }
-        }
-
-        function updateSubraceHint() {
-            const raceKey = document.getElementById('charRace').value;
-            const subKey = document.getElementById('charSubrace').value;
-            const hint = document.getElementById('subraceHint');
-            if (raceKey && subKey && gameData.races[raceKey]?.subraces?.[subKey]) {
-                hint.innerHTML = `<strong>Бонус:</strong> ${gameData.races[raceKey].subraces[subKey]}`;
-                hint.style.display = 'block';
-            } else {
-                hint.style.display = 'none';
-            }
-        }
-
-        function onGestaltTypeChange() {
-            toggleCustom('charGestaltType', 'charGestaltTypeCustom');
-            updateSubclasses();
-            updatePreview();
-        }
-
-        function onSubclassChange() {
-            toggleCustom('charSubclass', 'charSubclassCustom');
-            updateSubclassHint();
-            updatePreview();
-        }
-
-        function updateSubclasses() {
-            const typeKey = document.getElementById('charGestaltType').value;
-            const subSel = document.getElementById('charSubclass');
-            const subCustom = document.getElementById('charSubclassCustom');
-            const subGroup = document.getElementById('subclassGroup');
-            
-            subCustom.style.display = 'none';
-            subCustom.value = '';
-            document.getElementById('subclassHint').style.display = 'none';
-
-            if (!typeKey || typeKey === '__custom__') {
-                subGroup.style.display = 'none';
-                return;
-            }
-
-            const data = gameData.gestalts[typeKey];
-            if (data && data.subclasses && Object.keys(data.subclasses).length > 0) {
-                subGroup.style.display = 'block';
-                subSel.innerHTML = '<option value="">— Не выбрано —</option>';
-                for (const subKey in data.subclasses) {
-                    subSel.innerHTML += `<option value="${subKey}">${subKey}</option>`;
-                }
-                subSel.innerHTML += '<option value="__custom__">— Свой подкласс —</option>';
-            } else {
-                subGroup.style.display = 'block';
-                subSel.innerHTML = '<option value="__custom__">— Введите свой подкласс —</option>';
-                subSel.value = '__custom__';
-                subCustom.style.display = 'block';
-            }
-            updateSkillAvailability();
-        }
-
-        function updateSubclassHint() {
-            const typeKey = document.getElementById('charGestaltType').value;
-            const subKey = document.getElementById('charSubclass').value;
-            const hint = document.getElementById('subclassHint');
-            if (typeKey && typeKey !== '__custom__' && subKey && subKey !== '__custom__' && gameData.gestalts[typeKey]?.subclasses?.[subKey]) {
-                hint.innerHTML = `<strong>Описание:</strong> ${gameData.gestalts[typeKey].subclasses[subKey]}`;
-                hint.style.display = 'block';
-            } else {
-                hint.style.display = 'none';
-            }
-        }
-
-        function onBackgroundChange() {
-            toggleCustom('charBackstory', 'charBackstoryCustom');
-            const val = document.getElementById('charBackstory').value;
-            const hint = document.getElementById('backgroundHint');
-            if (val && val !== '__custom__' && gameData.backgrounds[val]) {
-                hint.innerHTML = `<strong>Бонус:</strong> ${gameData.backgrounds[val]}`;
-                hint.style.display = 'block';
-            } else {
-                hint.style.display = 'none';
-            }
-            updatePreview();
-        }
-
-        function onTraitChange() {
-            toggleCustom('charTrait', 'charTraitCustom');
-            const val = document.getElementById('charTrait').value;
-            const hint = document.getElementById('traitHint');
-            if (val && val !== '__custom__' && gameData.traits[val]) {
-                hint.innerHTML = `<strong>Эффект:</strong> ${gameData.traits[val]}`;
-                hint.style.display = 'block';
-            } else {
-                hint.style.display = 'none';
-            }
+            // Статы
+            rollStats();
             updatePreview();
         }
 
         function updatePreview() {
             document.getElementById('previewName').textContent = document.getElementById('charName').value || 'Имя Героя';
-            
-            const race = getVal('charRace', 'charRaceCustom', 'Раса');
-            document.getElementById('previewRace').textContent = race;
+            document.getElementById('previewRace').textContent = getVal('charRace', 'charRaceCustom', 'Раса');
             
             const subrace = document.getElementById('charSubrace').value;
             const subraceText = document.getElementById('previewSubraceText');
-            if (subrace) {
-                document.getElementById('previewSubrace').textContent = subrace;
-                subraceText.style.display = 'inline';
-            } else {
-                subraceText.style.display = 'none';
-            }
+            if (subrace) { document.getElementById('previewSubrace').textContent = subrace; subraceText.style.display = 'inline'; }
+            else { subraceText.style.display = 'none'; }
             
             document.getElementById('previewClass').textContent = getVal('charBackstory', 'charBackstoryCustom', 'Предыстория');
             
@@ -615,39 +687,30 @@
             
             const subclass = getVal('charSubclass', 'charSubclassCustom', '');
             const subRow = document.getElementById('previewSubclassRow');
-            if (subclass && subclass !== '—') {
-                document.getElementById('previewSubclass').textContent = subclass;
-                subRow.style.display = 'flex';
-            } else {
-                subRow.style.display = 'none';
-            }
+            if (subclass && subclass !== '—') { document.getElementById('previewSubclass').textContent = subclass; subRow.style.display = 'flex'; }
+            else { subRow.style.display = 'none'; }
             
             document.getElementById('previewTrauma').textContent = document.getElementById('charTrauma').value || '—';
             
             const trait = getVal('charTrait', 'charTraitCustom', '');
             const traitRow = document.getElementById('previewTraitRow');
-            if (trait && trait !== '—') {
-                document.getElementById('previewTrait').textContent = trait;
-                traitRow.style.display = 'flex';
-            } else {
-                traitRow.style.display = 'none';
-            }
+            if (trait && trait !== '—') { document.getElementById('previewTrait').textContent = trait; traitRow.style.display = 'flex'; }
+            else { traitRow.style.display = 'none'; }
             
             document.getElementById('previewHP').textContent = document.getElementById('charHP').value;
             document.getElementById('previewAC').textContent = document.getElementById('charAC').value;
             document.getElementById('previewCaps').textContent = document.getElementById('charCaps').value;
             
-            document.getElementById('previewStr').textContent = document.getElementById('statStr').value;
-            document.getElementById('previewDex').textContent = document.getElementById('statDex').value;
-            document.getElementById('previewCon').textContent = document.getElementById('statCon').value;
-            document.getElementById('previewInt').textContent = document.getElementById('statInt').value;
-            document.getElementById('previewWis').textContent = document.getElementById('statWis').value;
-            document.getElementById('previewCha').textContent = document.getElementById('statCha').value;
+            calculateTotalBonuses(); // Вызываем пересчет статов
         }
 
+        // ============================================================
+        // СОХРАНЕНИЕ С ЛИМИТОМ
+        // ============================================================
         document.addEventListener('DOMContentLoaded', () => {
             loadGameData();
             document.getElementById('rollStatsBtn').addEventListener('click', rollStats);
+            document.getElementById('randomizeBtn').addEventListener('click', randomizeCharacter);
             
             if (!window.supabase) return;
             const supabase = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
@@ -666,19 +729,41 @@
                     return;
                 }
 
+                // ПРОВЕРКА ЛИМИТА (макс 20 персонажей)
+                const { count, error: countError } = await supabase
+                    .from('characters')
+                    .select('*', { count: 'exact', head: true })
+                    .eq('user_id', session.user.id);
+
+                if (countError) {
+                    alert('Ошибка проверки лимита.');
+                    saveBtn.disabled = false; saveBtn.textContent = 'Сохранить персонажа';
+                    return;
+                }
+
+                if (count >= 20) {
+                    alert('Лимит исчерпан! Вы можете иметь не более 20 персонажей. Удалите старого, чтобы создать нового.');
+                    saveBtn.disabled = false; saveBtn.textContent = 'Сохранить персонажа';
+                    return;
+                }
+
                 const checklistData = {
-                    combat: {
-                        hp: document.getElementById('charHP').value,
-                        ac: document.getElementById('charAC').value,
-                        caps: document.getElementById('charCaps').value
+                    combat: { hp: document.getElementById('charHP').value, ac: document.getElementById('charAC').value, caps: document.getElementById('charCaps').value },
+                    stats: { 
+                        str: document.getElementById('previewStr').textContent, 
+                        dex: document.getElementById('previewDex').textContent, 
+                        con: document.getElementById('previewCon').textContent, 
+                        int: document.getElementById('previewInt').textContent, 
+                        wis: document.getElementById('previewWis').textContent, 
+                        cha: document.getElementById('previewCha').textContent 
                     },
-                    stats: {
-                        str: document.getElementById('statStr').value,
-                        dex: document.getElementById('statDex').value,
-                        con: document.getElementById('statCon').value,
-                        int: document.getElementById('statInt').value,
-                        wis: document.getElementById('statWis').value,
-                        cha: document.getElementById('statCha').value
+                    base_stats: { 
+                        str: document.getElementById('statStr').value, 
+                        dex: document.getElementById('statDex').value, 
+                        con: document.getElementById('statCon').value, 
+                        int: document.getElementById('statInt').value, 
+                        wis: document.getElementById('statWis').value, 
+                        cha: document.getElementById('statCha').value 
                     },
                     race: getVal('charRace', 'charRaceCustom'),
                     subrace: document.getElementById('charSubrace').value || '',
@@ -701,8 +786,7 @@
 
                 if (error) {
                     alert('Ошибка сохранения: ' + error.message);
-                    saveBtn.disabled = false;
-                    saveBtn.textContent = 'Сохранить персонажа';
+                    saveBtn.disabled = false; saveBtn.textContent = 'Сохранить персонажа';
                 } else {
                     window.location.href = 'profile.html';
                 }
