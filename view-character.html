@@ -9,96 +9,98 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <style>
-        /* ГЛОБАЛЬНЫЙ ФИКС, ЧТОБЫ СТРАНИЦУ НЕ СДВИГАЛО */
+        /* ГЛОБАЛЬНЫЕ ФИКСЫ */
         body, html { overflow-x: hidden; width: 100%; }
         *, *::before, *::after { box-sizing: border-box; }
         
-        .sheet-container { max-width: 1100px; margin: 0 auto; padding-bottom: 3rem; width: 100%; }
+        .sheet-container { max-width: 1000px; margin: 0 auto; padding-bottom: 3rem; width: 100%; }
 
         /* ============================================================
-           ШАПКА
+           ШАПКА В СТИЛЕ МЕССЕНДЖЕРА (TELEGRAM/VK)
            ============================================================ */
-        .profile-header {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            padding: 1rem;
+        .char-top-bar {
             background: var(--bg-card);
             border: 1px solid var(--border);
             border-radius: var(--radius);
+            padding: 0.8rem 1rem;
             margin-bottom: 1rem;
-            position: relative;
-            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
         }
-        
-        .avatar-placeholder {
-            width: 60px; height: 60px; border-radius: 50%;
+
+        .char-profile-row {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .char-profile-row:hover { opacity: 0.8; }
+
+        .avatar-small {
+            width: 48px; height: 48px; border-radius: 50%;
             background: linear-gradient(135deg, rgba(180, 138, 217, 0.2), rgba(180, 138, 217, 0.05));
             border: 2px solid var(--accent);
             display: flex; align-items: center; justify-content: center; flex-shrink: 0;
         }
-        .avatar-placeholder svg { width: 28px; height: 28px; stroke: var(--accent); fill: none; stroke-width: 1.5; }
+        .avatar-small svg { width: 24px; height: 24px; stroke: var(--accent); fill: none; stroke-width: 1.5; }
 
-        .name-section { flex-grow: 1; min-width: 0; }
-        .name-section h1 {
-            font-family: var(--font-heading); font-size: clamp(1.2rem, 5vw, 1.6rem);
-            color: var(--text); margin-bottom: 0.2rem;
-            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        .name-block { flex-grow: 1; min-width: 0; }
+        .name-block h2 {
+            font-family: var(--font-heading); font-size: 1.1rem; color: var(--text);
+            margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
         }
-        .name-section .subtitle {
-            color: var(--text-muted); font-size: 0.8rem;
-            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        .name-block span {
+            font-size: 0.75rem; color: var(--text-muted);
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block;
         }
-        .name-section .subtitle span { color: var(--accent); font-weight: 500; }
 
-        .settings-btn {
-            background: transparent; border: 1px solid var(--border); color: var(--text-muted);
-            width: 32px; height: 32px; border-radius: 50%; cursor: pointer;
-            display: flex; align-items: center; justify-content: center;
-            transition: all 0.2s; flex-shrink: 0;
+        /* БОЕВАЯ ПАНЕЛЬ В ШАПКЕ */
+        .combat-stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.5rem;
+            padding-top: 0.8rem;
+            border-top: 1px solid var(--border);
         }
-        .settings-btn:hover { border-color: var(--accent); color: var(--accent); }
 
-        /* ============================================================
-           БОЕВАЯ ПАНЕЛЬ (АККУРАТНЫЙ СКРОЛЛ)
-           ============================================================ */
-        .combat-bar-wrapper {
-            width: 100%;
-            overflow-x: auto;
-            margin-bottom: 1rem;
-            padding-bottom: 4px;
-            -ms-overflow-style: none; scrollbar-width: none;
-        }
-        .combat-bar-wrapper::-webkit-scrollbar { display: none; }
-
-        .combat-bar { 
-            display: flex; gap: 0.4rem; min-width: max-content;
-        }
-        .combat-cell {
-            width: 85px; /* Фиксированная ширина для скролла */
-            background: var(--bg-card);
-            border: 1px solid var(--border);
+        .stat-mini-box {
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            background: rgba(0,0,0,0.2);
             border-radius: 8px;
-            padding: 0.5rem 0.2rem;
-            text-align: center;
-            display: flex; flex-direction: column; align-items: center;
-            flex-shrink: 0;
+            padding: 0.4rem;
+            position: relative;
+            overflow: hidden;
         }
-        .combat-dot { width: 5px; height: 5px; border-radius: 50%; margin-bottom: 0.2rem; }
-        .combat-cell.hp .combat-dot { background: #c97b7b; }
-        .combat-cell.ac .combat-dot { background: #7bb98a; }
-        .combat-cell.init .combat-dot { background: var(--accent); }
-        .combat-cell.spd .combat-dot { background: #7a93c9; }
-        .combat-cell.caps .combat-dot { background: #c9a45c; }
 
-        .combat-label { font-size: 0.6rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.1rem; }
-        .combat-value-row { display: flex; align-items: center; justify-content: center; gap: 0.1rem; width: 100%; }
-        .combat-value-row .adj { background: transparent; border: none; color: var(--text-muted); font-size: 0.9rem; cursor: pointer; padding: 0; opacity: 0.6; }
-        .combat-value-row .adj:hover { opacity: 1; color: var(--accent); }
-        .combat-value { font-size: 1.2rem; font-weight: 600; color: var(--text); min-width: 25px; text-align: center; line-height: 1; }
-        .combat-value input { width: 38px; text-align: center; background: transparent; border: 1px dashed transparent; color: var(--text); font-weight: 600; font-size: 1.2rem; font-family: inherit; border-radius: 3px; padding: 0; }
-        .combat-value input:hover { border-color: var(--border); }
-        .combat-value input:focus { outline: none; border-color: var(--accent); border-style: solid; }
+        .stat-mini-label { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 0.1rem; z-index: 1; }
+        .stat-mini-value { font-size: 1.1rem; font-weight: 700; color: var(--text); z-index: 1; display: flex; align-items: center; gap: 0.2rem; }
+        .stat-mini-value input { width: 40px; text-align: center; background: transparent; border: none; color: inherit; font-weight: 700; font-size: 1.1rem; font-family: inherit; z-index: 1; }
+        
+        /* Кнопки + и - для панели */
+        .stat-adj-btn { background: transparent; border: none; color: var(--text-muted); cursor: pointer; font-size: 0.8rem; padding: 0; opacity: 0.5; z-index: 1;}
+        .stat-adj-btn:hover { opacity: 1; color: var(--accent); }
+
+        /* Стилизация HP */
+        .stat-mini-box.hp { color: #e06c75; }
+        .stat-mini-box.hp .stat-mini-value { color: #e06c75; }
+        .hp-bar-bg {
+            position: absolute; bottom: 0; left: 0; right: 0; height: 4px;
+            background: rgba(224, 108, 117, 0.2); z-index: 0;
+        }
+        .hp-bar-fill {
+            height: 100%; background: #e06c75; transition: width 0.3s;
+        }
+
+        .stat-mini-box.ac { color: #98c379; }
+        .stat-mini-box.ac .stat-mini-value { color: #98c379; }
+        
+        .stat-mini-box.spd { color: #61afef; }
+        .stat-mini-box.spd .stat-mini-value { color: #61afef; }
+
+        .stat-mini-box.caps { color: #e5c07b; }
+        .stat-mini-box.caps .stat-mini-value { color: #e5c07b; }
 
         /* ============================================================
            ВКЛАДКИ
@@ -146,14 +148,14 @@
         .skill-row:hover { background: rgba(180, 138, 217, 0.06); }
         .skill-dot { width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--text-muted); opacity: 0.3; }
         .skill-row.prof .skill-dot { background: var(--accent); border-color: var(--accent); opacity: 1; }
-        .skill-row.expertise .skill-dot { background: #c9a45c; border-color: #c9a45c; opacity: 1; }
+        .skill-row.expertise .skill-dot { background: #e5c07b; border-color: #e5c07b; opacity: 1; }
         .skill-row .name { color: var(--text); }
         .skill-row.prof .name { font-weight: 500; }
-        .skill-row.expertise .name { font-weight: 500; color: #c9a45c; }
+        .skill-row.expertise .name { font-weight: 500; color: #e5c07b; }
         .skill-row .stat { font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase; }
         .skill-row .bonus { font-weight: 600; min-width: 24px; text-align: right; font-size: 0.75rem; }
         .skill-row.prof .bonus { color: var(--accent); }
-        .skill-row.expertise .bonus { color: #c9a45c; }
+        .skill-row.expertise .bonus { color: #e5c07b; }
 
         /* ЧИПЫ */
         .chip-group { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; }
@@ -164,54 +166,84 @@
         .chip-btn .remove-x { margin-left: 0.1rem; opacity: 0.4; font-size: 0.8rem; }
 
         /* ============================================================
-           ИНВЕНТАРЬ (ПОЛНОСТЬЮ ПЕРЕДЕЛАН)
+           ИНВЕНТАРЬ (С КАСТОМНЫМИ ГАЛОЧКАМИ И ПЕРЕНОСОМ)
            ============================================================ */
         .inv-stats { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.8rem; padding: 0.4rem 0.6rem; background: rgba(0,0,0,0.15); border-radius: 5px; }
         .inv-stats .val { color: var(--accent); font-weight: 500; }
-        .inv-stats .overload { color: #c97b7b !important; }
+        .inv-stats .overload { color: #e06c75 !important; }
 
-        .inv-item { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.5rem; background: rgba(0,0,0,0.1); border-radius: 6px; margin-bottom: 0.5rem; width: 100%; }
-        .inv-item.equipped { background: rgba(180, 138, 217, 0.08); border-left: 2px solid var(--accent); }
+        .inv-item { 
+            display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.6rem; 
+            padding: 0.6rem; background: rgba(0,0,0,0.1); border-radius: 6px; 
+            margin-bottom: 0.5rem; width: 100%; border-left: 2px solid transparent;
+        }
+        .inv-item.equipped { background: rgba(180, 138, 217, 0.08); border-left-color: var(--accent); }
         .inv-item.zero-qty .inv-name-input { opacity: 0.4; text-decoration: line-through; }
         
-        .inv-equip-toggle { width: 18px; height: 18px; cursor: pointer; accent-color: var(--accent); flex-shrink: 0; }
+        /* Кастомная галочка */
+        .custom-checkbox { position: relative; display: inline-block; width: 20px; height: 20px; flex-shrink: 0; cursor: pointer; margin-top: 2px; }
+        .custom-checkbox input { opacity: 0; width: 0; height: 0; }
+        .checkmark { 
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%; 
+            background: transparent; border: 2px solid var(--border); border-radius: 4px; 
+            transition: all 0.2s;
+        }
+        .custom-checkbox:hover .checkmark { border-color: var(--accent); }
+        .custom-checkbox input:checked ~ .checkmark { background: var(--accent); border-color: var(--accent); }
+        .checkmark:after {
+            content: ""; position: absolute; display: none;
+            left: 6px; top: 2px; width: 5px; height: 10px;
+            border: solid #fff; border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+        }
+        .custom-checkbox input:checked ~ .checkmark:after { display: block; }
         
-        .inv-info { flex: 1 1 150px; display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
-        .inv-name-input { background: transparent; border: 1px solid transparent; color: var(--text); font-family: inherit; font-size: 0.85rem; font-weight: 500; padding: 2px 4px; border-radius: 3px; width: 100%; }
+        .inv-info { flex: 1 1 120px; display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
+        
+        /* Поля ввода с переносом текста */
+        .inv-name-input, .inv-props-input { 
+            background: transparent; border: 1px solid transparent; color: var(--text); 
+            font-family: inherit; padding: 2px 4px; border-radius: 3px; width: 100%; 
+            resize: none; overflow: hidden; word-break: break-word; line-height: 1.3;
+        }
+        .inv-name-input { font-size: 0.85rem; font-weight: 500; }
+        .inv-props-input { font-size: 0.7rem; color: var(--text-muted); font-style: italic; }
+        
         .inv-name-input:hover, .inv-props-input:hover { border-color: var(--border); }
         .inv-name-input:focus, .inv-props-input:focus { outline: none; border-color: var(--accent); background: rgba(0,0,0,0.15); }
-        .inv-props-input { background: transparent; border: 1px solid transparent; color: var(--text-muted); font-family: inherit; font-size: 0.7rem; padding: 2px 4px; border-radius: 3px; width: 100%; font-style: italic; }
         
-        .inv-qty-controls { display: flex; align-items: center; gap: 0.2rem; flex-shrink: 0; }
+        .inv-controls-row { display: flex; align-items: center; gap: 0.5rem; flex-shrink: 0; margin-left: auto; }
+        .inv-qty-controls { display: flex; align-items: center; gap: 0.2rem; }
         .inv-qty-controls button { background: transparent; border: 1px solid var(--border); color: var(--text-muted); width: 24px; height: 24px; border-radius: 3px; cursor: pointer; font-size: 0.8rem; display: flex; align-items: center; justify-content: center; }
         .inv-qty-controls button:hover { border-color: var(--accent); color: var(--accent); }
         .inv-qty-input { width: 32px; text-align: center; background: var(--bg-nav); border: 1px solid var(--border); color: var(--text); border-radius: 3px; font-family: inherit; font-weight: 500; padding: 2px; font-size: 0.8rem; }
         
         .inv-weight { font-size: 0.7rem; color: var(--text-muted); min-width: 40px; text-align: right; }
-        .inv-del { background: transparent; border: none; color: #c97b7b; cursor: pointer; font-size: 1.1rem; padding: 0 0.2rem; opacity: 0.5; }
+        .inv-del { background: transparent; border: none; color: #e06c75; cursor: pointer; font-size: 1.1rem; padding: 0 0.2rem; opacity: 0.5; }
         .inv-del:hover { opacity: 1; }
         
-        /* НОВАЯ СТРОКА ДОБАВЛЕНИЯ */
+        /* Строка добавления */
         .add-item-row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 1rem; width: 100%; }
         .add-item-row input { flex: 1 1 100px; padding: 0.4rem 0.6rem; border-radius: 5px; border: 1px solid var(--border); background: var(--bg-nav); color: var(--text); font-family: inherit; font-size: 0.85rem; min-width: 0; }
         .add-item-row input[type="number"] { flex: 0 1 60px; }
         .add-item-row button { flex: 0 0 auto; background: var(--accent); color: #fff; border: none; padding: 0 1rem; border-radius: 5px; cursor: pointer; font-weight: 500; font-size: 1.2rem; }
 
-        .inv-notes-area { width: 100%; min-height: 100px; background: var(--bg-nav); border: 1px solid var(--border); border-radius: 6px; color: var(--text); padding: 0.7rem; font-family: var(--font-body); font-size: 0.85rem; resize: vertical; line-height: 1.5; margin-top: 0.8rem; }
-
-        /* ЗАМЕТКИ И ЛИЧНОСТЬ */
-        .rich-editor { background: var(--bg-nav); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 0.8rem; overflow: hidden; }
+        /* ============================================================
+           РЕДАКТОР
+           ============================================================ */
+        .rich-editor { background: var(--bg-nav); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 0.8rem; overflow: hidden; width: 100%; }
         .rich-toolbar { display: flex; gap: 0.2rem; padding: 0.3rem 0.5rem; border-bottom: 1px solid var(--border); background: rgba(0,0,0,0.15); }
         .rich-toolbar button { background: transparent; border: none; color: var(--text-muted); width: 24px; height: 24px; border-radius: 4px; cursor: pointer; font-size: 0.8rem; }
         .rich-toolbar button:hover { background: rgba(180, 138, 217, 0.1); color: var(--accent); }
         .rich-toolbar .sep { width: 1px; background: var(--border); margin: 0 0.2rem; }
-        .rich-content { min-height: 100px; padding: 0.6rem 0.8rem; color: var(--text); font-size: 0.85rem; line-height: 1.5; outline: none; }
+        .rich-content { min-height: 80px; padding: 0.6rem 0.8rem; color: var(--text); font-size: 0.85rem; line-height: 1.5; outline: none; word-break: break-word; }
         .rich-content:empty::before { content: attr(data-placeholder); color: var(--text-muted); opacity: 0.5; font-style: italic; }
 
         .notes-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
         @media (min-width: 768px) { .notes-grid { grid-template-columns: 1fr 1fr; } }
-        .note-block { display: flex; flex-direction: column; gap: 0.4rem; }
-        .note-title { background: transparent; border: none; border-bottom: 1px solid var(--border); color: var(--accent); font-family: var(--font-heading); font-size: 0.9rem; padding: 0.3rem 0; font-weight: 600; }
+        .note-block { display: flex; flex-direction: column; gap: 0.4rem; width: 100%; }
+        .note-title { background: transparent; border: none; border-bottom: 1px solid var(--border); color: var(--accent); font-family: var(--font-heading); font-size: 0.9rem; padding: 0.3rem 0; font-weight: 600; width: 100%; }
+        .note-title:focus { outline: none; border-bottom-color: var(--accent); }
 
         /* ЛОР */
         .lore-assistant-card { background: rgba(180, 138, 217, 0.04); border: 1px solid rgba(180, 138, 217, 0.15); border-radius: 8px; padding: 1rem; margin-bottom: 0.8rem; }
@@ -219,7 +251,7 @@
         .lore-assistant-card p { color: var(--text); font-size: 0.85rem; line-height: 1.5; margin: 0; }
 
         /* ============================================================
-           МОДАЛКА (КОМПАКТНАЯ)
+           МОДАЛКА
            ============================================================ */
         .modal-overlay {
             position: fixed; top: 0; left: 0; right: 0; bottom: 0;
@@ -318,7 +350,7 @@
             const urlParams = new URLSearchParams(window.location.search);
             const charId = urlParams.get('id');
             if (!charId) {
-                document.getElementById('character-view-container').innerHTML = '<p style="text-align:center; color: #c97b7b; padding: 3rem;">ID не указан.</p>';
+                document.getElementById('character-view-container').innerHTML = '<p style="text-align:center; color: #e06c75; padding: 3rem;">ID не указан.</p>';
                 return;
             }
 
@@ -335,7 +367,7 @@
 
             const { data: char, error } = await supabaseClient.from('characters').select('*').eq('id', charId).single();
             if (error || !char) {
-                document.getElementById('character-view-container').innerHTML = '<p style="text-align:center; color: #c97b7b; padding: 3rem;">Не найден.</p>';
+                document.getElementById('character-view-container').innerHTML = '<p style="text-align:center; color: #e06c75; padding: 3rem;">Не найден.</p>';
                 return;
             }
 
@@ -343,6 +375,7 @@
             const d = charData.checklist_data || {};
             
             d.combat = d.combat || { hp: 10, ac: 10, caps: 0 };
+            d.maxHp = d.maxHp || d.combat.hp; // Для HP бара
             d.base_stats = d.base_stats || d.stats || { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 };
             d.stats = d.stats || { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 };
             d.skills = d.skills || [];
@@ -356,10 +389,10 @@
             d.personality = d.personality || { traits: '', ideals: '', bonds: '', flaws: '' };
             d.inventory = Array.isArray(d.inventory) ? d.inventory : [];
             
+            // Заметки без фиксированных названий
             if (typeof d.notes === 'string') d.notes = [{ title: 'Заметки', content: d.notes }];
             if (!Array.isArray(d.notes)) d.notes = [];
-            const noteTitles = ['Предыстория', 'Цели', 'Связи', 'Секреты', 'Записи'];
-            while (d.notes.length < 5) d.notes.push({ title: noteTitles[d.notes.length] || 'Заметки', content: '' });
+            while (d.notes.length < 4) d.notes.push({ title: 'Заметка ' + (d.notes.length + 1), content: '' });
             
             charData.checklist_data = d;
 
@@ -411,43 +444,60 @@
             const capacity = getCarryingCapacity();
             const overload = totalWeight > capacity;
             const allLanguages = Array.from(new Set([...BASE_LANGUAGES, ...d.languages]));
+            const hpPercent = Math.min(100, Math.max(0, (d.combat.hp / d.maxHp) * 100));
 
             const html = `
                 <div class="sheet-container">
-                    <div class="profile-header">
-                        <div class="avatar-placeholder"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
-                        <div class="name-section">
-                            <h1>${charData.name}</h1>
-                            <div class="subtitle"><span>${d.race || '—'}</span>${d.subrace ? ` · ${d.subrace}` : ''}${d.backstory ? ` · ${d.backstory}` : ''}</div>
+                    <!-- ШАПКА КАК В МЕССЕНДЖЕРЕ -->
+                    <div class="char-top-bar">
+                        <div class="char-profile-row" onclick="openSettings()">
+                            <div class="avatar-small"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+                            <div class="name-block">
+                                <h2>${charData.name}</h2>
+                                <span>${d.race || '—'}${d.subrace ? ` · ${d.subrace}` : ''}${d.backstory ? ` · ${d.backstory}` : ''}</span>
+                            </div>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2" style="flex-shrink:0;"><polyline points="9 18 15 12 9 6"/></svg>
                         </div>
-                        ${isOwner ? `<button class="settings-btn" onclick="openSettings()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>` : ''}
+
+                        <!-- МИНИ-ПАНЕЛЬ ХАРАКТЕРИСТИК -->
+                        <div class="combat-stats-row">
+                            <div class="stat-mini-box hp">
+                                <div class="stat-mini-label">Хиты</div>
+                                <div class="stat-mini-value">
+                                    ${isOwner ? `<button class="stat-adj-btn" onclick="adjustCombat('hp', -1)">−</button>` : ''}
+                                    ${isOwner ? `<input type="number" value="${d.combat.hp}" onchange="setCombat('hp', this.value)">` : d.combat.hp}
+                                    ${isOwner ? `<button class="stat-adj-btn" onclick="adjustCombat('hp', 1)">+</button>` : ''}
+                                </div>
+                                <div class="hp-bar-bg"><div class="hp-bar-fill" style="width: ${hpPercent}%"></div></div>
+                            </div>
+                            <div class="stat-mini-box ac">
+                                <div class="stat-mini-label">Броня</div>
+                                <div class="stat-mini-value">
+                                    ${isOwner ? `<button class="stat-adj-btn" onclick="adjustCombat('ac', -1)">−</button>` : ''}
+                                    ${isOwner ? `<input type="number" value="${d.combat.ac}" onchange="setCombat('ac', this.value)">` : d.combat.ac}
+                                    ${isOwner ? `<button class="stat-adj-btn" onclick="adjustCombat('ac', 1)">+</button>` : ''}
+                                </div>
+                            </div>
+                            <div class="stat-mini-box spd">
+                                <div class="stat-mini-label">Скорость</div>
+                                <div class="stat-mini-value">
+                                    ${isOwner ? `<button class="stat-adj-btn" onclick="adjustSpeed(-5)">−</button>` : ''}
+                                    ${isOwner ? `<input type="number" value="${d.speed}" onchange="setSpeed(this.value)">` : d.speed}
+                                    ${isOwner ? `<button class="stat-adj-btn" onclick="adjustSpeed(5)">+</button>` : ''}
+                                </div>
+                            </div>
+                            <div class="stat-mini-box caps">
+                                <div class="stat-mini-label">Крышки</div>
+                                <div class="stat-mini-value">
+                                    ${isOwner ? `<button class="stat-adj-btn" onclick="adjustCombat('caps', -10)">−</button>` : ''}
+                                    ${isOwner ? `<input type="number" value="${d.combat.caps}" onchange="setCombat('caps', this.value)">` : d.combat.caps}
+                                    ${isOwner ? `<button class="stat-adj-btn" onclick="adjustCombat('caps', 10)">+</button>` : ''}
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="combat-bar-wrapper">
-                        <div class="combat-bar">
-                            <div class="combat-cell hp">
-                                <div class="combat-dot"></div><div class="combat-label">Хиты</div>
-                                <div class="combat-value-row">${isOwner ? `<button class="adj" onclick="adjustCombat('hp', -1)">−</button>` : ''}<div class="combat-value">${isOwner ? `<input type="number" value="${d.combat.hp}" onchange="setCombat('hp', this.value)">` : d.combat.hp}</div>${isOwner ? `<button class="adj" onclick="adjustCombat('hp', 1)">+</button>` : ''}</div>
-                            </div>
-                            <div class="combat-cell ac">
-                                <div class="combat-dot"></div><div class="combat-label">Броня</div>
-                                <div class="combat-value-row">${isOwner ? `<button class="adj" onclick="adjustCombat('ac', -1)">−</button>` : ''}<div class="combat-value">${isOwner ? `<input type="number" value="${d.combat.ac}" onchange="setCombat('ac', this.value)">` : d.combat.ac}</div>${isOwner ? `<button class="adj" onclick="adjustCombat('ac', 1)">+</button>` : ''}</div>
-                            </div>
-                            <div class="combat-cell init">
-                                <div class="combat-dot"></div><div class="combat-label">Иниц.</div>
-                                <div class="combat-value">${getMod(stats.dex)}</div>
-                            </div>
-                            <div class="combat-cell spd">
-                                <div class="combat-dot"></div><div class="combat-label">Скорость</div>
-                                <div class="combat-value-row">${isOwner ? `<button class="adj" onclick="adjustSpeed(-5)">−</button>` : ''}<div class="combat-value">${isOwner ? `<input type="number" value="${d.speed}" onchange="setSpeed(this.value)">` : d.speed}</div>${isOwner ? `<button class="adj" onclick="adjustSpeed(5)">+</button>` : ''}</div>
-                            </div>
-                            <div class="combat-cell caps">
-                                <div class="combat-dot"></div><div class="combat-label">Крышки</div>
-                                <div class="combat-value-row">${isOwner ? `<button class="adj" onclick="adjustCombat('caps', -10)">−</button>` : ''}<div class="combat-value">${isOwner ? `<input type="number" value="${d.combat.caps}" onchange="setCombat('caps', this.value)">` : d.combat.caps}</div>${isOwner ? `<button class="adj" onclick="adjustCombat('caps', 10)">+</button>` : ''}</div>
-                            </div>
-                        </div>
-                    </div>
-
+                    <!-- ВКЛАДКИ -->
                     <div class="tabs-wrapper">
                         <div class="tabs">
                             <button class="tab-btn ${currentTab === 'sheet' ? 'active' : ''}" data-tab="sheet" onclick="switchTab('sheet')">Лист</button>
@@ -458,6 +508,7 @@
                         </div>
                     </div>
 
+                    <!-- ВКЛАДКА: ЛИСТ -->
                     <div id="tab-sheet" class="tab-content ${currentTab === 'sheet' ? 'active' : ''}">
                         <div class="sheet-grid-2">
                             <div>
@@ -486,6 +537,7 @@
                         </div>
                     </div>
 
+                    <!-- ВКЛАДКА: ИНВЕНТАРЬ -->
                     <div id="tab-inventory" class="tab-content ${currentTab === 'inventory' ? 'active' : ''}">
                         <div class="block">
                             <div class="block-title">Снаряжение</div>
@@ -493,15 +545,17 @@
                             <div id="inventory-list">
                                 ${d.inventory.map((item, i) => `
                                     <div class="inv-item ${item.equipped ? 'equipped' : ''} ${item.qty === 0 ? 'zero-qty' : ''}">
-                                        ${isOwner ? `<input type="checkbox" class="inv-equip-toggle" ${item.equipped ? 'checked' : ''} onchange="toggleEquip(${i})">` : ''}
+                                        ${isOwner ? `<label class="custom-checkbox"><input type="checkbox" ${item.equipped ? 'checked' : ''} onchange="toggleEquip(${i})"><span class="checkmark"></span></label>` : ''}
                                         <div class="inv-info">
-                                            ${isOwner ? `<input type="text" class="inv-name-input" value="${item.name}" placeholder="Название" onchange="updateItemField(${i}, 'name', this.value)"><input type="text" class="inv-props-input" value="${item.properties}" placeholder="Свойства" onchange="updateItemField(${i}, 'properties', this.value)">` : `<div style="font-size:0.85rem; font-weight:500;">${item.name}</div><div style="font-size:0.7rem; color:var(--text-muted); font-style:italic;">${item.properties}</div>`}
+                                            ${isOwner ? `<textarea class="inv-name-input" rows="1" oninput="this.style.height = ''; this.style.height = this.scrollHeight + 'px'" onchange="updateItemField(${i}, 'name', this.value)" placeholder="Название">${item.name}</textarea><textarea class="inv-props-input" rows="1" oninput="this.style.height = ''; this.style.height = this.scrollHeight + 'px'" onchange="updateItemField(${i}, 'properties', this.value)" placeholder="Свойства...">${item.properties}</textarea>` : `<div style="font-size:0.85rem; font-weight:500;">${item.name}</div><div style="font-size:0.7rem; color:var(--text-muted); font-style:italic;">${item.properties}</div>`}
                                         </div>
-                                        <div class="inv-qty-controls">
-                                            ${isOwner ? `<button onclick="adjustQty(${i}, -1)">−</button><input type="number" class="inv-qty-input" value="${item.qty}" onchange="setQty(${i}, this.value)"><button onclick="adjustQty(${i}, 1)">+</button>` : `<div style="color:var(--accent); font-weight:600; font-size:0.85rem;">x${item.qty}</div>`}
+                                        <div class="inv-controls-row">
+                                            <div class="inv-qty-controls">
+                                                ${isOwner ? `<button onclick="adjustQty(${i}, -1)">−</button><input type="number" class="inv-qty-input" value="${item.qty}" onchange="setQty(${i}, this.value)"><button onclick="adjustQty(${i}, 1)">+</button>` : `<div style="color:var(--accent); font-weight:600; font-size:0.85rem;">x${item.qty}</div>`}
+                                            </div>
+                                            <div class="inv-weight">${(item.weight * item.qty).toFixed(1)} кг</div>
+                                            ${isOwner ? `<button class="inv-del" onclick="removeItem(${i})">×</button>` : ''}
                                         </div>
-                                        <div class="inv-weight">${(item.weight * item.qty).toFixed(1)} кг</div>
-                                        ${isOwner ? `<button class="inv-del" onclick="removeItem(${i})">×</button>` : ''}
                                     </div>
                                 `).join('')}
                                 ${d.inventory.length === 0 ? '<p style="color:var(--text-muted); text-align:center; font-size:0.85rem;">Пусто</p>' : ''}
@@ -510,10 +564,11 @@
                         </div>
                         <div class="block">
                             <div class="block-title">Мелкие записи</div>
-                            ${isOwner ? `<textarea class="inv-notes-area" placeholder="Мелочь без количества: монеты, безделушки..." onchange="updateInventoryNotes(this.value)">${d.inventoryNotes}</textarea>` : `<div style="font-size:0.85rem;">${d.inventoryNotes || '<em style="color:var(--text-muted);">Пусто</em>'}</div>`}
+                            ${isOwner ? renderRichEditor('inventory-notes', d.inventoryNotes, 'Записи о мелочи...') : `<div style="font-size:0.85rem;">${d.inventoryNotes || '<em style="color:var(--text-muted);">Пусто</em>'}</div>`}
                         </div>
                     </div>
 
+                    <!-- ВКЛАДКА: ЛИЧНОСТЬ -->
                     <div id="tab-personality" class="tab-content ${currentTab === 'personality' ? 'active' : ''}">
                         ${d.trauma ? `<div class="block"><div class="block-title">Якорь / Травма</div><p style="font-style:italic; color:var(--text-muted); font-size:0.85rem;">"${d.trauma}"</p></div>` : ''}
                         <div class="block"><div class="block-title">Черты</div>${renderRichEditor('personality-traits', d.personality.traits, 'Характер...')}</div>
@@ -522,16 +577,33 @@
                         <div class="block"><div class="block-title">Слабости</div>${renderRichEditor('personality-flaws', d.personality.flaws, 'Чего боится?')}</div>
                     </div>
 
+                    <!-- ВКЛАДКА: ЗАМЕТКИ -->
                     <div id="tab-notes" class="tab-content ${currentTab === 'notes' ? 'active' : ''}">
-                        <div class="notes-grid">${d.notes.map((note, i) => `<div class="note-block"><input type="text" class="note-title" value="${note.title || ''}" ${isOwner ? `onchange="updateNoteTitle(${i}, this.value)"` : 'readonly'}>${isOwner ? renderRichEditor('note-' + i, note.content, 'Текст...') : `<div style="font-size:0.85rem;">${note.content || '<em style="color:var(--text-muted);">Пусто</em>'}</div>`}</div>`).join('')}</div>
+                        <div class="notes-grid">
+                            ${d.notes.map((note, i) => `
+                                <div class="note-block">
+                                    <input type="text" class="note-title" value="${note.title || 'Заметка'}" ${isOwner ? `onchange="updateNoteTitle(${i}, this.value)"` : 'readonly'}>
+                                    ${isOwner ? renderRichEditor('note-' + i, note.content, 'Текст заметки...') : `<div style="font-size:0.85rem; padding:0.4rem 0;">${note.content || '<em style="color:var(--text-muted);">Пусто</em>'}</div>`}
+                                </div>
+                            `).join('')}
+                        </div>
                     </div>
 
+                    <!-- ВКЛАДКА: ЛОР -->
                     <div id="tab-lore" class="tab-content ${currentTab === 'lore' ? 'active' : ''}">
                         ${renderLore()}
                     </div>
                 </div>
             `;
             document.getElementById('character-view-container').innerHTML = html;
+            
+            // Авто-высота для текстовых полей инвентаря после рендера
+            setTimeout(() => {
+                document.querySelectorAll('textarea.inv-name-input, textarea.inv-props-input').forEach(ta => {
+                    ta.style.height = 'auto';
+                    ta.style.height = ta.scrollHeight + 'px';
+                });
+            }, 10);
         }
 
         function renderRichEditor(id, content, placeholder) {
@@ -570,14 +642,48 @@
         function toggleEquip(idx) { charData.checklist_data.inventory[idx].equipped = !charData.checklist_data.inventory[idx].equipped; saveToDb(); render(); }
         function updateItemField(idx, field, value) { charData.checklist_data.inventory[idx][field] = value; saveToDb(); }
         function removeItem(idx) { if (confirm('Удалить?')) { charData.checklist_data.inventory.splice(idx, 1); saveToDb(); render(); } }
-        function updateInventoryNotes(value) { charData.checklist_data.inventoryNotes = value; saveToDb(); }
         function updateNoteTitle(idx, value) { charData.checklist_data.notes[idx].title = value; saveToDb(); }
         function fmt(id, command) { document.getElementById(id).focus(); document.execCommand(command, false, null); }
-        function onRichBlur(id) { const el = document.getElementById(id); if (!el) return; const html = el.innerHTML; if (id.startsWith('note-')) charData.checklist_data.notes[parseInt(id.replace('note-', ''))].content = html; else if (id.startsWith('personality-')) charData.checklist_data.personality[id.replace('personality-', '')] = html; saveToDb(); }
         
-        function openSettings() { const d = charData.checklist_data; document.getElementById('set-name').value = charData.name; document.getElementById('set-race').value = d.race; document.getElementById('set-subrace').value = d.subrace; document.getElementById('set-backstory').value = d.backstory; document.getElementById('set-gestalt').value = d.gestalt; document.getElementById('set-subclass').value = d.subclass; document.getElementById('set-trauma').value = d.trauma; document.getElementById('set-size').value = d.size || 'Средний'; document.getElementById('settingsModal').classList.add('active'); }
+        function onRichBlur(id) { 
+            const el = document.getElementById(id); 
+            if (!el) return; 
+            const html = el.innerHTML; 
+            if (id.startsWith('note-')) charData.checklist_data.notes[parseInt(id.replace('note-', ''))].content = html; 
+            else if (id.startsWith('personality-')) charData.checklist_data.personality[id.replace('personality-', '')] = html; 
+            else if (id === 'inventory-notes') charData.checklist_data.inventoryNotes = html;
+            saveToDb(); 
+        }
+        
+        function openSettings() { 
+            if (!isOwner) return;
+            const d = charData.checklist_data; 
+            document.getElementById('set-name').value = charData.name; 
+            document.getElementById('set-race').value = d.race; 
+            document.getElementById('set-subrace').value = d.subrace; 
+            document.getElementById('set-backstory').value = d.backstory; 
+            document.getElementById('set-gestalt').value = d.gestalt; 
+            document.getElementById('set-subclass').value = d.subclass; 
+            document.getElementById('set-trauma').value = d.trauma; 
+            document.getElementById('set-size').value = d.size || 'Средний'; 
+            document.getElementById('settingsModal').classList.add('active'); 
+        }
         function closeSettings() { document.getElementById('settingsModal').classList.remove('active'); }
-        async function saveSettings() { charData.name = document.getElementById('set-name').value; const d = charData.checklist_data; d.race = document.getElementById('set-race').value; d.subrace = document.getElementById('set-subrace').value; d.backstory = document.getElementById('set-backstory').value; d.gestalt = document.getElementById('set-gestalt').value; d.subclass = document.getElementById('set-subclass').value; d.trauma = document.getElementById('set-trauma').value; d.size = document.getElementById('set-size').value; await loadLore(); await saveToDb(); closeSettings(); render(); }
+        async function saveSettings() { 
+            charData.name = document.getElementById('set-name').value; 
+            const d = charData.checklist_data; 
+            d.race = document.getElementById('set-race').value; 
+            d.subrace = document.getElementById('set-subrace').value; 
+            d.backstory = document.getElementById('set-backstory').value; 
+            d.gestalt = document.getElementById('set-gestalt').value; 
+            d.subclass = document.getElementById('set-subclass').value; 
+            d.trauma = document.getElementById('set-trauma').value; 
+            d.size = document.getElementById('set-size').value; 
+            await loadLore(); 
+            await saveToDb(); 
+            closeSettings(); 
+            render(); 
+        }
         function switchTab(tab) { currentTab = tab; document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active')); document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active')); document.getElementById('tab-' + tab).classList.add('active'); document.querySelector(`.tab-btn[data-tab="${tab}"]`).classList.add('active'); }
     </script>
 </body>
