@@ -558,9 +558,1861 @@ body.edit-mode .edit-only { display: flex !important; }
 <script src="app.js" defer></script>
 
 <script>
-// ═══════════════════════════════════════════════════════════
-// JS-КОД — ВО ВТОРОМ СООБЩЕНИИ
-// ═══════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════════════
+// ГЛОБАЛЬНОЕ СОСТОЯНИЕ
+// ═══════════════════════════════════════════════════════════════════
+let charData = null, isOwner = false, isGmViewer = false, currentTab = 'sheet';
+let supabaseClient = null, currentUserEmail = null;
+let editMode = false;
+let gameData = { races: {}, gestalts: {}, backgrounds: {}, traits: {} };
+let loreData = { race: null, gestalt: null };
+let confirmCallback = null, currentWeaponIdx = null, currentRadarTab = 'stats';
+let currentLinkEditor = null;
+let diceHistory = [];
+
+const ARMOR_TYPES = ['Лёгкая', 'Средняя', 'Тяжёлая'];
+const BASE_LANGUAGES = ['Общий', 'Древний', 'Иномирный', 'Машинный', 'Шёпот Пустошей'];
+const CONDITIONS = ['Отравлен', 'Ослеплён', 'Оглушён', 'Испуган', 'Парализован', 'Окаменел', 'Схвачен', 'Невидим', 'Без сознания'];
+const XP_THRESHOLDS = [0, 300, 900, 2700, 6500, 14000, 23000, 34000, 48000, 64000, 85000, 100000, 120000, 140000, 165000, 195000, 225000, 265000, 305000, 355000];
+
+const TAB_META = {
+    sheet: { label: 'Лист', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>' },
+    inventory: { label: 'Инвентарь', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>' },
+    personality: { label: 'Личность', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M6.168 18.849A4 4 0 0 1 10 16h4a4 4 0 0 1 3.834 2.855"/></svg>' },
+    abilities: { label: 'Приёмы', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>' },
+    notes: { label: 'Заметки', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>' },
+    lore: { label: 'Лор', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>' },
+    gestalt: { label: 'Гештальт', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>' }
+};
+const DEFAULT_TAB_ORDER = ['sheet', 'inventory', 'personality', 'abilities', 'notes', 'lore', 'gestalt'];
+
+const DEFAULT_BLOCK_ORDER = {
+    sheet: ['abilities', 'armor', 'lang', 'tools', 'skills'],
+    inventory: ['inv', 'weapon', 'component', 'inv-notes'],
+    personality: ['trauma', 'traits', 'ideals', 'bonds', 'flaws'],
+    notes: ['gm-notes', 'notes-list'],
+    abilities: ['abilities-list'],
+    lore: ['lore-list'],
+    gestalt: ['gestalt-block', 'gestalt-abilities']
+};
+
+const ICONS = {
+    arrowUp: '<svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>',
+    arrowDown: '<svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>',
+    chevron: '<svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>',
+    chevronDown: '<svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>',
+    minus: '<svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+    plus: '<svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+    link: '<svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
+    d20: '<svg viewBox="0 0 24 24" stroke-linejoin="round" stroke-linecap="round"><path d="M12 2 L21 7 L21 17 L12 22 L3 17 L3 7 Z"/><path d="M12 7 L16.5 13.5 L7.5 13.5 Z"/></svg>',
+    edit: '<svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>',
+    eye: '<svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>',
+    shield: '<svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+    heart: '<svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
+    sun: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>',
+    moon: '<svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+    lock: '<svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+    refresh: '<svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>',
+    sort: '<svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/><polyline points="6 9 12 15 18 9"/></svg>',
+    download: '<svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+    upload: '<svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>',
+    star: '<svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+    alert: '<svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>'
+};
+
+// ═══════════════════════════════════════════════════════════════════
+// ИНИЦИАЛИЗАЦИЯ
+// ═══════════════════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', async () => {
+    if (!window.supabase) return;
+    supabaseClient = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const charId = urlParams.get('id');
+    if (!charId) {
+        document.getElementById('character-view-container').innerHTML = '<p style="text-align:center; color:var(--text-muted); padding:3rem;">ID не указан.</p>';
+        return;
+    }
+
+    try {
+        const [rRes, gRes, bRes, tRes] = await Promise.all([
+            fetch('data/races.json'), fetch('data/gestalts.json'),
+            fetch('data/backgrounds.json'), fetch('data/traits.json')
+        ]);
+        gameData.races = await rRes.json();
+        gameData.gestalts = await gRes.json();
+        gameData.backgrounds = await bRes.json();
+        gameData.traits = await tRes.json();
+    } catch (err) { console.warn('JSON не загружен'); }
+
+    // Сессия
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    isOwner = !!session && session.user.id !== null;
+    currentUserEmail = session?.user?.email || null;
+
+    // Загружаем персонажа
+    const { data: char, error } = await supabaseClient.from('characters').select('*').eq('id', charId).single();
+    if (error || !char) {
+        document.getElementById('character-view-container').innerHTML = '<p style="text-align:center; color:#e06c75; padding:3rem;">Персонаж не найден.</p>';
+        return;
+    }
+
+    charData = char;
+    isOwner = session && session.user.id === char.user_id;
+    const d = charData.checklist_data || {};
+
+    // Миграция
+    d.gmNotes = d.gmNotes || '';
+    d.combat = d.combat || { hp: 10, ac: 10, caps: 0, tempHp: 0 };
+    d.maxHp = d.maxHp || d.combat.hp || 10;
+    if (d.combat.hp > d.maxHp) d.combat.hp = d.maxHp;
+    d.stats = d.stats || { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 };
+    d.skills = d.skills || [];
+    d.saves = Array.isArray(d.saves) ? d.saves : [];
+    d.expertise = d.expertise || [];
+    d.languages = Array.isArray(d.languages) ? d.languages : [];
+    d.toolProfs = Array.isArray(d.toolProfs) ? d.toolProfs : [];
+    d.armorProfs = Array.isArray(d.armorProfs) ? d.armorProfs : [];
+    d.armorName = d.armorName || '';
+    d.speed = d.speed || 30;
+    d.size = d.size || 'Средний';
+    d.inventoryNotes = d.inventoryNotes || '';
+    d.personality = d.personality || { traits: '', ideals: '', bonds: '', flaws: '' };
+    d.inventory = Array.isArray(d.inventory) ? d.inventory : [];
+    d.weapons = Array.isArray(d.weapons) ? d.weapons : [];
+    d.components = Array.isArray(d.components) ? d.components : [];
+    d.abilities = Array.isArray(d.abilities) ? d.abilities : [];
+    d.conditions = Array.isArray(d.conditions) ? d.conditions : [];
+    d.deathSaves = d.deathSaves || { successes: 0, failures: 0 };
+    d.inspiration = d.inspiration || false;
+    d.riskPoints = d.riskPoints || 0;
+    d.resourceCurrent = d.resourceCurrent || 0;
+    d.privacy = d.privacy || (char.is_public === false ? 'private' : 'public');
+    d.gmEmails = Array.isArray(d.gmEmails) ? d.gmEmails : (char.gm_emails || []);
+    d.locked = d.locked || false;
+    d.xp = typeof d.xp === 'number' ? d.xp : 0;
+    d.level = typeof d.level === 'number' ? d.level : 1;
+    d.resourceMax = typeof d.resourceMax === 'number' ? d.resourceMax : (getProficiencyBonus(d.level) + 1);
+    d.tabOrder = Array.isArray(d.tabOrder) && d.tabOrder.length ? d.tabOrder : [...DEFAULT_TAB_ORDER];
+    d.blockOrder = d.blockOrder && typeof d.blockOrder === 'object' ? d.blockOrder : JSON.parse(JSON.stringify(DEFAULT_BLOCK_ORDER));
+
+    // Миграция: если какие-то вкладки потерялись — добавим
+    DEFAULT_TAB_ORDER.forEach(t => { if (!d.tabOrder.includes(t)) d.tabOrder.push(t); });
+
+    // Заряды способностей
+    d.abilities.forEach(ab => {
+        if (!ab.charges) ab.charges = { max: 0, used: 0, reset: 'long' };
+    });
+
+    if (typeof d.notes === 'string') d.notes = [{ title: 'Заметки', content: d.notes }];
+    if (!Array.isArray(d.notes)) d.notes = [];
+    while (d.notes.length < 4) d.notes.push({ title: 'Заметка ' + (d.notes.length + 1), content: '' });
+
+    charData.checklist_data = d;
+
+    // Проверка доступа
+    if (!checkAccess()) {
+        document.getElementById('character-view-container').innerHTML = `
+            <div style="text-align:center; padding: 4rem 1rem; color: var(--text-muted);">
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity:0.5; margin-bottom:1rem;"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <h2 style="font-family:var(--font-heading); color:var(--accent); margin-bottom:0.5rem;">Приватный персонаж</h2>
+                <p>Владелец закрыл доступ к этому листу. Если вы мастер — попросите владельца добавить ваш email.</p>
+                <a href="profile.html" style="display:inline-block; margin-top:1.5rem; color:var(--accent); text-decoration:underline;">← В профиль</a>
+            </div>`;
+        return;
+    }
+
+    // Режим GM — только просмотр
+    if (!isOwner && d.privacy === 'gm' && d.gmEmails.includes(currentUserEmail)) {
+        isGmViewer = true;
+    }
+
+    await loadLore();
+    render();
+
+    // Восстановить режим редактирования
+    if (isOwner && localStorage.getItem('alterEgo_editMode_' + charData.id) === 'true') {
+        editMode = true;
+        document.body.classList.add('edit-mode');
+        updateEditButton();
+    }
+});
+
+function checkAccess() {
+    if (isOwner) return true;
+    const d = charData.checklist_data;
+    if (!d.privacy || d.privacy === 'public') return true;
+    if (d.privacy === 'private') return false;
+    if (d.privacy === 'gm') {
+        return currentUserEmail && d.gmEmails.includes(currentUserEmail);
+    }
+    return true;
+}
+
+async function loadLore() {
+    const d = charData.checklist_data;
+    if (d.race && gameData.races[d.race]) {
+        try {
+            const res = await fetch(`data/lore/races/${encodeURIComponent(d.race)}.json`);
+            loreData.race = res.ok ? await res.json() : null;
+        } catch { loreData.race = null; }
+    }
+    if (d.gestalt && gameData.gestalts[d.gestalt]) {
+        try {
+            const res = await fetch(`data/lore/gestalts/${encodeURIComponent(d.gestalt)}.json`);
+            loreData.gestalt = res.ok ? await res.json() : null;
+        } catch { loreData.gestalt = null; }
+    }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// БАЗОВЫЕ РАСЧЁТЫ
+// ═══════════════════════════════════════════════════════════════════
+function getMod(val) { const m = Math.floor((parseInt(val || 10) - 10) / 2); return m >= 0 ? `+${m}` : `${m}`; }
+function getModNum(val) { return Math.floor((parseInt(val || 10) - 10) / 2); }
+function getProficiencyBonus(level) { return Math.floor((level - 1) / 4) + 2; }
+function getLevelFromXp(xp) {
+    let lvl = 1;
+    for (let i = 0; i < XP_THRESHOLDS.length; i++) {
+        if (xp >= XP_THRESHOLDS[i]) lvl = i + 1;
+        else break;
+    }
+    return Math.min(20, lvl);
+}
+
+function calculateAC() {
+    const d = charData.checklist_data;
+    const dexMod = getModNum(d.stats.dex);
+    let ac = 10 + dexMod;
+    let sources = ['10 + ЛОВ'];
+
+    const equippedArmor = d.inventory.find(i => i.equipped && (i.armorBase || i.armorBonus || i.armorType));
+    if (equippedArmor) {
+        const base = parseInt(equippedArmor.armorBase || equippedArmor.armorBonus) || 10;
+        const type = (equippedArmor.armorType || 'light').toLowerCase();
+        let armorAC;
+        if (type === 'light') armorAC = base + dexMod;
+        else if (type === 'medium') armorAC = base + Math.min(dexMod, 2);
+        else if (type === 'heavy') armorAC = base;
+        else armorAC = base + dexMod;
+        ac = armorAC;
+        sources = [`${equippedArmor.name} (${type})`];
+    }
+
+    const shieldW = d.weapons.find(w => w.equipped && w.hasShield);
+    if (shieldW) {
+        const b = parseInt(shieldW.shieldBonus || 2);
+        ac += b;
+        sources.push(`Щит +${b}`);
+    }
+    const shieldI = d.inventory.find(i => i.equipped && i.isShield);
+    if (shieldI) {
+        const b = parseInt(shieldI.shieldBonus || 2);
+        ac += b;
+        sources.push(`Щит +${b}`);
+    }
+
+    return { ac, sources };
+}
+
+function getSkillBonus(skillId, statVal, isProf, isExp) {
+    const prof = getProficiencyBonus(charData.checklist_data.level || 1);
+    let b = getModNum(statVal);
+    if (isExp) b += prof * 2;
+    else if (isProf) b += prof;
+    return b >= 0 ? `+${b}` : `${b}`;
+}
+
+function getPassiveScore(stat, skillId) {
+    const d = charData.checklist_data;
+    const isProf = d.skills.includes(skillId);
+    const isExp = d.expertise.includes(skillId);
+    const prof = getProficiencyBonus(d.level || 1);
+    let bonus = getModNum(d.stats[stat]);
+    if (isExp) bonus += prof * 2;
+    else if (isProf) bonus += prof;
+    return 10 + bonus;
+}
+
+function getTotalWeight() {
+    const d = charData.checklist_data;
+    let w = d.inventory.reduce((s, i) => s + ((i.weight || 0) * (i.qty || 0)), 0);
+    w += d.weapons.reduce((s, i) => s + ((i.weight || 0) * (i.qty || 0)), 0);
+    w += d.components.reduce((s, i) => s + ((i.weight || 0) * (i.qty || 0)), 0);
+    return w;
+}
+function getCarryingCapacity() { return parseInt(charData.checklist_data.stats.str || 10) * 15; }
+
+function getHpLabel(percent) {
+    if (percent >= 100) return 'Здоров';
+    if (percent >= 50) return 'Ранен';
+    if (percent >= 25) return 'Тяжело ранен';
+    return 'Крит';
+}
+
+const SKILLS_LIST = [
+    { id: 'acrobatics', name: 'Акробатика', stat: 'dex', ruStat: 'ЛОВ' },
+    { id: 'animal', name: 'Обращение с животными', stat: 'wis', ruStat: 'МУД' },
+    { id: 'arcana', name: 'Магия', stat: 'int', ruStat: 'ИНТ' },
+    { id: 'athletics', name: 'Атлетика', stat: 'str', ruStat: 'СИЛ' },
+    { id: 'deception', name: 'Обман', stat: 'cha', ruStat: 'ХАР' },
+    { id: 'history', name: 'История', stat: 'int', ruStat: 'ИНТ' },
+    { id: 'insight', name: 'Проницательность', stat: 'wis', ruStat: 'МУД' },
+    { id: 'intimidation', name: 'Запугивание', stat: 'cha', ruStat: 'ХАР' },
+    { id: 'investigation', name: 'Анализ', stat: 'int', ruStat: 'ИНТ' },
+    { id: 'medicine', name: 'Медицина', stat: 'wis', ruStat: 'МУД' },
+    { id: 'nature', name: 'Природа', stat: 'int', ruStat: 'ИНТ' },
+    { id: 'perception', name: 'Восприятие', stat: 'wis', ruStat: 'МУД' },
+    { id: 'performance', name: 'Выступление', stat: 'cha', ruStat: 'ХАР' },
+    { id: 'persuasion', name: 'Убеждение', stat: 'cha', ruStat: 'ХАР' },
+    { id: 'religion', name: 'Религия', stat: 'int', ruStat: 'ИНТ' },
+    { id: 'sleight', name: 'Ловкость рук', stat: 'dex', ruStat: 'ЛОВ' },
+    { id: 'stealth', name: 'Скрытность', stat: 'dex', ruStat: 'ЛОВ' },
+    { id: 'survival', name: 'Выживание', stat: 'wis', ruStat: 'МУД' }
+];
+const ABILITIES = [
+    { key: 'str', abbr: 'СИЛ' }, { key: 'dex', abbr: 'ЛОВ' }, { key: 'con', abbr: 'ТЕЛ' },
+    { key: 'int', abbr: 'ИНТ' }, { key: 'wis', abbr: 'МУД' }, { key: 'cha', abbr: 'ХАР' }
+];
+
+// ═══════════════════════════════════════════════════════════════════
+// ПОРЯДОК ВКЛАДОК И БЛОКОВ
+// ═══════════════════════════════════════════════════════════════════
+function getTabOrder() {
+    const d = charData.checklist_data;
+    if (!Array.isArray(d.tabOrder) || !d.tabOrder.length) d.tabOrder = [...DEFAULT_TAB_ORDER];
+    // Дополняем недостающими
+    DEFAULT_TAB_ORDER.forEach(t => { if (!d.tabOrder.includes(t)) d.tabOrder.push(t); });
+    return d.tabOrder;
+}
+function getBlockOrder(tab) {
+    const d = charData.checklist_data;
+    if (!d.blockOrder) d.blockOrder = {};
+    if (!d.blockOrder[tab]) d.blockOrder[tab] = [...(DEFAULT_BLOCK_ORDER[tab] || [])];
+    // Дополняем
+    (DEFAULT_BLOCK_ORDER[tab] || []).forEach(id => {
+        if (!d.blockOrder[tab].includes(id)) d.blockOrder[tab].push(id);
+    });
+    return d.blockOrder[tab];
+}
+function orderBlocks(tab, blocks) {
+    const order = getBlockOrder(tab);
+    const map = {};
+    blocks.forEach(b => map[b.id] = b.html);
+    return order.filter(id => map[id]).map(id => map[id]).join('');
+}
+function moveTab(tabId, dir) {
+    const order = getTabOrder();
+    const idx = order.indexOf(tabId);
+    const newIdx = idx + dir;
+    if (newIdx < 0 || newIdx >= order.length) return;
+    [order[idx], order[newIdx]] = [order[newIdx], order[idx]];
+    charData.checklist_data.tabOrder = order;
+    saveToDb(); renderSortModal();
+}
+function moveBlock(tab, blockId, dir) {
+    const order = getBlockOrder(tab);
+    const idx = order.indexOf(blockId);
+    const newIdx = idx + dir;
+    if (newIdx < 0 || newIdx >= order.length) return;
+    [order[idx], order[newIdx]] = [order[newIdx], order[idx]];
+    charData.checklist_data.blockOrder[tab] = order;
+    saveToDb(); render();
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// EDIT MODE
+// ═══════════════════════════════════════════════════════════════════
+function toggleEditMode() {
+    if (!isOwner) return;
+    const d = charData.checklist_data;
+    if (d.locked && !editMode) {
+        showToast(`🔒 Лист заблокирован<small>Разблокируйте в настройках</small>`);
+        return;
+    }
+    editMode = !editMode;
+    document.body.classList.toggle('edit-mode', editMode);
+    localStorage.setItem('alterEgo_editMode_' + charData.id, editMode);
+    updateEditButton();
+    render();
+}
+function updateEditButton() {
+    const btn = document.getElementById('editToggleBtn');
+    if (!btn) return;
+    btn.classList.toggle('active', editMode);
+    btn.title = editMode ? 'Выйти из режима редактора' : 'Режим редактора';
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// РЕНДЕР
+// ═══════════════════════════════════════════════════════════════════
+function render() {
+    const d = charData.checklist_data;
+    const stats = d.stats;
+    const totalWeight = getTotalWeight();
+    const capacity = getCarryingCapacity();
+    const overload = totalWeight > capacity;
+    const hpPercent = Math.min(100, Math.max(0, (d.combat.hp / d.maxHp) * 100));
+    const hpClass = hpPercent < 25 ? 'hp-fill-low' : (hpPercent < 50 ? 'hp-fill-mid' : 'hp-fill-high');
+    const level = d.level;
+    const xp = d.xp;
+    const profBonus = getProficiencyBonus(level);
+    const currentThreshold = XP_THRESHOLDS[level - 1];
+    const nextThreshold = level < 20 ? XP_THRESHOLDS[level] : currentThreshold;
+    const xpInLevel = xp - currentThreshold;
+    const xpToNext = nextThreshold - currentThreshold;
+    const xpPercent = level >= 20 ? 100 : Math.min(100, Math.max(0, (xpInLevel / xpToNext) * 100));
+    const initiative = getMod(stats.dex);
+    const { ac: calculatedAC, sources: acSources } = calculateAC();
+    const tempPercent = d.maxHp > 0 ? Math.min(100, (d.combat.tempHp / d.maxHp) * 100) : 0;
+    const isEdit = editMode && isOwner;
+    const canGame = isOwner; // игровые действия (HP, XP, броски) доступны всегда владельцу
+    const radarSvg = generateMiniRadar();
+    const privacyBadge = d.privacy === 'private' ? '🔒' : (d.privacy === 'gm' ? '👁' : '');
+    
+    const html = `<div class="sheet-container">
+        <div class="char-top-bar">
+            <div class="char-profile-row" ${isEdit ? 'onclick="openSettings()"' : ''} style="${isEdit ? '' : 'cursor:default;'}">
+                <div class="avatar-small"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+                <div class="radar-mini" onclick="event.stopPropagation(); openRadarModal()">${radarSvg}</div>
+                <div class="name-block">
+                    <h2>${escapeHtml(charData.name)} <span class="level-badge">Ур. ${level}</span> ${isGmViewer ? '<span class="level-badge" style="background:#8ba8d4;">GM</span>' : ''} ${privacyBadge ? `<span style="font-size:0.8rem; opacity:0.6;">${privacyBadge}</span>` : ''}</h2>
+                    <span>${d.race || '—'}${d.subrace ? ` · ${d.subrace}` : ''}${d.backstory ? ` · ${d.backstory}` : ''}</span>
+                </div>
+                <div class="header-actions">
+                    ${isOwner ? `<button class="icon-btn" id="editToggleBtn" onclick="toggleEditMode()" title="Режим редактора">${ICONS.edit}</button>` : ''}
+                    ${isOwner ? `<button class="icon-btn" onclick="openSortModal()" title="Порядок вкладок">${ICONS.sort}</button>` : ''}
+                </div>
+            </div>
+            
+            <div class="combat-stats-row">
+                <div class="stat-mini-box ac" title="${acSources.join(' · ')}">
+                    <div class="stat-dot"></div>
+                    <div class="stat-mini-label">КД</div>
+                    <div class="stat-mini-value">${calculatedAC}</div>
+                </div>
+                <div class="stat-mini-box init" onclick="${canGame ? `rollAbility('dex', 'Инициатива')` : ''}" style="cursor:${canGame ? 'pointer' : 'default'};">
+                    <div class="stat-dot"></div>
+                    <div class="stat-mini-label">Иниц</div>
+                    <div class="stat-mini-value">${initiative}</div>
+                </div>
+                <div class="stat-mini-box spd">
+                    <div class="stat-dot"></div>
+                    <div class="stat-mini-label">Скор</div>
+                    <div class="stat-mini-value">${d.speed}</div>
+                </div>
+                <div class="stat-mini-box caps">
+                    <div class="stat-dot"></div>
+                    <div class="stat-mini-label">Крышки</div>
+                    <div class="stat-mini-value">${isEdit ? `<input type="number" value="${d.combat.caps}" onchange="setCaps(this.value)">` : d.combat.caps}</div>
+                </div>
+            </div>
+            
+            <div class="hp-row">
+                <div class="hp-badge">HP</div>
+                <div class="hp-bar-wrapper">
+                    <div class="hp-bar-bg">
+                        ${d.combat.tempHp > 0 ? `<div class="hp-bar-temp" style="left:${hpPercent}%; width:${tempPercent}%;"></div>` : ''}
+                        <div class="hp-bar-fill ${hpClass}" style="width:${hpPercent}%;"></div>
+                    </div>
+                    <div class="hp-text">
+                        <span class="hp-current">${d.combat.hp}</span>
+                        <span class="hp-max">/ ${d.maxHp}${d.combat.tempHp > 0 ? ` <span class="temp-hp-badge">+${d.combat.tempHp}</span>` : ''}</span>
+                        <span class="hp-label">${getHpLabel(hpPercent)}</span>
+                    </div>
+                </div>
+                ${canGame ? `<button class="hp-btn" onclick="openHpModal()" title="Урон / лечение / временные">${ICONS.heart}</button>` : ''}
+            </div>
+            
+            ${d.combat.hp === 0 ? `<div class="death-saves active">
+                <div class="death-saves-title">Спасброски от смерти</div>
+                <div class="death-saves-row">
+                    <div class="death-saves-group">
+                        <span>Успехи</span>
+                        ${[1,2,3].map(i => `<button class="death-save-circle success ${d.deathSaves.successes >= i ? 'filled' : ''}" onclick="${canGame ? `setDeathSave('successes', ${i})` : ''}"></button>`).join('')}
+                    </div>
+                    <div class="death-saves-group">
+                        <span>Провалы</span>
+                        ${[1,2,3].map(i => `<button class="death-save-circle fail ${d.deathSaves.failures >= i ? 'filled' : ''}" onclick="${canGame ? `setDeathSave('failures', ${i})` : ''}"></button>`).join('')}
+                    </div>
+                </div>
+            </div>` : ''}
+            
+            <div class="passive-row">
+                <div class="passive-item"><div class="passive-label">П. Восприятие</div><div class="passive-value">${getPassiveScore('wis', 'perception')}</div></div>
+                <div class="passive-item"><div class="passive-label">П. Анализ</div><div class="passive-value">${getPassiveScore('int', 'investigation')}</div></div>
+                <div class="passive-item"><div class="passive-label">П. Проницательность</div><div class="passive-value">${getPassiveScore('wis', 'insight')}</div></div>
+            </div>
+            
+            <div class="inspiration-row">
+                <button class="inspiration-btn ${d.inspiration ? 'active' : ''}" onclick="${canGame ? 'toggleInspiration()' : ''}" title="Вдохновение">${ICONS.star}</button>
+                <span class="inspiration-label">Вдохновение</span>
+                ${canGame ? `<div class="rests-group">
+                    <button class="rest-btn" onclick="shortRest()" title="Короткий отдых">${ICONS.moon}<span>Короткий</span></button>
+                    <button class="rest-btn" onclick="longRest()" title="Длинный отдых">${ICONS.sun}<span>Длинный</span></button>
+                </div>` : ''}
+            </div>
+            
+            <div class="conditions-row">
+                ${CONDITIONS.map(c => `<button class="condition-btn ${d.conditions.includes(c) ? 'active' : ''}" onclick="${canGame ? `toggleCondition('${c}')` : ''}">${c}</button>`).join('')}
+            </div>
+            
+            <div class="xp-row">
+                <div class="xp-level-badge">${level}</div>
+                <div class="xp-bar-wrapper">
+                    <div class="xp-bar-bg"><div class="xp-bar-fill" style="width: ${xpPercent}%"></div></div>
+                    <div class="xp-text">
+                        <span>${level >= 20 ? 'Максимум' : `${xp.toLocaleString('ru-RU')} / ${nextThreshold.toLocaleString('ru-RU')} XP`}</span>
+                        <span class="prof-bonus">+${profBonus} мастерство</span>
+                    </div>
+                </div>
+                ${canGame ? `<button class="xp-add-btn" onclick="openXpModal()">XP</button>` : ''}
+            </div>
+        </div>
+        
+        <div class="tabs-wrapper">
+            <div class="tabs" id="tabsContainer">
+                ${getTabOrder().map(tabId => {
+                    const meta = TAB_META[tabId];
+                    if (!meta) return '';
+                    return `<button class="tab-btn ${currentTab === tabId ? 'active' : ''}" data-tab="${tabId}" onclick="switchTab('${tabId}')">${meta.label}</button>`;
+                }).join('')}
+            </div>
+        </div>
+        
+        ${getTabOrder().map(tabId => {
+            if (tabId === 'sheet') return `<div id="tab-sheet" class="tab-content ${currentTab === 'sheet' ? 'active' : ''}">${renderSheetTab()}</div>`;
+            if (tabId === 'inventory') return `<div id="tab-inventory" class="tab-content ${currentTab === 'inventory' ? 'active' : ''}">${renderInventoryTab()}</div>`;
+            if (tabId === 'personality') return `<div id="tab-personality" class="tab-content ${currentTab === 'personality' ? 'active' : ''}">${renderPersonalityTab()}</div>`;
+            if (tabId === 'abilities') return `<div id="tab-abilities" class="tab-content ${currentTab === 'abilities' ? 'active' : ''}">${renderAbilitiesTab()}</div>`;
+            if (tabId === 'notes') return `<div id="tab-notes" class="tab-content ${currentTab === 'notes' ? 'active' : ''}">${renderNotesTab()}</div>`;
+            if (tabId === 'lore') return `<div id="tab-lore" class="tab-content ${currentTab === 'lore' ? 'active' : ''}">${renderLoreTab()}</div>`;
+            if (tabId === 'gestalt') return `<div id="tab-gestalt" class="tab-content ${currentTab === 'gestalt' ? 'active' : ''}">${renderGestaltTab()}</div>`;
+            return '';
+        }).join('')}
+    </div>`;
+    
+    document.getElementById('character-view-container').innerHTML = html;
+    updateAllWeaponFormulas();
+    updateEditButton();
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// РЕНДЕР ВКЛАДКИ: ЛИСТ
+// ═══════════════════════════════════════════════════════════════════
+function renderSheetTab() {
+    const isEdit = editMode && isOwner;
+    const blocks = [
+        { id: 'abilities', html: renderAbilitiesBlock() },
+        { id: 'armor', html: renderArmorBlock() },
+        { id: 'lang', html: renderLangBlock() },
+        { id: 'tools', html: renderToolsBlock() },
+        { id: 'skills', html: renderSkillsBlock() }
+    ];
+    const order = getBlockOrder('sheet');
+    const sorted = order.map(id => blocks.find(b => b.id === id)).filter(Boolean);
+    const half = Math.ceil(sorted.length / 2);
+    const left = sorted.slice(0, half).map(b => b.html).join('');
+    const right = sorted.slice(half).map(b => b.html).join('');
+    return `<div class="sheet-grid-2"><div>${left}</div><div>${right}</div></div>`;
+}
+
+function blockHeader(tab, blockId, title) {
+    const isEdit = editMode && isOwner;
+    const order = getBlockOrder(tab);
+    const idx = order.indexOf(blockId);
+    return `<div class="block-title">
+        <span class="block-title-text">${title}</span>
+        <div class="block-actions">
+            ${isEdit ? `
+                <button class="block-reorder-btn" onclick="moveBlock('${tab}', '${blockId}', -1)" ${idx === 0 ? 'disabled style="opacity:0.2"' : ''} title="Выше">${ICONS.arrowUp}</button>
+                <button class="block-reorder-btn" onclick="moveBlock('${tab}', '${blockId}', 1)" ${idx === order.length - 1 ? 'disabled style="opacity:0.2"' : ''} title="Ниже">${ICONS.arrowDown}</button>
+            ` : ''}
+            <button class="block-collapse-btn" onclick="toggleBlockCollapse('${blockId}-content')">${ICONS.chevronDown}</button>
+        </div>
+    </div>`;
+}
+
+function renderAbilitiesBlock() {
+    const d = charData.checklist_data;
+    const stats = d.stats;
+    const isEdit = editMode && isOwner;
+    const canGame = isOwner;
+    return `<div class="block">
+        ${blockHeader('sheet', 'abilities', 'Характеристики')}
+        <div class="block-content" id="abilities-content" style="max-height:2000px;">
+            <div class="abilities-grid">
+                ${ABILITIES.map(a => `<div class="ability-card" onclick="${canGame ? `rollAbility('${a.key}')` : ''}" title="Проверка ${a.abbr}">
+                    <div class="abbr">${a.abbr}</div>
+                    <div class="score">${isEdit ? `<input type="number" value="${stats[a.key]}" onclick="event.stopPropagation()" onchange="updateStat('${a.key}', this.value)">` : stats[a.key]}</div>
+                    <div class="mod">${getMod(stats[a.key])}</div>
+                </div>`).join('')}
+            </div>
+            <div class="block-title" style="margin-top:0.8rem;font-size:0.7rem;border:none;padding:0;margin-bottom:0.2rem;">Спасброски</div>
+            <div class="skills-list">
+                ${ABILITIES.map(a => {
+                    const isProf = d.saves.includes(a.key);
+                    const bonus = getModNum(stats[a.key]) + (isProf ? getProficiencyBonus(d.level) : 0);
+                    const bonusStr = (bonus >= 0 ? '+' : '') + bonus;
+                    return `<div class="skill-row ${isProf ? 'prof' : ''}">
+                        <span class="skill-dot" onclick="${canGame ? `toggleSave('${a.key}')` : ''}"></span>
+                        <span class="name" onclick="${canGame ? `toggleSave('${a.key}')` : ''}">${a.abbr}</span>
+                        <span class="stat"></span>
+                        <span class="bonus">${bonusStr}</span>
+                        <button class="roll-btn-icon" onclick="rollSave('${a.key}')" title="Спасбросок">${ICONS.d20}</button>
+                    </div>`;
+                }).join('')}
+            </div>
+        </div>
+    </div>`;
+}
+
+function renderArmorBlock() {
+    const d = charData.checklist_data;
+    const isEdit = editMode && isOwner;
+    return `<div class="block">
+        ${blockHeader('sheet', 'armor', 'Владение бронёй')}
+        <div class="block-content" id="armor-content" style="max-height:500px;">
+            <div class="chip-group">
+                ${ARMOR_TYPES.map(t => `<button class="chip-btn ${d.armorProfs.includes(t) ? 'active' : ''}" onclick="${isEdit ? `toggleArmorProf('${t}')` : ''}">${t}</button>`).join('')}
+            </div>
+            ${isEdit ? `<input class="chip-btn" style="margin-top:0.6rem;width:100%;text-align:left;padding:0.4rem 0.7rem;" type="text" value="${escapeHtml(d.armorName)}" placeholder="Носимая броня..." onchange="setArmorName(this.value)">` : (d.armorName ? `<div style="margin-top:0.5rem;color:var(--text-muted);font-size:0.8rem;">Носит: ${escapeHtml(d.armorName)}</div>` : '')}
+        </div>
+    </div>`;
+}
+
+function renderLangBlock() {
+    const d = charData.checklist_data;
+    const isEdit = editMode && isOwner;
+    const allLanguages = Array.from(new Set([...BASE_LANGUAGES, ...d.languages]));
+    return `<div class="block">
+        ${blockHeader('sheet', 'lang', 'Языки')}
+        <div class="block-content" id="lang-content" style="max-height:500px;">
+            <div class="chip-group">
+                ${allLanguages.map(l => `<button class="chip-btn ${d.languages.includes(l) ? 'active' : ''}" onclick="${isEdit ? `toggleLanguage('${l}')` : ''}">${escapeHtml(l)}${isEdit && !BASE_LANGUAGES.includes(l) ? `<span class="remove-x" onclick="event.stopPropagation(); removeLanguage('${l}')">×</span>` : ''}</button>`).join('')}
+            </div>
+            ${isEdit ? `<button class="chip-btn add-btn" style="margin-top:0.6rem;" onclick="addLanguage()">+ Свой</button>` : ''}
+        </div>
+    </div>`;
+}
+
+function renderToolsBlock() {
+    const d = charData.checklist_data;
+    const isEdit = editMode && isOwner;
+    return `<div class="block">
+        ${blockHeader('sheet', 'tools', 'Доп. владения')}
+        <div class="block-content" id="tools-content" style="max-height:500px;">
+            <div class="chip-group">
+                ${d.toolProfs.map(t => `<button class="chip-btn active">${escapeHtml(t)}${isEdit ? `<span class="remove-x" onclick="event.stopPropagation(); removeToolProf('${t}')">×</span>` : ''}</button>`).join('')}
+                ${d.toolProfs.length === 0 ? '<span style="color:var(--text-muted);font-size:0.8rem;">Нет</span>' : ''}
+            </div>
+            ${isEdit ? `<input class="chip-btn add-btn" style="margin-top:0.6rem;width:100%;text-align:left;padding:0.4rem 0.7rem;" type="text" placeholder="+ Добавить (набор травника, инструмент...)" onkeypress="if(event.key==='Enter'){addToolProf(this.value); this.value='';}">` : ''}
+        </div>
+    </div>`;
+}
+
+function renderSkillsBlock() {
+    const d = charData.checklist_data;
+    const stats = d.stats;
+    const canGame = isOwner;
+    return `<div class="block">
+        ${blockHeader('sheet', 'skills', `Навыки (маст. +${getProficiencyBonus(d.level)})`)}
+        <div class="block-content" id="skills-content" style="max-height:2000px;">
+            <div class="skills-list">
+                ${SKILLS_LIST.map(s => {
+                    const isExp = d.expertise.includes(s.id);
+                    const isProf = d.skills.includes(s.id);
+                    const cls = isExp ? 'expertise' : (isProf ? 'prof' : '');
+                    const bonus = getSkillBonus(s.id, stats[s.stat], isProf, isExp);
+                    return `<div class="skill-row ${cls}">
+                        <span class="skill-dot" onclick="${canGame ? `cycleSkill('${s.id}')` : ''}"></span>
+                        <span class="name" onclick="${canGame ? `cycleSkill('${s.id}')` : ''}">${s.name}</span>
+                        <span class="stat">${s.ruStat}</span>
+                        <span class="bonus">${bonus}</span>
+                        <button class="roll-btn-icon" onclick="rollSkillCheck('${s.id}')" title="Проверка">${ICONS.d20}</button>
+                    </div>`;
+                }).join('')}
+            </div>
+        </div>
+    </div>`;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// РЕНДЕР: ИНВЕНТАРЬ
+// ═══════════════════════════════════════════════════════════════════
+function renderInventoryTab() {
+    const d = charData.checklist_data;
+    const totalWeight = getTotalWeight();
+    const capacity = getCarryingCapacity();
+    const overload = totalWeight > capacity;
+    const isEdit = editMode && isOwner;
+
+    const blocks = [
+        { id: 'inv', html: `<div class="block">
+            ${blockHeader('inventory', 'inv', 'Снаряжение')}
+            <div class="block-content" id="inv-content" style="max-height:3000px;">
+                <div class="inv-stats"><span>Вес: <span class="val ${overload ? 'overload' : ''}">${totalWeight.toFixed(1)}</span> / ${capacity} кг</span><span>Предметов: <span class="val">${d.inventory.length + d.weapons.length + d.components.length}</span></span></div>
+                <div id="inventory-list">
+                    ${d.inventory.map((item, i) => renderInvRow(item, i, isEdit)).join('')}
+                    ${d.inventory.length === 0 ? '<p style="color:var(--text-muted);text-align:center;font-size:0.85rem;">Пусто</p>' : ''}
+                </div>
+                ${isEdit ? `<div class="add-item-row">
+                    <input type="text" id="new-item-name" placeholder="Название...">
+                    <input type="number" id="new-item-weight" placeholder="Вес" value="0" step="0.1">
+                    <input type="number" id="new-item-qty" placeholder="Кол-во" value="1">
+                    <button onclick="addItem(false)">+</button>
+                    <button class="secondary" onclick="addItem(true)" title="Добавить как броню">+ 🛡</button>
+                </div>` : ''}
+            </div>
+        </div>` },
+        { id: 'weapon', html: `<div class="block">
+            ${blockHeader('inventory', 'weapon', 'Оружие')}
+            <div class="block-content" id="weapon-content" style="max-height:3000px;">
+                <div id="weapon-list">
+                    ${d.weapons.map((w, i) => renderWeaponRow(w, i, isEdit)).join('')}
+                    ${d.weapons.length === 0 ? '<p style="color:var(--text-muted);text-align:center;font-size:0.85rem;">Нет оружия</p>' : ''}
+                </div>
+                ${isEdit ? `<div class="add-item-row"><input type="text" id="new-weapon-name" placeholder="Название оружия..."><button onclick="addWeapon()">+</button></div>` : ''}
+            </div>
+        </div>` },
+        { id: 'component', html: `<div class="block">
+            ${blockHeader('inventory', 'component', 'Компоненты')}
+            <div class="block-content" id="component-content" style="max-height:3000px;">
+                <div id="component-list">
+                    ${d.components.map((c, i) => renderComponentRow(c, i, isEdit)).join('')}
+                    ${d.components.length === 0 ? '<p style="color:var(--text-muted);text-align:center;font-size:0.85rem;">Пусто</p>' : ''}
+                </div>
+                ${isEdit ? `<div class="add-item-row"><input type="text" id="new-component-name" placeholder="Название компонента..."><input type="number" id="new-component-weight" placeholder="Вес" value="0.1" step="0.1"><input type="number" id="new-component-qty" placeholder="Кол-во" value="1"><button onclick="addComponent()">+</button></div>` : ''}
+            </div>
+        </div>` },
+        { id: 'inv-notes', html: `<div class="block">
+            ${blockHeader('inventory', 'inv-notes', 'Мелкие записи')}
+            <div class="block-content" id="inv-notes-content" style="max-height:2000px;">
+                ${isEdit ? renderRichEditor('inventory-notes', d.inventoryNotes, 'Записи о мелочи...') : `<div style="font-size:0.85rem;">${d.inventoryNotes || '<em style="color:var(--text-muted);">Пусто</em>'}</div>`}
+            </div>
+        </div>` }
+    ];
+    return orderBlocks('inventory', blocks);
+}
+
+function renderInvRow(item, i, isEdit) {
+    const isArmor = !!(item.armorBase || item.armorType);
+    return `<div class="inv-item ${item.equipped ? 'equipped' : ''} ${item.qty === 0 ? 'zero-qty' : ''}">
+        ${isEdit ? `<div class="inv-reorder">
+            <button onclick="moveItem('inventory', ${i}, -1)" title="Выше">${ICONS.arrowUp}</button>
+            <button onclick="moveItem('inventory', ${i}, 1)" title="Ниже">${ICONS.arrowDown}</button>
+        </div>` : ''}
+        ${isEdit ? `<label class="custom-checkbox"><input type="checkbox" ${item.equipped ? 'checked' : ''} onchange="toggleEquip(${i})"><span class="checkmark"></span></label>` : ''}
+        <div class="inv-info">
+            ${isEdit ? `<div class="inv-name-input" contenteditable="true" data-idx="${i}" data-field="name" onblur="updateItemFieldDiv(this)">${escapeHtml(item.name)}</div>
+            <div class="inv-props-input" contenteditable="true" data-idx="${i}" data-field="properties" onblur="updateItemFieldDiv(this)">${escapeHtml(item.properties)}</div>` : `<div style="font-size:0.85rem;font-weight:500;">${escapeHtml(item.name)}</div>${item.properties ? `<div style="font-size:0.7rem;color:var(--text-muted);font-style:italic;">${escapeHtml(item.properties)}</div>` : ''}`}
+            ${isArmor ? `<div class="armor-fields">
+                <span>🛡 Броня:</span>
+                ${isEdit ? `<select onchange="updateItemField(${i}, 'armorType', this.value)"><option value="">—</option><option value="light" ${item.armorType === 'light' ? 'selected' : ''}>Лёгкая</option><option value="medium" ${item.armorType === 'medium' ? 'selected' : ''}>Средняя</option><option value="heavy" ${item.armorType === 'heavy' ? 'selected' : ''}>Тяжёлая</option></select>
+                <span>База КД:</span><input type="number" value="${item.armorBase || 0}" onchange="updateItemField(${i}, 'armorBase', this.value)">` : `<span style="color:#8ba8d4;">${item.armorType || '—'} · база ${item.armorBase || 0}</span>`}
+            </div>` : ''}
+        </div>
+        <div class="inv-controls-row">
+            <div class="inv-qty-controls">
+                ${isEdit ? `<button onclick="adjustQty(${i}, -1)">−</button><input type="number" class="inv-qty-input" value="${item.qty}" onchange="setQty(${i}, this.value)"><button onclick="adjustQty(${i}, 1)">+</button>` : `<div style="color:var(--accent);font-weight:600;font-size:0.85rem;">x${item.qty}</div>`}
+            </div>
+            <div class="inv-weight">${((item.weight || 0) * (item.qty || 0)).toFixed(1)} кг</div>
+            ${isEdit ? `<button class="inv-del" onclick="removeItem(${i})">×</button>` : ''}
+        </div>
+    </div>`;
+}
+
+function renderWeaponRow(w, i, isEdit) {
+    const canGame = isOwner;
+    return `<div class="inv-item weapon-item">
+        ${isEdit ? `<div class="inv-reorder">
+            <button onclick="moveItem('weapons', ${i}, -1)" title="Выше">${ICONS.arrowUp}</button>
+            <button onclick="moveItem('weapons', ${i}, 1)" title="Ниже">${ICONS.arrowDown}</button>
+        </div>` : ''}
+        ${isEdit ? `<label class="custom-checkbox"><input type="checkbox" ${w.equipped ? 'checked' : ''} onchange="toggleWeaponEquip(${i})"><span class="checkmark"></span></label>` : ''}
+        <div class="inv-info">
+            ${isEdit ? `<div class="inv-name-input" contenteditable="true" data-weapon-idx="${i}" data-field="name" onblur="updateWeaponFieldDiv(this)">${escapeHtml(w.name)}</div>
+            <div class="inv-props-input" contenteditable="true" data-weapon-idx="${i}" data-field="properties" onblur="updateWeaponFieldDiv(this)">${escapeHtml(w.properties)}</div>` : `<div style="font-size:0.85rem;font-weight:500;">${escapeHtml(w.name)}</div>${w.properties ? `<div style="font-size:0.7rem;color:var(--text-muted);font-style:italic;">${escapeHtml(w.properties)}</div>` : ''}`}
+            <div class="weapon-stats">
+                <div class="weapon-stat"><div class="weapon-stat-label">Урон</div><div class="weapon-stat-value">${w.damage || '1d6'}</div></div>
+                <div class="weapon-stat"><div class="weapon-stat-label">Атака</div><div class="weapon-stat-value" id="w-atk-${i}">—</div></div>
+                <div class="weapon-stat"><div class="weapon-stat-label">Хар-ка</div><div class="weapon-stat-value">${(w.ability || 'str').toUpperCase()}</div></div>
+            </div>
+            <div class="weapon-formula" style="font-size:0.65rem;color:var(--text-muted);margin-top:0.3rem;" id="w-formula-${i}"></div>
+            <div class="weapon-actions">
+                ${!w.hasShield && canGame ? `
+                    <button class="weapon-action-btn" onclick="rollWeaponAttack(${i})">${ICONS.d20} Атака</button>
+                    <button class="weapon-action-btn" onclick="rollWeaponDamage(${i})">${ICONS.d20} Урон</button>
+                ` : ''}
+                ${w.hasShield ? `<span class="shield-indicator">${ICONS.shield} Щит +${w.shieldBonus || 2} к КД</span>` : ''}
+                ${isEdit ? `<button class="weapon-action-btn ${w.hasShield ? 'shield-active' : ''}" onclick="toggleWeaponShield(${i})" title="${w.hasShield ? 'Убрать щит' : 'Сделать щитом'}">${ICONS.shield}</button>
+                <button class="weapon-action-btn" onclick="openWeaponConfig(${i})">Настроить</button>` : ''}
+            </div>
+        </div>
+        <div class="inv-controls-row">
+            <div class="inv-qty-controls">
+                ${isEdit ? `<button onclick="adjustWeaponQty(${i}, -1)">−</button><input type="number" class="inv-qty-input" value="${w.qty}" onchange="setWeaponQty(${i}, this.value)"><button onclick="adjustWeaponQty(${i}, 1)">+</button>` : `<div style="color:var(--accent);font-weight:600;font-size:0.85rem;">x${w.qty}</div>`}
+            </div>
+            <div class="inv-weight">${((w.weight || 0) * (w.qty || 0)).toFixed(1)} кг</div>
+            ${isEdit ? `<button class="inv-del" onclick="removeWeapon(${i})">×</button>` : ''}
+        </div>
+    </div>`;
+}
+
+function renderComponentRow(c, i, isEdit) {
+    return `<div class="inv-item component-item">
+        ${isEdit ? `<div class="inv-reorder">
+            <button onclick="moveItem('components', ${i}, -1)" title="Выше">${ICONS.arrowUp}</button>
+            <button onclick="moveItem('components', ${i}, 1)" title="Ниже">${ICONS.arrowDown}</button>
+        </div>` : ''}
+        <div class="inv-info">
+            ${isEdit ? `<div class="inv-name-input" contenteditable="true" data-component-idx="${i}" data-field="name" onblur="updateComponentFieldDiv(this)">${escapeHtml(c.name)}</div>
+            <div class="inv-props-input" contenteditable="true" data-component-idx="${i}" data-field="description" onblur="updateComponentFieldDiv(this)">${escapeHtml(c.description)}</div>` : `<div style="font-size:0.85rem;font-weight:500;">${escapeHtml(c.name)}</div>${c.description ? `<div style="font-size:0.7rem;color:var(--text-muted);font-style:italic;">${escapeHtml(c.description)}</div>` : ''}`}
+        </div>
+        <div class="inv-controls-row">
+            <div class="inv-qty-controls">
+                ${isEdit ? `<button onclick="adjustComponentQty(${i}, -1)">−</button><input type="number" class="inv-qty-input" value="${c.qty}" onchange="setComponentQty(${i}, this.value)"><button onclick="adjustComponentQty(${i}, 1)">+</button>` : `<div style="color:var(--accent);font-weight:600;font-size:0.85rem;">x${c.qty}</div>`}
+            </div>
+            <div class="inv-weight">${((c.weight || 0) * (c.qty || 0)).toFixed(1)} кг</div>
+            ${isEdit ? `<button class="inv-del" onclick="removeComponent(${i})">×</button>` : ''}
+        </div>
+    </div>`;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// РЕНДЕР: ЛИЧНОСТЬ / ПРИЁМЫ / ЗАМЕТКИ / ЛОР / ГЕШТАЛЬТ
+// ═══════════════════════════════════════════════════════════════════
+function renderPersonalityTab() {
+    const d = charData.checklist_data;
+    const isEdit = editMode && isOwner;
+    const blocks = [];
+    if (d.trauma) {
+        blocks.push({ id: 'trauma', html: `<div class="block trauma-block">${blockHeader('personality', 'trauma', 'Якорь / Травма')}<div class="block-content" id="trauma-content" style="max-height:500px;"><p style="font-style:italic;color:var(--text);font-size:0.9rem;line-height:1.5;margin:0;">"${escapeHtml(d.trauma)}"</p></div></div>` });
+    }
+    blocks.push({ id: 'traits', html: `<div class="block">${blockHeader('personality', 'traits', 'Черты')}<div class="block-content" id="traits-content" style="max-height:1000px;">${isEdit ? renderRichEditor('personality-traits', d.personality.traits, 'Характер...') : `<div style="font-size:0.85rem;">${d.personality.traits || '<em style="color:var(--text-muted);">Пусто</em>'}</div>`}</div></div>` });
+    blocks.push({ id: 'ideals', html: `<div class="block">${blockHeader('personality', 'ideals', 'Идеалы')}<div class="block-content" id="ideals-content" style="max-height:1000px;">${isEdit ? renderRichEditor('personality-ideals', d.personality.ideals, 'Ради чего рискует?') : `<div style="font-size:0.85rem;">${d.personality.ideals || '<em style="color:var(--text-muted);">Пусто</em>'}</div>`}</div></div>` });
+    blocks.push({ id: 'bonds', html: `<div class="block">${blockHeader('personality', 'bonds', 'Привязанности')}<div class="block-content" id="bonds-content" style="max-height:1000px;">${isEdit ? renderRichEditor('personality-bonds', d.personality.bonds, 'Кого защищает?') : `<div style="font-size:0.85rem;">${d.personality.bonds || '<em style="color:var(--text-muted);">Пусто</em>'}</div>`}</div></div>` });
+    blocks.push({ id: 'flaws', html: `<div class="block">${blockHeader('personality', 'flaws', 'Слабости')}<div class="block-content" id="flaws-content" style="max-height:1000px;">${isEdit ? renderRichEditor('personality-flaws', d.personality.flaws, 'Чего боится?') : `<div style="font-size:0.85rem;">${d.personality.flaws || '<em style="color:var(--text-muted);">Пусто</em>'}</div>`}</div></div>` });
+    return orderBlocks('personality', blocks);
+}
+
+function renderAbilitiesTab() {
+    const d = charData.checklist_data;
+    const isEdit = editMode && isOwner;
+    return `<div class="block">
+        ${blockHeader('abilities', 'abilities-list', 'Способности и Приёмы')}
+        <div class="block-content" id="abilities-list-content" style="max-height:5000px;">
+            ${d.abilities.map((ab, i) => `
+                <div class="ability-card-full">
+                    <div class="ability-header">
+                        <div class="ability-body">
+                            ${isEdit ? `<input type="text" class="ability-name" value="${escapeHtml(ab.name)}" onchange="updateAbility(${i}, 'name', this.value)" style="background:transparent;border:none;border-bottom:1px solid var(--border);color:var(--text);font-size:0.9rem;font-weight:600;width:100%;padding:0.2rem 0;">` : `<div class="ability-name">${escapeHtml(ab.name)}</div>`}
+                            ${isEdit ? `<input type="text" class="ability-source" value="${escapeHtml(ab.source)}" onchange="updateAbility(${i}, 'source', this.value)" placeholder="Источник..." style="background:transparent;border:none;color:var(--accent);font-size:0.7rem;width:100%;padding:0.2rem 0;">` : (ab.source ? `<div class="ability-source">${escapeHtml(ab.source)}</div>` : '')}
+                            ${isEdit ? renderRichEditor('ability-' + i, ab.description, 'Описание способности...') : `<div class="ability-desc">${ab.description}</div>`}
+                            ${ab.charges && ab.charges.max > 0 ? `<div class="ability-charges">
+                                ${Array.from({ length: ab.charges.max }, (_, k) => `<button class="charge ${k < ab.charges.used ? 'used' : ''}" onclick="${isOwner ? `toggleAbilityCharge(${i}, ${k})` : ''}"></button>`).join('')}
+                                <span class="reset-label">${ab.charges.reset === 'short' ? '(короткий отдых)' : ab.charges.reset === 'long' ? '(длинный отдых)' : '(день)'}</span>
+                            </div>` : ''}
+                            ${isEdit ? `<input type="text" class="ability-usage" value="${escapeHtml(ab.usage || '')}" onchange="updateAbility(${i}, 'usage', this.value)" placeholder="Использование..." style="background:transparent;border:none;color:var(--text-muted);font-size:0.7rem;font-style:italic;width:100%;padding:0.2rem 0;">` : (ab.usage ? `<div class="ability-usage">${escapeHtml(ab.usage)}</div>` : '')}
+                            ${isEdit ? `<div style="display:flex;gap:0.3rem;margin-top:0.4rem;align-items:center;flex-wrap:wrap;">
+                                <span style="font-size:0.7rem;color:var(--text-muted);">Заряды:</span>
+                                <input type="number" value="${ab.charges?.max || 0}" onchange="updateAbilityCharges(${i}, 'max', this.value)" style="width:50px;background:var(--bg-nav);border:1px solid var(--border);color:var(--text);border-radius:3px;padding:2px 4px;font-size:0.75rem;">
+                                <select onchange="updateAbilityCharges(${i}, 'reset', this.value)" style="background:var(--bg-nav);border:1px solid var(--border);color:var(--text);border-radius:3px;padding:2px 4px;font-size:0.75rem;">
+                                    <option value="short" ${ab.charges?.reset === 'short' ? 'selected' : ''}>Короткий</option>
+                                    <option value="long" ${ab.charges?.reset === 'long' ? 'selected' : ''}>Длинный</option>
+                                    <option value="day" ${ab.charges?.reset === 'day' ? 'selected' : ''}>День</option>
+                                </select>
+                            </div>` : ''}
+                        </div>
+                        ${isEdit ? `<button class="inv-del" onclick="removeAbility(${i})">×</button>` : ''}
+                    </div>
+                </div>
+            `).join('')}
+            ${d.abilities.length === 0 ? '<p style="color:var(--text-muted);text-align:center;font-size:0.85rem;">Нет способностей</p>' : ''}
+            ${isEdit ? `<button class="chip-btn add-btn" style="margin-top:0.5rem;width:100%;justify-content:center;" onclick="addAbility()">+ Добавить способность</button>` : ''}
+        </div>
+    </div>`;
+}
+
+function renderNotesTab() {
+    const d = charData.checklist_data;
+    const isEdit = editMode && isOwner;
+    return `<div class="notes-grid">
+        ${isEdit ? `<div class="note-block" style="grid-column:1/-1;border:1px solid rgba(224,108,117,0.3);border-radius:var(--radius);padding:0.8rem;background:rgba(224,108,117,0.05);">
+            <input type="text" class="note-title" value="🔒 Заметки Мастера" style="color:#e06c75;border-bottom-color:rgba(224,108,117,0.3);" readonly>
+            ${renderRichEditor('gm-notes', d.gmNotes, 'Истинные мотивы NPC, скрытые зацепки...')}
+        </div>` : ''}
+        ${d.notes.map((note, i) => `<div class="note-block">
+            <input type="text" class="note-title" value="${escapeHtml(note.title || 'Заметка')}" ${isEdit ? `onchange="updateNoteTitle(${i}, this.value)"` : 'readonly'}>
+            ${isEdit ? renderRichEditor('note-' + i, note.content, 'Текст заметки...') : `<div style="font-size:0.85rem;padding:0.4rem 0;">${note.content || '<em style="color:var(--text-muted);">Пусто</em>'}</div>`}
+        </div>`).join('')}
+    </div>`;
+}
+
+function renderLoreTab() {
+    const d = charData.checklist_data;
+    let html = '';
+    if (loreData.race) {
+        html += `<div class="lore-assistant-card"><h4>${escapeHtml(loreData.race.title || d.race)}</h4><p>${loreData.race.description || ''}</p>${d.subrace && loreData.race.subraces?.[d.subrace] ? `<div class="lore-sub"><strong>${escapeHtml(d.subrace)}</strong><span>${loreData.race.subraces[d.subrace]}</span></div>` : ''}</div>`;
+    } else if (d.race) {
+        html += `<div class="lore-assistant-card"><h4>${escapeHtml(d.race)}${d.subrace ? ' · ' + escapeHtml(d.subrace) : ''}</h4><p>${gameData.races?.[d.race]?.bonus || ''}</p></div>`;
+    }
+    if (d.gestalt) {
+        html += `<div class="lore-assistant-card"><h4>А. Гештальт ${escapeHtml((d.gestalt || '').toUpperCase())}${d.subclass ? ' · ' + escapeHtml(d.subclass) : ''}</h4><p>Искусственный дух на данных души. Сила из незакрытого цикла.</p></div>`;
+    }
+    if (d.backstory) html += `<div class="lore-assistant-card"><h4>Предыстория: ${escapeHtml(d.backstory)}</h4><p>${gameData.backgrounds?.[d.backstory] || ''}</p></div>`;
+    if (d.trait) html += `<div class="lore-assistant-card"><h4>Черта: ${escapeHtml(d.trait)}</h4><p>${gameData.traits?.[d.trait] || ''}</p></div>`;
+    if (!html) html = '<p style="text-align:center;color:var(--text-muted);padding:2rem;">Заполните расу и Гештальт в настройках.</p>';
+    return html;
+}
+
+function renderGestaltTab() {
+    const d = charData.checklist_data;
+    const g = (d.gestalt || '').toUpperCase();
+    const subclass = d.subclass || '';
+    const level = d.level || 1;
+    const risk = d.riskPoints || 0;
+    const resource = d.resourceCurrent || 0;
+    const resourceMax = d.resourceMax || getProficiencyBonus(level) + 1;
+    const canGame = isOwner;
+    const riskData = {
+        'F': { name: 'Отзвук', resource: 'Воспоминания', effects: ['1: помеха на спасброски Мудрости', '2: скорость −10 фт + помеха на Ловкость', '3: в начале хода урон = уровню (психический)', '4+: помеха на все атаки и спасброски'] },
+        'U': { name: 'Поглощение', resource: 'Узлы', effects: ['Преимущество на проверки, связанные с привязанностью', 'Ур. 2–3: Связь влияет на решения', 'Ур. 4–5: риск потери контроля'] },
+        'E': { name: 'Поглощение / Срыв', resource: 'Эмоции', effects: ['Сильные чувства усиливают и риск, и силу', 'На высоких уровнях — эмоциональный срыв'] },
+        'R': { name: 'Фрустрация', resource: 'Потенциал', effects: ['Накапливается при нереализованных целях', 'Высокая фрустрация даёт бонусы, но риск срыва'] },
+        'M': { name: 'Диссоциация', resource: 'Весы (−3…+3)', effects: ['Весы показывают внутренний раскол', 'Крайние значения: бонусы + риск потери контроля'] }
+    };
+    const info = riskData[g] || { name: 'Риск Гештальта', resource: 'Ресурс', effects: ['Выберите Гештальт в настройках'] };
+
+    let html = `<div class="block trauma-block">
+        <div class="block-title"><span class="block-title-text">А. Гештальт ${g || '—'}${subclass ? ' · ' + escapeHtml(subclass) : ''}</span></div>
+        <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1rem;">
+            <div style="flex:1;min-width:140px;background:rgba(0,0,0,0.2);padding:0.6rem;border-radius:8px;">
+                <div style="font-size:0.65rem;color:var(--text-muted);text-transform:uppercase;">Ресурс (${info.resource})</div>
+                <div style="font-size:1.4rem;font-weight:700;color:var(--accent);">${resource} / ${resourceMax}</div>
+                ${canGame ? `<div style="margin-top:0.3rem;"><button class="chip-btn" onclick="adjustResource(-1)">−</button> <button class="chip-btn" onclick="adjustResource(1)">+</button></div>` : ''}
+            </div>
+            <div style="flex:1;min-width:140px;background:rgba(0,0,0,0.2);padding:0.6rem;border-radius:8px;">
+                <div style="font-size:0.65rem;color:var(--text-muted);text-transform:uppercase;">${info.name}</div>
+                <div style="font-size:1.4rem;font-weight:700;color:#e06c75;">${risk}</div>
+                ${canGame ? `<div style="margin-top:0.3rem;"><button class="chip-btn" onclick="adjustRisk(-1)">−</button> <button class="chip-btn" onclick="adjustRisk(1)">+</button></div>` : ''}
+            </div>
+        </div>
+        <div style="font-size:0.85rem;color:var(--text);margin-bottom:0.6rem;"><strong>Эффекты риска:</strong></div>
+        <ul style="margin:0;padding-left:1.2rem;color:var(--text-muted);font-size:0.8rem;line-height:1.5;">${info.effects.map(e => `<li>${e}</li>`).join('')}</ul>
+    </div>`;
+
+    const abs = getGestaltAbilities(g, subclass, level);
+    if (abs.length) {
+        html += `<div class="block"><div class="block-title"><span class="block-title-text">Способности (${abs.length})</span></div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0.6rem;">
+                ${abs.map(ab => `<div class="ability-card-full" style="margin:0;padding:0.7rem;"><div class="ability-name" style="font-size:0.85rem;">${ab.name}</div><div class="ability-source">Ур. ${ab.level}</div><div class="ability-desc" style="font-size:0.75rem;">${ab.desc}</div></div>`).join('')}
+            </div>
+        </div>`;
+    }
+    return html;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// ГЕШТАЛЬТ
+// ═══════════════════════════════════════════════════════════════════
+const GESTALT_ABILITIES = {
+    'F': [
+        { level: 1, name: 'Проявление Воспоминания', desc: 'Бонусным действием потрать 1 Воспоминание, чтобы проявить Гештальт на 1 мин.' },
+        { level: 2, name: 'След Прошлого', desc: 'После перемещения ≥15 фт и атаки — доп. 1d6.' },
+        { level: 5, name: 'Дополнительная атака', desc: 'Атакуешь дважды действием Атака.' },
+        { level: 11, name: 'Тень Прошлого', desc: 'Переключение Тени бонусным действием.' },
+        { level: 15, name: 'Пережитое', desc: '1/длинный: реакцией отменить урон.' },
+        { level: 20, name: 'Апофеоз', desc: '+3 макс. Воспоминаний.' }
+    ]
+};
+function getGestaltAbilities(g, subclass, level) {
+    const main = GESTALT_ABILITIES[g] || [];
+    const sub = subclass ? (GESTALT_ABILITIES[subclass] || []) : [];
+    return [...main, ...sub].filter(a => a.level <= level).sort((a, b) => a.level - b.level);
+}
+function adjustResource(d) {
+    const x = charData.checklist_data;
+    const max = x.resourceMax || getProficiencyBonus(x.level || 1) + 1;
+    x.resourceCurrent = Math.max(0, Math.min(max, (x.resourceCurrent || 0) + d));
+    saveToDb(); render();
+}
+function adjustRisk(d) {
+    const x = charData.checklist_data;
+    x.riskPoints = Math.max(0, (x.riskPoints || 0) + d);
+    saveToDb(); render();
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// РЕДАКТОР
+// ═══════════════════════════════════════════════════════════════════
+function renderRichEditor(id, content, placeholder) {
+    return `<div class="rich-editor">
+        <div class="rich-toolbar">
+            <button onclick="fmt('${id}', 'bold')" title="Жирный"><b>B</b></button>
+            <button onclick="fmt('${id}', 'italic')" title="Курсив"><i>I</i></button>
+            <button onclick="fmt('${id}', 'underline')" title="Подчёркнутый"><u>U</u></button>
+            <div class="sep"></div>
+            <button onclick="fmt('${id}', 'insertUnorderedList')" title="Список">•</button>
+            <button onclick="fmt('${id}', 'insertOrderedList')" title="Нумерация">1.</button>
+            <div class="sep"></div>
+            <button onclick="openLinkModal('${id}')" title="Ссылка">${ICONS.link}</button>
+        </div>
+        <div class="rich-content" id="${id}" contenteditable="true" data-placeholder="${placeholder}" onblur="onRichBlur('${id}')">${content || ''}</div>
+    </div>`;
+}
+
+function fmt(id, command) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.focus();
+    document.execCommand(command, false, null);
+}
+function onRichBlur(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    let html = el.innerHTML;
+    // Убираем пустые li
+    html = html.replace(/<li>\s*<\/li>/gi, '');
+    el.innerHTML = html;
+    const d = charData.checklist_data;
+    if (id.startsWith('note-')) d.notes[parseInt(id.replace('note-', ''))].content = html;
+    else if (id.startsWith('personality-')) d.personality[id.replace('personality-', '')] = html;
+    else if (id === 'inventory-notes') d.inventoryNotes = html;
+    else if (id === 'gm-notes') d.gmNotes = html;
+    else if (id.startsWith('ability-')) d.abilities[parseInt(id.replace('ability-', ''))].description = html;
+    saveToDb();
+}
+function openLinkModal(editorId) {
+    currentLinkEditor = editorId;
+    document.getElementById('linkText').value = '';
+    document.getElementById('linkUrl').value = '';
+    document.getElementById('linkModal').classList.add('active');
+    setTimeout(() => document.getElementById('linkText').focus(), 100);
+}
+function closeLinkModal() {
+    document.getElementById('linkModal').classList.remove('active');
+    currentLinkEditor = null;
+}
+function insertLink() {
+    const text = document.getElementById('linkText').value.trim();
+    const url = document.getElementById('linkUrl').value.trim();
+    if (!url || !currentLinkEditor) { closeLinkModal(); return; }
+    const el = document.getElementById(currentLinkEditor);
+    if (!el) { closeLinkModal(); return; }
+    el.focus();
+    const displayText = text || url;
+    document.execCommand('insertHTML', false, `<a href="${url}" target="_blank">${displayText}</a>`);
+    const id = currentLinkEditor;
+    closeLinkModal();
+    onRichBlur(id);
+}
+
+function escapeHtml(s) {
+    if (!s) return '';
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// СОХРАНЕНИЕ
+// ═══════════════════════════════════════════════════════════════════
+async function saveToDb() {
+    if (!isOwner) return;
+    const d = charData.checklist_data;
+    await supabaseClient.from('characters').update({
+        checklist_data: d,
+        name: charData.name,
+        is_public: d.privacy === 'public',
+        gm_emails: d.gmEmails || []
+    }).eq('id', charData.id);
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// HP И СМЕРТЬ
+// ═══════════════════════════════════════════════════════════════════
+function openHpModal() {
+    document.getElementById('hp-damage').value = '';
+    document.getElementById('hp-heal').value = '';
+    document.getElementById('hp-temp').value = '';
+    document.getElementById('hpModal').classList.add('active');
+    setTimeout(() => document.getElementById('hp-damage').focus(), 100);
+}
+function closeHpModal() {
+    document.getElementById('hpModal').classList.remove('active');
+}
+function applyHpChanges() {
+    const d = charData.checklist_data;
+    const dmg = parseInt(document.getElementById('hp-damage').value) || 0;
+    const heal = parseInt(document.getElementById('hp-heal').value) || 0;
+    const temp = parseInt(document.getElementById('hp-temp').value) || 0;
+
+    let absorbed = 0, realDmg = 0;
+    if (dmg > 0) {
+        let remaining = dmg;
+        if (d.combat.tempHp > 0) {
+            absorbed = Math.min(d.combat.tempHp, remaining);
+            d.combat.tempHp -= absorbed;
+            remaining -= absorbed;
+        }
+        realDmg = remaining;
+        d.combat.hp = Math.max(0, d.combat.hp - remaining);
+    }
+    if (heal > 0) d.combat.hp = Math.min(d.maxHp, d.combat.hp + heal);
+    if (temp > 0) d.combat.tempHp = (d.combat.tempHp || 0) + temp;
+
+    // Сброс death saves при HP > 0
+    if (d.combat.hp > 0) d.deathSaves = { successes: 0, failures: 0 };
+
+    saveToDb();
+    closeHpModal();
+    render();
+
+    if (dmg > 0) {
+        let msg = `−${dmg} HP`;
+        if (absorbed > 0) msg += `<small>Поглощено ${absorbed} временных, реальный −${realDmg}</small>`;
+        showToast(msg);
+    } else if (heal > 0) {
+        showToast(`+${heal} HP`);
+    } else if (temp > 0) {
+        showToast(`+${temp} временных HP`);
+    }
+}
+function setDeathSave(key, value) {
+    const d = charData.checklist_data;
+    if (d.deathSaves[key] === value) d.deathSaves[key] = value - 1;
+    else d.deathSaves[key] = value;
+    saveToDb(); render();
+}
+function setCaps(val) { charData.checklist_data.combat.caps = Math.max(0, parseInt(val) || 0); saveToDb(); render(); }
+
+// ═══════════════════════════════════════════════════════════════════
+// ОТДЫХ
+// ═══════════════════════════════════════════════════════════════════
+function shortRest() {
+    showActionConfirm('Короткий отдых?<br><small style="color:var(--text-muted);font-size:0.8rem;">Сбросятся заряды способностей "короткий отдых"</small>', () => {
+        const d = charData.checklist_data;
+        d.abilities.forEach(ab => {
+            if (ab.charges && ab.charges.reset === 'short') ab.charges.used = 0;
+        });
+        saveToDb(); render();
+        showToast('Короткий отдых<small>Заряды способностей восстановлены</small>');
+    });
+}
+function longRest() {
+    showActionConfirm('Длинный отдых?<br><small style="color:var(--text-muted);font-size:0.8rem;">Полное восстановление HP и всех зарядов</small>', () => {
+        const d = charData.checklist_data;
+        d.combat.hp = d.maxHp;
+        d.combat.tempHp = 0;
+        d.deathSaves = { successes: 0, failures: 0 };
+        d.resourceCurrent = d.resourceMax;
+        d.abilities.forEach(ab => { if (ab.charges) ab.charges.used = 0; });
+        saveToDb(); render();
+        showToast('Длинный отдых<small>HP и ресурсы восстановлены</small>');
+    });
+}
+function toggleAbilityCharge(idx, k) {
+    const ab = charData.checklist_data.abilities[idx];
+    if (!ab.charges) ab.charges = { max: 0, used: 0, reset: 'long' };
+    if (k < ab.charges.used) ab.charges.used = k;
+    else ab.charges.used = k + 1;
+    saveToDb(); render();
+}
+function updateAbilityCharges(idx, field, value) {
+    const ab = charData.checklist_data.abilities[idx];
+    if (!ab.charges) ab.charges = { max: 0, used: 0, reset: 'long' };
+    if (field === 'max') {
+        ab.charges.max = Math.max(0, parseInt(value) || 0);
+        if (ab.charges.used > ab.charges.max) ab.charges.used = ab.charges.max;
+    } else {
+        ab.charges[field] = value;
+    }
+    saveToDb(); render();
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// СТАТЫ / НАВЫКИ / СПАСЫ
+// ═══════════════════════════════════════════════════════════════════
+function updateStat(key, value) {
+    charData.checklist_data.stats[key] = parseInt(value) || 10;
+    saveToDb(); render();
+}
+function cycleSkill(skillId) {
+    const d = charData.checklist_data;
+    const isExp = d.expertise.includes(skillId);
+    const isProf = d.skills.includes(skillId);
+    if (!isProf && !isExp) d.skills.push(skillId);
+    else if (isProf && !isExp) { d.skills = d.skills.filter(id => id !== skillId); d.expertise.push(skillId); }
+    else d.expertise = d.expertise.filter(id => id !== skillId);
+    saveToDb(); render();
+}
+function toggleSave(key) {
+    const d = charData.checklist_data;
+    if (d.saves.includes(key)) d.saves = d.saves.filter(k => k !== key);
+    else d.saves.push(key);
+    saveToDb(); render();
+}
+function toggleArmorProf(type) {
+    let arr = charData.checklist_data.armorProfs;
+    if (arr.includes(type)) arr = arr.filter(t => t !== type);
+    else arr.push(type);
+    charData.checklist_data.armorProfs = arr;
+    saveToDb(); render();
+}
+function setArmorName(name) {
+    charData.checklist_data.armorName = name;
+    saveToDb();
+}
+function toggleLanguage(lang) {
+    let arr = charData.checklist_data.languages;
+    if (arr.includes(lang)) arr = arr.filter(l => l !== lang);
+    else arr.push(lang);
+    charData.checklist_data.languages = arr;
+    saveToDb(); render();
+}
+function addLanguage() {
+    showConfirmModal('Новый язык', 'Название:', '', (v) => {
+        if (v && v.trim() && !charData.checklist_data.languages.includes(v.trim())) {
+            charData.checklist_data.languages.push(v.trim());
+            saveToDb(); render();
+        }
+    });
+}
+function removeLanguage(lang) {
+    showActionConfirm(`Удалить "${lang}"?`, () => {
+        charData.checklist_data.languages = charData.checklist_data.languages.filter(l => l !== lang);
+        saveToDb(); render();
+    });
+}
+function addToolProf(tool) {
+    if (tool && tool.trim() && !charData.checklist_data.toolProfs.includes(tool.trim())) {
+        charData.checklist_data.toolProfs.push(tool.trim());
+        saveToDb(); render();
+    }
+}
+function removeToolProf(tool) {
+    showActionConfirm(`Удалить "${tool}"?`, () => {
+        charData.checklist_data.toolProfs = charData.checklist_data.toolProfs.filter(t => t !== tool);
+        saveToDb(); render();
+    });
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// ИНВЕНТАРЬ
+// ═══════════════════════════════════════════════════════════════════
+function addItem(isArmor) {
+    const name = document.getElementById('new-item-name').value.trim();
+    const weight = parseFloat(document.getElementById('new-item-weight').value) || 0;
+    const qty = parseInt(document.getElementById('new-item-qty').value) || 1;
+    if (!name) return;
+    const item = { name, qty, weight, equipped: false, properties: '' };
+    if (isArmor) { item.armorType = 'light'; item.armorBase = 11; }
+    charData.checklist_data.inventory.push(item);
+    saveToDb(); render();
+}
+function adjustQty(idx, d) {
+    charData.checklist_data.inventory[idx].qty = Math.max(0, charData.checklist_data.inventory[idx].qty + d);
+    saveToDb(); render();
+}
+function setQty(idx, v) {
+    charData.checklist_data.inventory[idx].qty = Math.max(0, parseInt(v) || 0);
+    saveToDb(); render();
+}
+function toggleEquip(idx) {
+    charData.checklist_data.inventory[idx].equipped = !charData.checklist_data.inventory[idx].equipped;
+    saveToDb(); render();
+}
+function updateItemField(idx, field, value) {
+    const item = charData.checklist_data.inventory[idx];
+    if (!item) return;
+    if (['armorBase', 'armorBonus', 'acBonus'].includes(field)) item[field] = parseInt(value) || 0;
+    else item[field] = value;
+    saveToDb(); render();
+}
+function updateItemFieldDiv(el) {
+    const idx = parseInt(el.dataset.idx);
+    const field = el.dataset.field;
+    charData.checklist_data.inventory[idx][field] = el.innerText.replace(/\n$/, '');
+    saveToDb();
+}
+function removeItem(idx) {
+    showActionConfirm('Удалить?', () => {
+        charData.checklist_data.inventory.splice(idx, 1);
+        saveToDb(); render();
+    });
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// ОРУЖИЕ
+// ═══════════════════════════════════════════════════════════════════
+function addWeapon() {
+    const name = document.getElementById('new-weapon-name').value.trim();
+    if (!name) return;
+    charData.checklist_data.weapons.push({
+        name, qty: 1, weight: 2, equipped: false, properties: '',
+        damage: '1d6', damageType: 'рубящий', range: '5 фт.',
+        hasShield: false, shieldBonus: 2, ability: 'str', magicBonus: 0
+    });
+    saveToDb(); render();
+}
+function adjustWeaponQty(idx, d) { charData.checklist_data.weapons[idx].qty = Math.max(0, charData.checklist_data.weapons[idx].qty + d); saveToDb(); render(); }
+function setWeaponQty(idx, v) { charData.checklist_data.weapons[idx].qty = Math.max(0, parseInt(v) || 0); saveToDb(); render(); }
+function toggleWeaponEquip(idx) { charData.checklist_data.weapons[idx].equipped = !charData.checklist_data.weapons[idx].equipped; saveToDb(); render(); }
+function toggleWeaponShield(idx) {
+    const w = charData.checklist_data.weapons[idx];
+    w.hasShield = !w.hasShield;
+    if (w.hasShield) w.equipped = true;
+    saveToDb(); render();
+}
+function updateWeaponFieldDiv(el) {
+    const idx = parseInt(el.dataset.weaponIdx);
+    const field = el.dataset.field;
+    charData.checklist_data.weapons[idx][field] = el.innerText.replace(/\n$/, '');
+    saveToDb();
+}
+function removeWeapon(idx) {
+    showActionConfirm('Удалить оружие?', () => {
+        charData.checklist_data.weapons.splice(idx, 1);
+        saveToDb(); render();
+    });
+}
+function openWeaponConfig(idx) {
+    const w = charData.checklist_data.weapons[idx];
+    if (!w) return;
+    currentWeaponIdx = idx;
+    document.getElementById('wcfg-name').value = w.name || '';
+    document.getElementById('wcfg-damage').value = w.damage || '1d6';
+    document.getElementById('wcfg-damageType').value = w.damageType || 'рубящий';
+    document.getElementById('wcfg-ability').value = w.ability || 'str';
+    document.getElementById('wcfg-magic').value = w.magicBonus || 0;
+    document.getElementById('wcfg-range').value = w.range || '5 фт.';
+    document.getElementById('wcfg-shieldBonus').value = w.shieldBonus || 2;
+    document.getElementById('weaponConfigModal').classList.add('active');
+}
+function closeWeaponConfig() {
+    document.getElementById('weaponConfigModal').classList.remove('active');
+    currentWeaponIdx = null;
+}
+function saveWeaponConfig() {
+    if (currentWeaponIdx === null) return;
+    const w = charData.checklist_data.weapons[currentWeaponIdx];
+    w.name = document.getElementById('wcfg-name').value.trim() || w.name;
+    w.damage = document.getElementById('wcfg-damage').value.trim() || '1d6';
+    w.damageType = document.getElementById('wcfg-damageType').value.trim() || 'рубящий';
+    w.ability = document.getElementById('wcfg-ability').value;
+    w.magicBonus = parseInt(document.getElementById('wcfg-magic').value) || 0;
+    w.range = document.getElementById('wcfg-range').value.trim() || '5 фт.';
+    w.shieldBonus = parseInt(document.getElementById('wcfg-shieldBonus').value) || 2;
+    saveToDb();
+    closeWeaponConfig();
+    render();
+}
+function updateAllWeaponFormulas() {
+    if (!charData) return;
+    const d = charData.checklist_data;
+    const prof = getProficiencyBonus(d.level || 1);
+    d.weapons.forEach((w, i) => {
+        const ab = w.ability === 'finesse' ? (getModNum(d.stats.dex) >= getModNum(d.stats.str) ? 'dex' : 'str') : (w.ability || 'str');
+        const mod = getModNum(d.stats[ab] || 10);
+        const magic = parseInt(w.magicBonus || 0);
+        const attack = mod + prof + magic;
+        const atkStr = (attack >= 0 ? '+' : '') + attack;
+        const dmgMod = mod + magic;
+        const dmgStr = (w.damage || '1d6') + (dmgMod >= 0 ? '+' : '') + dmgMod;
+        const atkEl = document.getElementById('w-atk-' + i);
+        const fEl = document.getElementById('w-formula-' + i);
+        if (atkEl) atkEl.textContent = atkStr;
+        if (fEl) fEl.innerHTML = `<strong>${atkStr}</strong> атака · <strong>${dmgStr}</strong> урон`;
+    });
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// КОМПОНЕНТЫ
+// ═══════════════════════════════════════════════════════════════════
+function addComponent() {
+    const name = document.getElementById('new-component-name').value.trim();
+    const weight = parseFloat(document.getElementById('new-component-weight').value) || 0;
+    const qty = parseInt(document.getElementById('new-component-qty').value) || 1;
+    if (!name) return;
+    charData.checklist_data.components.push({ name, qty, weight, description: '' });
+    saveToDb(); render();
+}
+function adjustComponentQty(idx, d) { charData.checklist_data.components[idx].qty = Math.max(0, charData.checklist_data.components[idx].qty + d); saveToDb(); render(); }
+function setComponentQty(idx, v) { charData.checklist_data.components[idx].qty = Math.max(0, parseInt(v) || 0); saveToDb(); render(); }
+function updateComponentFieldDiv(el) {
+    const idx = parseInt(el.dataset.componentIdx);
+    const field = el.dataset.field;
+    charData.checklist_data.components[idx][field] = el.innerText.replace(/\n$/, '');
+    saveToDb();
+}
+function removeComponent(idx) {
+    showActionConfirm('Удалить?', () => {
+        charData.checklist_data.components.splice(idx, 1);
+        saveToDb(); render();
+    });
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// ПЕРЕСТАНОВКА ЭЛЕМЕНТОВ
+// ═══════════════════════════════════════════════════════════════════
+function moveItem(collection, idx, dir) {
+    const d = charData.checklist_data;
+    let arr;
+    if (collection === 'inventory') arr = d.inventory;
+    else if (collection === 'weapons') arr = d.weapons;
+    else if (collection === 'components') arr = d.components;
+    else return;
+    const newIdx = idx + dir;
+    if (newIdx < 0 || newIdx >= arr.length) return;
+    [arr[idx], arr[newIdx]] = [arr[newIdx], arr[idx]];
+    saveToDb(); render();
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// СПОСОБНОСТИ
+// ═══════════════════════════════════════════════════════════════════
+function addAbility() {
+    charData.checklist_data.abilities.push({ name: 'Новая способность', source: '', description: '', usage: '', charges: { max: 0, used: 0, reset: 'long' } });
+    saveToDb(); render();
+}
+function updateAbility(idx, field, value) {
+    charData.checklist_data.abilities[idx][field] = value;
+    saveToDb();
+}
+function removeAbility(idx) {
+    showActionConfirm('Удалить способность?', () => {
+        charData.checklist_data.abilities.splice(idx, 1);
+        saveToDb(); render();
+    });
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// ЗАМЕТКИ
+// ═══════════════════════════════════════════════════════════════════
+function updateNoteTitle(idx, value) {
+    charData.checklist_data.notes[idx].title = value;
+    saveToDb();
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// НАСТРОЙКИ / ПРИВАТНОСТЬ / ЭКСПОРТ
+// ═══════════════════════════════════════════════════════════════════
+function openSettings() {
+    if (!isOwner) return;
+    const d = charData.checklist_data;
+    document.getElementById('set-name').value = charData.name;
+    document.getElementById('set-maxhp').value = d.maxHp;
+    document.getElementById('set-race').value = d.race || '';
+    document.getElementById('set-subrace').value = d.subrace || '';
+    document.getElementById('set-backstory').value = d.backstory || '';
+    document.getElementById('set-gestalt').value = d.gestalt || '';
+    document.getElementById('set-subclass').value = d.subclass || '';
+    document.getElementById('set-trauma').value = d.trauma || '';
+    document.getElementById('set-size').value = d.size || 'Средний';
+    document.getElementById('set-gm-emails').value = (d.gmEmails || []).join(', ');
+    document.getElementById('set-locked').checked = !!d.locked;
+    selectPrivacy(d.privacy || 'public');
+    document.getElementById('settingsModal').classList.add('active');
+}
+function closeSettings() {
+    document.getElementById('settingsModal').classList.remove('active');
+}
+function selectPrivacy(p) {
+    document.querySelectorAll('.privacy-option').forEach(el => {
+        const isSel = el.dataset.privacy === p;
+        el.classList.toggle('selected', isSel);
+        el.querySelector('input').checked = isSel;
+    });
+    document.getElementById('gmEmailsField').style.display = p === 'gm' ? '' : 'none';
+}
+async function saveSettings() {
+    charData.name = document.getElementById('set-name').value;
+    const d = charData.checklist_data;
+    d.maxHp = Math.max(1, parseInt(document.getElementById('set-maxhp').value) || 10);
+    if (d.combat.hp > d.maxHp) d.combat.hp = d.maxHp;
+    d.race = document.getElementById('set-race').value;
+    d.subrace = document.getElementById('set-subrace').value;
+    d.backstory = document.getElementById('set-backstory').value;
+    d.gestalt = document.getElementById('set-gestalt').value;
+    d.subclass = document.getElementById('set-subclass').value;
+    d.trauma = document.getElementById('set-trauma').value;
+    d.size = document.getElementById('set-size').value;
+    d.locked = document.getElementById('set-locked').checked;
+    const selected = document.querySelector('.privacy-option.selected');
+    d.privacy = selected ? selected.dataset.privacy : 'public';
+    if (d.privacy === 'gm') {
+        d.gmEmails = document.getElementById('set-gm-emails').value.split(',').map(e => e.trim()).filter(Boolean);
+    }
+    await loadLore();
+    await saveToDb();
+    closeSettings();
+    render();
+    showToast('Сохранено');
+}
+
+async function exportCharacter() {
+    const payload = {
+        name: charData.name,
+        checklist_data: charData.checklist_data,
+        is_public: charData.checklist_data.privacy === 'public',
+        gm_emails: charData.checklist_data.gmEmails || []
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = (charData.name || 'character').replace(/[^\wа-яА-ЯёЁ\-]/g, '_') + '.json';
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Экспортировано');
+}
+function importCharacter(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        try {
+            const payload = JSON.parse(e.target.result);
+            if (!payload.checklist_data) { showToast('⚠ Некорректный файл'); return; }
+            charData.name = payload.name || charData.name;
+            charData.checklist_data = { ...charData.checklist_data, ...payload.checklist_data };
+            saveToDb();
+            render();
+            showToast('Импортировано');
+        } catch (err) {
+            showToast('⚠ Ошибка импорта');
+        }
+    };
+    reader.readAsText(file);
+    event.target.value = '';
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// ОПЫТ
+// ═══════════════════════════════════════════════════════════════════
+function openXpModal() {
+    document.getElementById('xp-amount').value = '';
+    document.getElementById('xpModal').classList.add('active');
+    setTimeout(() => document.getElementById('xp-amount').focus(), 100);
+}
+function closeXpModal() { document.getElementById('xpModal').classList.remove('active'); }
+async function changeXp(sign) {
+    const amount = parseInt(document.getElementById('xp-amount').value);
+    if (!amount || amount <= 0) { closeXpModal(); return; }
+    const d = charData.checklist_data;
+    const oldLevel = d.level;
+    d.xp = Math.max(0, (d.xp || 0) + sign * amount);
+    let newLevel = getLevelFromXp(d.xp);
+    if (newLevel > 20) newLevel = 20;
+    d.level = newLevel;
+    d.resourceMax = getProficiencyBonus(newLevel) + 1;
+    if (d.resourceCurrent > d.resourceMax) d.resourceCurrent = d.resourceMax;
+    await saveToDb();
+    closeXpModal();
+    render();
+    if (newLevel > oldLevel) {
+        let msg = `🎉 Повышение до ${newLevel} уровня!`;
+        if ([5, 9, 13, 17].includes(newLevel)) msg += `<small>Бонус мастерства: +${getProficiencyBonus(newLevel)}</small>`;
+        else msg += `<small>Не забудьте обновить HP и способности</small>`;
+        showToast(msg);
+    } else if (newLevel < oldLevel) {
+        showToast(`⚠ Уровень понижен до ${newLevel}`);
+    }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// МОДАЛКИ
+// ═══════════════════════════════════════════════════════════════════
+function showConfirmModal(title, message, defaultValue, callback) {
+    document.getElementById('confirmTitle').textContent = title;
+    document.getElementById('confirmMessage').textContent = message;
+    const input = document.getElementById('confirmInput');
+    input.value = defaultValue !== undefined ? defaultValue : '';
+    input.style.display = '';
+    document.getElementById('confirmModal').classList.add('active');
+    setTimeout(() => input.focus(), 100);
+    confirmCallback = callback;
+    input.onkeypress = (e) => { if (e.key === 'Enter') submitConfirm(); };
+    const ok = document.getElementById('confirmOkBtn');
+    ok.textContent = 'OK';
+    ok.className = 'primary';
+    ok.onclick = submitConfirm;
+}
+function submitConfirm() {
+    const v = document.getElementById('confirmInput').value;
+    closeConfirmModal();
+    if (confirmCallback) confirmCallback(v);
+}
+function closeConfirmModal() {
+    document.getElementById('confirmModal').classList.remove('active');
+    confirmCallback = null;
+}
+function showActionConfirm(message, onYes) {
+    document.getElementById('confirmTitle').textContent = 'Подтверждение';
+    document.getElementById('confirmMessage').innerHTML = message;
+    document.getElementById('confirmInput').style.display = 'none';
+    const ok = document.getElementById('confirmOkBtn');
+    ok.textContent = 'Да';
+    ok.className = 'danger';
+    document.getElementById('confirmModal').classList.add('active');
+    ok.onclick = () => { if (onYes) onYes(); closeConfirmModal(); };
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// ТОСТЫ
+// ═══════════════════════════════════════════════════════════════════
+function showToast(html) {
+    const toast = document.getElementById('toast');
+    toast.innerHTML = html;
+    toast.classList.remove('crit', 'fail');
+    toast.classList.add('show');
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
+}
+function showRollToast(title, formula, total, isCrit, isFail) {
+    const toast = document.getElementById('toast');
+    toast.innerHTML = `<div style="font-size:2rem;font-weight:700;line-height:1;margin-bottom:0.15rem;">${total}</div><div style="font-size:0.75rem;opacity:0.95;">${title}</div><div style="font-size:0.7rem;opacity:0.7;margin-top:0.1rem;">${formula}</div>`;
+    toast.classList.remove('crit', 'fail');
+    if (isCrit) toast.classList.add('crit');
+    if (isFail) toast.classList.add('fail');
+    toast.classList.add('show');
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => toast.classList.remove('show'), 3500);
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// БРОСКИ (ТОЛЬКО ТОСТ)
+// ═══════════════════════════════════════════════════════════════════
+function rollSkillCheck(skillId) {
+    const d = charData.checklist_data;
+    const s = SKILLS_LIST.find(x => x.id === skillId);
+    if (!s) return;
+    const isProf = d.skills.includes(skillId);
+    const isExp = d.expertise.includes(skillId);
+    const bNum = parseInt(getSkillBonus(skillId, d.stats[s.stat], isProf, isExp));
+    const roll = Math.floor(Math.random() * 20) + 1;
+    const total = roll + bNum;
+    showRollToast(`Проверка: ${s.name}`, `d20(${roll}) ${bNum >= 0 ? '+' : ''}${bNum}`, total, roll === 20, roll === 1);
+}
+function rollSave(ability) {
+    const d = charData.checklist_data;
+    const isProf = d.saves.includes(ability);
+    const b = getModNum(d.stats[ability]) + (isProf ? getProficiencyBonus(d.level) : 0);
+    const roll = Math.floor(Math.random() * 20) + 1;
+    const total = roll + b;
+    const abbr = { str: 'СИЛ', dex: 'ЛОВ', con: 'ТЕЛ', int: 'ИНТ', wis: 'МУД', cha: 'ХАР' }[ability];
+    showRollToast(`Спасбросок ${abbr}`, `d20(${roll}) ${b >= 0 ? '+' : ''}${b}`, total, roll === 20, roll === 1);
+}
+function rollAbility(ability, customName) {
+    const d = charData.checklist_data;
+    const mod = getModNum(d.stats[ability]);
+    const roll = Math.floor(Math.random() * 20) + 1;
+    const total = roll + mod;
+    const abbr = { str: 'СИЛ', dex: 'ЛОВ', con: 'ТЕЛ', int: 'ИНТ', wis: 'МУД', cha: 'ХАР' }[ability];
+    const title = customName ? `${customName} (${abbr})` : `Проверка ${abbr}`;
+    showRollToast(title, `d20(${roll}) ${mod >= 0 ? '+' : ''}${mod}`, total, roll === 20, roll === 1);
+}
+function rollWeaponAttack(idx) {
+    const d = charData.checklist_data;
+    const w = d.weapons[idx];
+    if (!w) return;
+    const ab = w.ability === 'finesse' ? (getModNum(d.stats.dex) >= getModNum(d.stats.str) ? 'dex' : 'str') : (w.ability || 'str');
+    const mod = getModNum(d.stats[ab] || 10);
+    const prof = getProficiencyBonus(d.level);
+    const magic = parseInt(w.magicBonus || 0);
+    const attackBonus = mod + prof + magic;
+    const roll = Math.floor(Math.random() * 20) + 1;
+    const total = roll + attackBonus;
+    showRollToast(`Атака: ${w.name}`, `d20(${roll}) ${attackBonus >= 0 ? '+' : ''}${attackBonus}`, total, roll === 20, roll === 1);
+}
+function rollWeaponDamage(idx) {
+    const d = charData.checklist_data;
+    const w = d.weapons[idx];
+    if (!w) return;
+    const ab = w.ability === 'finesse' ? (getModNum(d.stats.dex) >= getModNum(d.stats.str) ? 'dex' : 'str') : (w.ability || 'str');
+    const mod = getModNum(d.stats[ab] || 10);
+    const magic = parseInt(w.magicBonus || 0);
+    const diceMatch = (w.damage || '1d6').match(/^(\d+)d(\d+)$/i);
+    let total = 0, detail = '';
+    if (diceMatch) {
+        const count = parseInt(diceMatch[1]), sides = parseInt(diceMatch[2]);
+        const rolls = [];
+        for (let i = 0; i < count; i++) rolls.push(Math.floor(Math.random() * sides) + 1);
+        const sum = rolls.reduce((a, b) => a + b, 0);
+        total = sum + mod + magic;
+        detail = `${count}d${sides}(${rolls.join('+')}) ${mod + magic >= 0 ? '+' : ''}${mod + magic}`;
+    } else {
+        total = mod + magic;
+        detail = `${mod + magic}`;
+    }
+    showRollToast(`Урон: ${w.name}`, detail, total, false, false);
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// КУБИКИ
+// ═══════════════════════════════════════════════════════════════════
+function openDiceOverlay() { document.getElementById('diceOverlay').classList.add('active'); }
+function closeDiceOverlay() { document.getElementById('diceOverlay').classList.remove('active'); }
+function rollDice(sides) {
+    const r = Math.floor(Math.random() * sides) + 1;
+    document.getElementById('diceResultValue').textContent = r;
+    document.getElementById('diceResultFormula').textContent = `d${sides} = ${r}`;
+    addDiceHistory(`d${sides}`, r);
+}
+function rollCustom() {
+    const input = document.getElementById('diceModifier').value.trim();
+    if (!input) return;
+    const m = input.match(/^(\d+)d(\d+)([+-]\d+)?$/i);
+    let total, formula;
+    if (m) {
+        const count = parseInt(m[1]), sides = parseInt(m[2]), bonus = parseInt(m[3] || 0);
+        const rolls = [];
+        for (let i = 0; i < count; i++) rolls.push(Math.floor(Math.random() * sides) + 1);
+        total = rolls.reduce((a, b) => a + b, 0) + bonus;
+        formula = `${count}d${sides}(${rolls.join('+')}) ${bonus >= 0 ? '+' : ''}${bonus}`;
+    } else {
+        const bonus = parseInt(input);
+        if (isNaN(bonus)) return;
+        const roll = Math.floor(Math.random() * 20) + 1;
+        total = roll + bonus;
+        formula = `d20(${roll}) ${bonus >= 0 ? '+' : ''}${bonus}`;
+    }
+    document.getElementById('diceResultValue').textContent = total;
+    document.getElementById('diceResultFormula').textContent = formula;
+    addDiceHistory(formula.split('(')[0], total);
+}
+function addDiceHistory(formula, result) {
+    diceHistory.unshift({ formula, result });
+    if (diceHistory.length > 10) diceHistory.pop();
+    const el = document.getElementById('diceHistory');
+    if (!diceHistory.length) { el.innerHTML = '<div style="color:var(--text-muted);font-size:0.85rem;text-align:center;">История пуста</div>'; return; }
+    el.innerHTML = diceHistory.map(h => `<div class="dice-history-item"><span>${h.formula}</span><span style="color:var(--accent);font-weight:600;">${h.result}</span></div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// РАДАР
+// ═══════════════════════════════════════════════════════════════════
+function generateMiniRadar() {
+    const d = charData.checklist_data;
+    const keys = ['str', 'dex', 'con', 'int', 'wis', 'cha'];
+    const vals = keys.map(k => Math.max(0, Math.min(20, parseInt(d.stats[k]) || 10)));
+    const cx = 50, cy = 50, maxR = 40;
+    const step = (Math.PI * 2) / 6;
+    const pts = vals.map((v, i) => {
+        const a = -Math.PI / 2 + i * step;
+        const r = (v / 20) * maxR;
+        return [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
+    });
+    const path = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p[0]} ${p[1]}`).join(' ') + ' Z';
+    return `<svg viewBox="0 0 100 100">
+        ${vals.map((_, i) => {
+            const a = -Math.PI / 2 + i * step;
+            return `<line x1="${cx}" y1="${cy}" x2="${cx + Math.cos(a) * maxR}" y2="${cy + Math.sin(a) * maxR}" stroke="var(--border)" stroke-width="0.4"/>`;
+        }).join('')}
+        <path d="${path}" fill="var(--accent-glow)" stroke="var(--accent)" stroke-width="1.2"/>
+        ${pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="1.5" fill="var(--accent)"/>`).join('')}
+    </svg>`;
+}
+function openRadarModal() {
+    currentRadarTab = 'stats';
+    document.querySelectorAll('.radar-tab').forEach(t => t.classList.toggle('active', t.dataset.radar === 'stats'));
+    drawRadar('stats');
+    document.getElementById('radarModal').classList.add('active');
+}
+function closeRadarModal() { document.getElementById('radarModal').classList.remove('active'); }
+function switchRadarTab(tab) {
+    currentRadarTab = tab;
+    document.querySelectorAll('.radar-tab').forEach(t => t.classList.toggle('active', t.dataset.radar === tab));
+    drawRadar(tab);
+}
+function drawRadar(tab) {
+    const d = charData.checklist_data;
+    let labels, values;
+    if (tab === 'stats') {
+        labels = ['СИЛ', 'ЛОВ', 'ТЕЛ', 'ИНТ', 'МУД', 'ХАР'];
+        values = ['str', 'dex', 'con', 'int', 'wis', 'cha'].map(k => parseInt(d.stats[k]) || 10);
+    } else if (tab === 'saves') {
+        labels = ['СИЛ', 'ЛОВ', 'ТЕЛ', 'ИНТ', 'МУД', 'ХАР'];
+        values = ['str', 'dex', 'con', 'int', 'wis', 'cha'].map(k => 10 + getModNum(d.stats[k]) + (d.saves.includes(k) ? getProficiencyBonus(d.level) : 0));
+    } else {
+        labels = SKILLS_LIST.map(s => s.name.substring(0, 3));
+        values = SKILLS_LIST.map(s => 10 + parseInt(getSkillBonus(s.id, d.stats[s.stat], d.skills.includes(s.id), d.expertise.includes(s.id))));
+    }
+    const cx = 50, cy = 50, maxR = 40;
+    const step = (Math.PI * 2) / values.length;
+    const maxVal = Math.max(...values, 20);
+    const pts = values.map((v, i) => {
+        const a = -Math.PI / 2 + i * step;
+        const r = (v / maxVal) * maxR;
+        return [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
+    });
+    const path = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p[0]} ${p[1]}`).join(' ') + ' Z';
+    document.getElementById('radarChartContainer').innerHTML = `<svg viewBox="0 0 100 100">
+        ${[0.33, 0.66, 1].map(s => {
+            const gp = values.map((_, i) => {
+                const a = -Math.PI / 2 + i * step;
+                return [cx + Math.cos(a) * maxR * s, cy + Math.sin(a) * maxR * s];
+            });
+            return `<path d="${gp.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p[0]} ${p[1]}`).join(' ')} Z" fill="none" stroke="var(--border)" stroke-width="0.3"/>`;
+        }).join('')}
+        <path d="${path}" fill="var(--accent-glow)" stroke="var(--accent)" stroke-width="1.2"/>
+        ${pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="1" fill="var(--accent)"/>`).join('')}
+        ${values.map((v, i) => {
+            const a = -Math.PI / 2 + i * step;
+            const x = cx + Math.cos(a) * (maxR + 8);
+            const y = cy + Math.sin(a) * (maxR + 8);
+            return `<text x="${x}" y="${y}" text-anchor="middle" font-size="4" fill="var(--text-muted)">${labels[i]}</text>`;
+        }).join('')}
+    </svg>`;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// СОРТИРОВКА ВКЛАДОК
+// ═══════════════════════════════════════════════════════════════════
+function openSortModal() {
+    if (!isOwner) return;
+    renderSortModal();
+    document.getElementById('sortModal').classList.add('active');
+}
+function closeSortModal() { document.getElementById('sortModal').classList.remove('active'); }
+function renderSortModal() {
+    const order = getTabOrder();
+    document.getElementById('sortList').innerHTML = order.map((id, i) => {
+        const m = TAB_META[id];
+        if (!m) return '';
+        return `<div class="sort-item">
+            <span class="sort-item-text">${m.label}</span>
+            <button onclick="moveTab('${id}', -1)" ${i === 0 ? 'disabled' : ''}>${ICONS.arrowUp}</button>
+            <button onclick="moveTab('${id}', 1)" ${i === order.length - 1 ? 'disabled' : ''}>${ICONS.arrowDown}</button>
+        </div>`;
+    }).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// ВКЛАДКИ / КОЛЛАПС
+// ═══════════════════════════════════════════════════════════════════
+function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    const c = document.getElementById('tab-' + tab);
+    if (c) c.classList.add('active');
+    const b = document.querySelector(`.tab-btn[data-tab="${tab}"]`);
+    if (b) b.classList.add('active');
+}
+function toggleBlockCollapse(blockId) {
+    const content = document.getElementById(blockId);
+    if (!content) return;
+    const btn = content.previousElementSibling?.querySelector('.block-collapse-btn');
+    if (content.classList.contains('collapsed')) {
+        content.classList.remove('collapsed');
+        content.style.maxHeight = content.scrollHeight + 'px';
+        if (btn) btn.classList.remove('collapsed');
+    } else {
+        content.style.maxHeight = content.scrollHeight + 'px';
+        setTimeout(() => content.classList.add('collapsed'), 10);
+        if (btn) btn.classList.add('collapsed');
+    }
+}
 </script>
 </body>
 </html>
