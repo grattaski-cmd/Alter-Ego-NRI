@@ -174,10 +174,25 @@ body, html { overflow-x: hidden; width: 100%; }
 .inv-name-input:empty::before { content: 'Название'; color: var(--text-muted); opacity: 0.5; }
 .inv-props-input:empty::before { content: 'Свойства...'; color: var(--text-muted); opacity: 0.5; }
 .inv-controls-row { display: flex; align-items: center; gap: 0.5rem; flex-shrink: 0; margin-left: auto; }
-.inv-qty-controls { display: flex; align-items: center; gap: 0.2rem; }
-.inv-qty-controls button { background: transparent; border: 1px solid var(--border); color: var(--text-muted); width: 24px; height: 24px; border-radius: 3px; cursor: pointer; font-size: 0.8rem; display: flex; align-items: center; justify-content: center; }
-.inv-qty-controls button:hover { border-color: var(--accent); color: var(--accent); }
-.inv-qty-input { width: 32px; text-align: center; background: var(--bg-nav); border: 1px solid var(--border); color: var(--text); border-radius: 3px; font-family: inherit; font-weight: 500; padding: 2px; font-size: 0.8rem; }
+.inv-controls-row { display: flex; align-items: center; gap: 0.3rem; flex-shrink: 0; }
+.inv-qty-controls { display: flex; align-items: center; gap: 0.15rem; }
+.inv-qty-controls button { width: 22px; height: 22px; }
+.inv-qty-input, .num-input {
+    width: 36px;
+    text-align: center;
+    background: var(--bg-nav);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 3px;
+    font-family: inherit;
+    font-weight: 500;
+    padding: 1px 2px;
+    font-size: 0.75rem;
+}
+.inv-weight input { width: 42px; text-align: right; }
+.weapon-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 0.25rem; margin-top: 0.35rem; font-size: 0.68rem; }
+.weapon-stat { background: rgba(0,0,0,0.2); padding: 0.2rem 0.3rem; border-radius: 3px; text-align: center; }
+.weapon-stat-value input, .weapon-stat-value select { width: 100%; background: transparent; border: none; color: inherit; font-size: inherit; text-align: center; padding: 0; }
 .inv-weight { font-size: 0.7rem; color: var(--text-muted); min-width: 40px; text-align: right; }
 .inv-del { background: transparent; border: none; color: #e06c75; cursor: pointer; font-size: 1.1rem; padding: 0 0.2rem; opacity: 0.5; }
 .inv-del:hover { opacity: 1; }
@@ -242,7 +257,10 @@ body, html { overflow-x: hidden; width: 100%; }
 .toast small { display: block; font-weight: 400; font-size: 0.75rem; opacity: 0.85; margin-top: 0.2rem; }
 
 .gm-only { display: none !important; }
-body.gm-mode .gm-only { display: block !important; }
+.gm-only { display: none; }
+body.gm-mode .gm-only { display: block; }
+.formula-input { width: 100%; background: rgba(180,138,217,0.08); border: 1px solid var(--border); border-radius: 3px; color: var(--text); font-size: 0.65rem; padding: 2px 4px; margin-top: 2px; font-family: monospace; }
+.formula-input:focus { border-color: var(--accent); outline: none; }
 .gm-toggle-btn { background: rgba(224, 108, 117, 0.1); border: 1px solid rgba(224, 108, 117, 0.3); color: #e06c75; margin-left: auto; }
 .gm-toggle-btn:hover { background: rgba(224, 108, 117, 0.2); }
 body.gm-mode .gm-toggle-btn { background: #e06c75; color: #fff; border-color: #e06c75; }
@@ -458,7 +476,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (d.combat.hp > d.maxHp) d.combat.hp = d.maxHp;
     d.base_stats = d.base_stats || d.stats || { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 };
     d.stats = d.stats || { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 };
-    d.skills = d.skills || [];
+    d.saves = Array.isArray(d.saves) ? d.saves : [];
+    d.skillFormulas = d.skillFormulas || {};
+    d.saveFormulas = d.saveFormulas || {};
     d.expertise = d.expertise || [];
     d.languages = Array.isArray(d.languages) ? d.languages : [];
     d.toolProfs = Array.isArray(d.toolProfs) ? d.toolProfs : [];
@@ -699,6 +719,7 @@ function render() {
                         <div class="stat-dot"></div>
                         <div class="stat-mini-label">КД</div>
                         <div class="stat-mini-value">${calculatedAC}</div>
+                        ${document.body.classList.contains('gm-mode') && isOwner ? `<div class="gm-only"><input class="formula-input" style="width:60px;font-size:0.6rem;" placeholder="формула" value="${d.acFormula || ''}" onchange="setAcFormula(this.value)"></div>` : ''}
                     </div>
                     <div class="stat-mini-box init">
                         <div class="stat-dot"></div>
@@ -778,6 +799,25 @@ function render() {
                                 <div class="abilities-grid">
                                     ${ABILITIES.map(a => `<div class="ability-card"><div class="abbr">${a.abbr}</div><div class="score">${isOwner ? `<input type="number" value="${stats[a.key]}" onchange="updateStat('${a.key}', this.value)">` : stats[a.key]}</div><div class="mod">${getMod(stats[a.key])}</div></div>`).join('')}
                                 </div>
+                                <div class="block-title" style="margin-top:0.8rem; font-size:0.75rem;">Спасброски</div>
+                                <div class="skills-list" style="margin-top:0.3rem;">
+                                    ${ABILITIES.map(a => {
+                                        const isProf = (d.saves || []).includes(a.key);
+                                        const mod = getModNum(stats[a.key]);
+                                        const prof = getProficiencyBonus(d.level || 1);
+                                        const bonus = mod + (isProf ? prof : 0);
+                                        const bonusStr = (bonus >= 0 ? '+' : '') + bonus;
+                                        const custom = (d.saveFormulas || {})[a.key];
+                                        const display = custom ? (evalFormula(custom) ?? bonusStr) : bonusStr;
+                                        return `<div class="skill-row ${isProf ? 'prof' : ''}">
+                                            <span class="skill-dot" onclick="${isOwner ? `toggleSave('${a.key}')` : ''}"></span>
+                                            <span class="name" onclick="${isOwner ? `toggleSave('${a.key}')` : ''}">${a.abbr}</span>
+                                            <span class="stat">${a.key.toUpperCase()}</span>
+                                            <span class="bonus">${display}</span>
+                                            ${document.body.classList.contains('gm-mode') && isOwner ? `<div class="gm-only" style="grid-column:1/-1;"><input class="formula-input" placeholder="Формула, напр. [STR]+[PROF]" value="${custom || (mod + (isProf ? '+' + prof : ''))}" onchange="setSaveFormula('${a.key}', this.value)"></div>` : ''}
+                                        </div>`;
+                                    }).join('')}
+                                </div>
                             </div>
                         </div>
                         <div class="block">
@@ -811,11 +851,13 @@ function render() {
                                     const cls = isExp ? 'expertise' : (isProf ? 'prof' : '');
                                     const bonus = getSkillBonus(s.id, stats[s.stat], isProf, isExp);
                                     const formula = getSkillFormula(s.id, stats[s.stat], isProf, isExp);
-                                    return `<div class="skill-row ${cls}" onclick="${isOwner ? `cycleSkill('${s.id}')` : ''}">
-                                        <span class="skill-dot"></span>
-                                        <span class="name">${s.name}</span>
+                                    const custom = (d.skillFormulas || {})[s.id];
+                                    return `<div class="skill-row ${cls}">
+                                        <span class="skill-dot" onclick="${isOwner ? `cycleSkill('${s.id}')` : ''}"></span>
+                                        <span class="name" onclick="${isOwner ? `cycleSkill('${s.id}')` : ''}">${s.name}</span>
                                         <span class="stat">${s.ruStat}</span>
-                                        <span class="bonus">${bonus}</span>
+                                        <span class="bonus">${custom ? (evalFormula(custom) ?? bonus) : bonus}</span>
+                                        ${document.body.classList.contains('gm-mode') && isOwner ? `<div class="gm-only" style="grid-column:1/-1;"><input class="formula-input" placeholder="Формула, напр. [DEX]+[PROF]" value="${custom || formula}" onchange="setSkillFormula('${s.id}', this.value)"></div>` : ''}
                                     </div>`;
                                 }).join('')}</div>
                                 ${document.body.classList.contains('gm-mode') ? `<div class="gm-only" style="margin-top: 0.5rem; font-size: 0.7rem; color: var(--text-muted); border-top: 1px dashed var(--border); padding-top: 0.5rem;">
@@ -891,6 +933,7 @@ function render() {
                                             ${isOwner ? `<div class="weapon-stat"><div class="weapon-stat-label"></div><div class="weapon-stat-value"><button class="chip-btn" style="font-size:0.65rem;padding:0.15rem 0.4rem;" onclick="openWeaponConfig(${i})">Настроить</button></div></div>` : ''}
                                         </div>
                                         <div class="weapon-formula" style="font-size:0.65rem; color:var(--text-muted); margin-top:0.3rem;" id="w-formula-${i}"></div>
+                                        ${document.body.classList.contains('gm-mode') && isOwner ? `<div class="gm-only"><input class="formula-input" placeholder="Формула урона, напр. 1d8+[STR]" value="${item.damageFormula || ''}" onchange="setWeaponDamageFormula(${i}, this.value)"></div>` : ''}
                                         ${item.hasShield ? `<div style="margin-top: 0.3rem;"><span class="shield-btn active">🛡️ Щит +${item.shieldBonus || 2} к КД</span></div>` : ''}
                                     </div>
                                     <div class="inv-controls-row">
@@ -1010,6 +1053,35 @@ function render() {
 }
 
 
+// === ПРОСТОЙ ОЦЕНЩИК ФОРМУЛ (в стиле LongStoryShort) ===
+function evalFormula(expr) {
+    if (!expr || typeof expr !== 'string') return null;
+    const d = charData?.checklist_data;
+    if (!d) return null;
+    const level = d.level || 1;
+    const prof = getProficiencyBonus(level);
+    const mods = {
+        STR: getModNum(d.stats.str),
+        DEX: getModNum(d.stats.dex),
+        CON: getModNum(d.stats.con),
+        INT: getModNum(d.stats.int),
+        WIS: getModNum(d.stats.wis),
+        CHA: getModNum(d.stats.cha),
+        PROF: prof,
+        LVL: level
+    };
+    let s = expr.trim();
+    // dice notation left as-is for display
+    if (/^\d+d\d+/i.test(s)) return s;
+    s = s.replace(/\[(STR|DEX|CON|INT|WIS|CHA|PROF|LVL)\]/gi, (_, k) => mods[k.toUpperCase()] ?? 0);
+    s = s.replace(/[^0-9+\-*/().\s]/g, '');
+    try {
+        // eslint-disable-next-line no-new-func
+        const val = Function(`"use strict"; return (${s})`)();
+        return isNaN(val) ? null : Math.round(val * 100) / 100;
+    } catch { return null; }
+}
+
 function updateAllWeaponFormulas() {
     if (!charData) return;
     const d = charData.checklist_data;
@@ -1021,15 +1093,19 @@ function updateAllWeaponFormulas() {
             usedKey = getModNum(d.stats.dex) >= getModNum(d.stats.str) ? 'dex' : 'str';
         }
         const mod = getModNum(d.stats[usedKey] || 10);
-        const magic = parseInt(item.magicBonus || 0);
+        const magic = parseInt(item.magicBonus || 0) || 0;
         const attack = mod + prof + magic;
         const atkStr = (attack >= 0 ? '+' : '') + attack;
+        const dmgDice = item.damageFormula ? item.damageFormula : (item.damage || '1d6');
         const dmgMod = mod + magic;
-        const dmgStr = (item.damage || '1d6') + (dmgMod >= 0 ? '+' : '') + dmgMod;
+        const dmgStr = item.damageFormula ? (evalFormula(item.damageFormula) ?? dmgDice) : (dmgDice + (dmgMod >= 0 ? '+' : '') + dmgMod);
         const atkEl = document.getElementById('w-atk-' + i);
         const formEl = document.getElementById('w-formula-' + i);
         if (atkEl) atkEl.textContent = atkStr;
-        if (formEl) formEl.textContent = `Атака: ${atkStr} (${usedKey.toUpperCase()} ${mod>=0?'+':''}${mod} + маст +${prof}${magic?` + маг ${magic>=0?'+':''}${magic}`:''}) · Урон: ${dmgStr}`;
+        if (formEl) {
+            formEl.innerHTML = `<strong>${atkStr}</strong> атака · <strong>${dmgStr}</strong> урон<br>
+                <span style="opacity:.75">${usedKey.toUpperCase()} ${mod>=0?'+':''}${mod} + маст +${prof}${magic ? ` + маг ${magic>=0?'+':''}${magic}` : ''}</span>`;
+        }
     });
 }
 
@@ -1259,7 +1335,57 @@ function quickHeal(amount) {
 }
 
 function updateStat(key, value) { charData.checklist_data.stats[key] = parseInt(value) || 10; saveToDb(); render(); }
-function cycleSkill(skillId) { const d = charData.checklist_data; const isExp = d.expertise.includes(skillId); const isProf = d.skills.includes(skillId); if (!isProf && !isExp) d.skills.push(skillId); else if (isProf && !isExp) { d.skills = d.skills.filter(id => id !== skillId); d.expertise.push(skillId); } else d.expertise = d.expertise.filter(id => id !== skillId); saveToDb(); render(); }
+function setSkillFormula(skillId, value) {
+    const d = charData.checklist_data;
+    if (!d.skillFormulas) d.skillFormulas = {};
+    d.skillFormulas[skillId] = value.trim();
+    saveToDb();
+    render();
+}
+function cycleSkill(skillId) {
+    const d = charData.checklist_data;
+    const isExp = d.expertise.includes(skillId);
+    const isProf = d.skills.includes(skillId);
+    if (!isProf && !isExp) d.skills.push(skillId);
+    else if (isProf && !isExp) {
+        d.skills = d.skills.filter(id => id !== skillId);
+        d.expertise.push(skillId);
+    } else d.expertise = d.expertise.filter(id => id !== skillId);
+    saveToDb();
+    render();
+}
+function setAcFormula(value) {
+    charData.checklist_data.acFormula = value.trim();
+    saveToDb();
+    render();
+}
+function toggleSave(key) {
+    const d = charData.checklist_data;
+    if (!d.saves) d.saves = [];
+    if (d.saves.includes(key)) d.saves = d.saves.filter(k => k !== key);
+    else d.saves.push(key);
+    saveToDb();
+    render();
+}
+function setSaveFormula(key, value) {
+    const d = charData.checklist_data;
+    if (!d.saveFormulas) d.saveFormulas = {};
+    d.saveFormulas[key] = value.trim();
+    saveToDb();
+    render();
+}
+function cycleSkill(skillId) {
+    const d = charData.checklist_data;
+    const isExp = d.expertise.includes(skillId);
+    const isProf = d.skills.includes(skillId);
+    if (!isProf && !isExp) d.skills.push(skillId);
+    else if (isProf && !isExp) {
+        d.skills = d.skills.filter(id => id !== skillId);
+        d.expertise.push(skillId);
+    } else d.expertise = d.expertise.filter(id => id !== skillId);
+    saveToDb();
+    render();
+}
 function toggleArmorProf(type) { let arr = charData.checklist_data.armorProfs; if (arr.includes(type)) arr = arr.filter(t => t !== type); else arr.push(type); charData.checklist_data.armorProfs = arr; saveToDb(); render(); }
 function setArmorName(name) { charData.checklist_data.armorName = name; saveToDb(); }
 function toggleLanguage(lang) { let arr = charData.checklist_data.languages; if (arr.includes(lang)) arr = arr.filter(l => l !== lang); else arr.push(lang); charData.checklist_data.languages = arr; saveToDb(); render(); }
@@ -1308,6 +1434,11 @@ function addWeapon() {
 function adjustWeaponQty(idx, delta) { charData.checklist_data.weapons[idx].qty = Math.max(0, charData.checklist_data.weapons[idx].qty + delta); saveToDb(); render(); }
 function setWeaponQty(idx, value) { charData.checklist_data.weapons[idx].qty = Math.max(0, parseInt(value) || 0); saveToDb(); render(); }
 function toggleWeaponEquip(idx) { charData.checklist_data.weapons[idx].equipped = !charData.checklist_data.weapons[idx].equipped; saveToDb(); render(); }
+function setWeaponDamageFormula(idx, value) {
+    charData.checklist_data.weapons[idx].damageFormula = value.trim();
+    saveToDb();
+    render();
+}
 function toggleWeaponShield(idx) { charData.checklist_data.weapons[idx].hasShield = !charData.checklist_data.weapons[idx].hasShield; saveToDb(); render(); }
 let currentWeaponIdx = null;
 
