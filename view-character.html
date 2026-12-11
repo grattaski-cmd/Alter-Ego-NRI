@@ -204,11 +204,16 @@
         /* ============================================================
            ВКЛАДКИ
            ============================================================ */
-        .tabs-wrapper {
-            width: 100%; overflow-x: auto; margin-bottom: 1rem; border-bottom: 1px solid var(--border);
-            -ms-overflow-style: none; scrollbar-width: none;
-        }
-        .tabs-wrapper::-webkit-scrollbar { display: none; }
+        <div class="tabs-wrapper">
+    <div class="tabs">
+        <button class="tab-btn ${currentTab === 'sheet' ? 'active' : ''}" data-tab="sheet" onclick="switchTab('sheet')">Лист</button>
+        <button class="tab-btn ${currentTab === 'inventory' ? 'active' : ''}" data-tab="inventory" onclick="switchTab('inventory')">Инвентарь</button>
+        <button class="tab-btn ${currentTab === 'personality' ? 'active' : ''}" data-tab="personality" onclick="switchTab('personality')">Личность</button>
+        <button class="tab-btn ${currentTab === 'notes' ? 'active' : ''}" data-tab="notes" onclick="switchTab('notes')">Заметки</button>
+        <button class="tab-btn ${currentTab === 'lore' ? 'active' : ''}" data-tab="lore" onclick="switchTab('lore')">Лор</button>
+        ${isOwner ? <button class="chip-btn gm-toggle-btn" id="gmToggleBtn" onclick="toggleGMMode()">🔍 Режим Мастера</button> : ''}
+    </div>
+</div>
         
         .tabs { display: flex; gap: 0.2rem; min-width: max-content; padding-bottom: 1px; }
         .tab-btn {
@@ -491,6 +496,7 @@
             charData = char;
             const d = charData.checklist_data || {};
             
+            d.gmNotes = d.gmNotes || ''; // <-- ДОБАВИТЬ ЭТУ СТРОКУ
             d.combat = d.combat || { hp: 10, ac: 10, caps: 0 };
             d.maxHp = d.maxHp || d.combat.hp || 10;
             if (d.combat.hp > d.maxHp) d.combat.hp = d.maxHp;
@@ -556,6 +562,18 @@
             else if (isProf) b += prof;
             return b >= 0 ? `+${b}` : `${b}`;
         }
+        function getSkillFormula(skillId, statVal, isProf, isExp) {
+            const prof = getProficiencyBonus(charData.checklist_data.level || 1);
+            const statMod = parseInt(getMod(statVal));
+            const skillName = SKILLS_LIST.find(s => s.id === skillId)?.ruStat || 'ХАР';
+    
+            let parts = [${statMod >= 0 ? '+' : ''}${statMod} (${skillName})];
+            if (isExp) parts.push(+${prof * 2} (Мастерство x2));
+            else if (isProf) parts.push(+${prof} (Мастерство));
+    
+            return parts.join(' ');
+        }
+        
         function getCarryingCapacity() { return parseInt(charData.checklist_data.stats.str || 10) * 15; }
         function getTotalWeight() { return charData.checklist_data.inventory.reduce((sum, item) => sum + (item.weight * item.qty), 0); }
 
@@ -709,11 +727,20 @@
                             <div>
                                 <div class="block">
                                     <div class="block-title">Навыки <span style="font-size:0.65rem; text-transform:none; letter-spacing:0; color:var(--text-muted);">+${profBonus}</span></div>
-                                    <div class="skills-list">${SKILLS_LIST.map(s => { const isExp = d.expertise.includes(s.id); const isProf = d.skills.includes(s.id); const cls = isExp ? 'expertise' : (isProf ? 'prof' : ''); const bonus = getSkillBonus(s.id, stats[s.stat], isProf, isExp); return `<div class="skill-row ${cls}" onclick="${isOwner ? `cycleSkill('${s.id}')` : ''}"><span class="skill-dot"></span><span class="name">${s.name}</span><span class="stat">${s.ruStat}</span><span class="bonus">${bonus}</span></div>`; }).join('')}</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                                    <div class="skills-list">${SKILLS_LIST.map(s => { 
+    const isExp = d.expertise.includes(s.id); 
+    const isProf = d.skills.includes(s.id); 
+    const cls = isExp ? 'expertise' : (isProf ? 'prof' : ''); 
+    const bonus = getSkillBonus(s.id, stats[s.stat], isProf, isExp); 
+    const formula = getSkillFormula(s.id, stats[s.stat], isProf, isExp); // <-- НОВОЕ
+    
+    return <div class="skill-row ${cls}" onclick="${isOwner ? cycleSkill('${s.id}') : ''}" data-formula="${formula}">
+        <span class="skill-dot"></span>
+        <span class="name">${s.name}</span>
+        <span class="stat">${s.ruStat}</span>
+        <span class="bonus">${bonus}</span>
+    </div>; 
+}).join('')}</div>
 
                     <!-- ВКЛАДКА: ИНВЕНТАРЬ -->
                     <div id="tab-inventory" class="tab-content ${currentTab === 'inventory' ? 'active' : ''}">
@@ -751,7 +778,14 @@
 
                     <!-- ВКЛАДКА: ЛИЧНОСТЬ -->
                     <div id="tab-personality" class="tab-content ${currentTab === 'personality' ? 'active' : ''}">
-                        ${d.trauma ? `<div class="block"><div class="block-title">Якорь / Травма</div><p style="font-style:italic; color:var(--text-muted); font-size:0.85rem;">"${d.trauma}"</p></div>` : ''}
+                        ${d.trauma ? <div class="block trauma-block">
+                        <div class="block-title">⚠ Якорь / Травма</div>
+                   <p style="font-style:italic; color:var(--text); font-size:0.9rem; line-height: 1.5; margin:0;">"${d.trauma}"</p>
+                   <div class="gm-only" style="margin-top: 0.8rem; padding-top: 0.8rem; border-top: 1px dashed rgba(180, 138, 217, 0.3); font-size: 0.8rem; color: #e06c75;">
+                   <strong>Для Мастера:</strong> Напомнить игроку о проверке МУД (Сл 12) при активации травмы.
+                       </div>
+                    </div> : ''}
+              
                         <div class="block"><div class="block-title">Черты</div>${renderRichEditor('personality-traits', d.personality.traits, 'Характер...')}</div>
                         <div class="block"><div class="block-title">Идеалы</div>${renderRichEditor('personality-ideals', d.personality.ideals, 'Ради чего рискует?')}</div>
                         <div class="block"><div class="block-title">Привязанности</div>${renderRichEditor('personality-bonds', d.personality.bonds, 'Кого защищает?')}</div>
@@ -761,6 +795,12 @@
                     <!-- ВКЛАДКА: ЗАМЕТКИ -->
                     <div id="tab-notes" class="tab-content ${currentTab === 'notes' ? 'active' : ''}">
                         <div class="notes-grid">
+
+                                <div class="gm-only note-block" style="grid-column: 1 / -1; border: 1px solid rgba(224, 108, 117, 0.3); border-radius: var(--radius); padding: 0.8rem; background: rgba(224, 108, 117, 0.05);">
+                                    <input type="text" class="note-title" value="🔒 Заметки Мастера" style="color: #e06c75; border-bottom-color: rgba(224, 108, 117, 0.3);" readonly>
+                                    ${isOwner ? renderRichEditor('gm-notes', d.gmNotes, 'Истинные мотивы NPC, скрытые зацепки, результаты тайных бросков...') : <div style="font-size:0.85rem; color:var(--text-muted);">Этот раздел виден только Мастеру.</div>}
+                                  </div>
+                        
                             ${d.notes.map((note, i) => `
                                 <div class="note-block">
                                     <input type="text" class="note-title" value="${note.title || 'Заметка'}" ${isOwner ? `onchange="updateNoteTitle(${i}, this.value)"` : 'readonly'}>
@@ -858,13 +898,14 @@
         function fmt(id, command) { document.getElementById(id).focus(); document.execCommand(command, false, null); }
         
         function onRichBlur(id) { 
-            const el = document.getElementById(id); 
-            if (!el) return; 
-            const html = el.innerHTML; 
-            if (id.startsWith('note-')) charData.checklist_data.notes[parseInt(id.replace('note-', ''))].content = html; 
-            else if (id.startsWith('personality-')) charData.checklist_data.personality[id.replace('personality-', '')] = html; 
-            else if (id === 'inventory-notes') charData.checklist_data.inventoryNotes = html;
-            saveToDb(); 
+        const el = document.getElementById(id); 
+        if (!el) return; 
+        const html = el.innerHTML; 
+        if (id.startsWith('note-')) charData.checklist_data.notes[parseInt(id.replace('note-', ''))].content = html; 
+        else if (id.startsWith('personality-')) charData.checklist_data.personality[id.replace('personality-', '')] = html; 
+        else if (id === 'inventory-notes') charData.checklist_data.inventoryNotes = html;
+        else if (id === 'gm-notes') charData.checklist_data.gmNotes = html; // <-- ДОБАВИТЬ ЭТУ СТРОКУ
+        saveToDb(); 
         }
 
         // ОПЫТ
@@ -945,6 +986,53 @@
             render(); 
         }
         function switchTab(tab) { currentTab = tab; document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active')); document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active')); document.getElementById('tab-' + tab).classList.add('active'); document.querySelector(`.tab-btn[data-tab="${tab}"]`).classList.add('active'); }
+   
+        function toggleGMMode() {
+    document.body.classList.toggle('gm-mode');
+    const isGM = document.body.classList.contains('gm-mode');
+    localStorage.setItem('alterEgo_gmMode', isGM);
+    
+    const btn = document.getElementById('gmToggleBtn');
+    if (btn) {
+        btn.innerHTML = isGM ? '👁️ Обычный режим' : '🔍 Режим Мастера';
+    }
+}
+
+function spawnAshParticles() {
+    const hpFill = document.querySelector('.hp-bar-fill');
+    if (!hpFill) return;
+    hpFill.querySelectorAll('.ash-particle').forEach(p => p.remove());
+    
+    const particleCount = 6;
+    for (let i = 0; i < particleCount; i++) {
+        const particle = document.createElement('div');
+        particle.classList.add('ash-particle');
+        const size = Math.random() * 3 + 1;
+        const left = Math.random() * 100;
+        const delay = Math.random() * 3;
+        const duration = Math.random() * 2 + 2;
+        
+        particle.style.width = ${size}px;
+        particle.style.height = ${size}px;
+        particle.style.left = ${left}%;
+        particle.style.bottom = '0';
+        particle.style.animationDelay = ${delay}s;
+        particle.style.animationDuration = ${duration}s;
+        hpFill.appendChild(particle);
+    }
+}
+
+// Проверка режима при загрузке
+document.addEventListener('DOMContentLoaded', () => {
+    // ... твой существующий код загрузки ...
+    if (localStorage.getItem('alterEgo_gmMode') === 'true') {
+        document.body.classList.add('gm-mode');
+        const btn = document.getElementById('gmToggleBtn');
+        if (btn) btn.innerHTML = '👁️ Обычный режим';
+    }
+});
+    
+    
     </script>
 
 <!-- SVG-фильтр для эффекта неровного пепла -->
