@@ -596,6 +596,7 @@ let charData = null, isOwner = false, isGmViewer = false, currentTab = 'sheet';
 let supabaseClient = null, currentUserEmail = null;
 let editMode = false;
 let gameData = { races: {}, gestalts: {}, backgrounds: {}, traits: {} };
+let archiveData = { races: {}, gestalts: {}, backgrounds: {} };
 let loreData = { race: null, gestalt: null };
 let confirmCallback = null, currentWeaponIdx = null, currentRadarTab = 'stats';
 let currentLinkEditor = null;
@@ -693,14 +694,19 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
 
         try {
-            const [rRes, gRes, bRes, tRes] = await Promise.all([
+            const [rRes, gRes, bRes, tRes, arRes, agRes, abRes] = await Promise.all([
                 fetch('data/races.json'), fetch('data/gestalts.json'),
-                fetch('data/backgrounds.json'), fetch('data/traits.json')
+                fetch('data/backgrounds.json'), fetch('data/traits.json'),
+                fetch('data/archive/races.json'), fetch('data/archive/gestalts.json'),
+                fetch('data/archive/backgrounds.json')
             ]);
             if (rRes.ok) gameData.races = await rRes.json();
             if (gRes.ok) gameData.gestalts = await gRes.json();
             if (bRes.ok) gameData.backgrounds = await bRes.json();
             if (tRes.ok) gameData.traits = await tRes.json();
+            if (arRes.ok) archiveData.races = await arRes.json();
+            if (agRes.ok) archiveData.gestalts = await agRes.json();
+            if (abRes.ok) archiveData.backgrounds = await abRes.json();
         } catch (err) {
             console.warn('JSON справочники не загружены', err);
         }
@@ -1540,23 +1546,52 @@ function renderNotesTab() {
 
 function renderLoreTab() {
     const d = charData.checklist_data;
-    let html = '<p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:1rem;">Походный архив: только то, что относится к этому персонажу.</p>';
-    if (d.race) {
-        const raceInfo = gameData.races?.[d.race] || {};
-        html += `<div class="lore-assistant-card"><h4>${escapeHtml(d.race)}${d.subrace ? ' · ' + escapeHtml(d.subrace) : ''}</h4><p>${raceInfo.bonus || raceInfo.description || 'Данные расы подтягиваются из справочника.'}</p>${d.subrace ? `<div class="lore-sub"><strong>Подраса / вариант</strong><span>${escapeHtml(d.subrace)}</span></div>` : ''}<div style="margin-top:0.5rem;"><a href="races.html" style="color:var(--accent);font-size:0.75rem;">Открыть справочник рас →</a></div></div>`;
+    let html = '<p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:1rem;">Походный архив (полные данные).</p>';
+
+    const race = archiveData.races[d.race] || gameData.races[d.race];
+    if (race) {
+        html += `<div class="lore-assistant-card">
+            <h4>${escapeHtml(race.title || race.label || d.race)}${d.subrace ? ' · ' + escapeHtml(d.subrace) : ''}</h4>
+            <p>${escapeHtml(race.description || race.bonus || '')}</p>
+            ${d.subrace && race.subraces?.[d.subrace] ? `<div class="lore-sub"><strong>${escapeHtml(d.subrace)}</strong><span>${escapeHtml(race.subraces[d.subrace])}</span></div>` : ''}
+            ${race.page ? `<div style="margin-top:0.5rem;"><a href="${race.page}" style="color:var(--accent);font-size:0.75rem;">Полная страница расы →</a></div>` : ''}
+        </div>`;
     }
-    if (d.backstory) {
-        html += `<div class="lore-assistant-card"><h4>Предыстория: ${escapeHtml(d.backstory)}</h4><p>${gameData.backgrounds?.[d.backstory] || 'Описание подтягивается из справочника.'}</p><div style="margin-top:0.5rem;"><a href="Backstories.html" style="color:var(--accent);font-size:0.75rem;">Открыть предыстории →</a></div></div>`;
+
+    const bg = archiveData.backgrounds[d.backstory] || gameData.backgrounds[d.backstory];
+    if (bg) {
+        html += `<div class="lore-assistant-card">
+            <h4>Предыстория: ${escapeHtml(d.backstory)}</h4>
+            <p>${escapeHtml(typeof bg === 'string' ? bg : bg.description || '')}</p>
+            <div style="margin-top:0.5rem;"><a href="Backstories.html" style="color:var(--accent);font-size:0.75rem;">Предыстории →</a></div>
+        </div>`;
     }
-    if (d.trait) {
-        html += `<div class="lore-assistant-card"><h4>Черта: ${escapeHtml(d.trait)}</h4><p>${gameData.traits?.[d.trait] || ''}</p><div style="margin-top:0.5rem;"><a href="traits.html" style="color:var(--accent);font-size:0.75rem;">Открыть черты →</a></div></div>`;
+
+    if (d.trait && gameData.traits[d.trait]) {
+        html += `<div class="lore-assistant-card">
+            <h4>Черта: ${escapeHtml(d.trait)}</h4>
+            <p>${escapeHtml(gameData.traits[d.trait])}</p>
+            <div style="margin-top:0.5rem;"><a href="traits.html" style="color:var(--accent);font-size:0.75rem;">Черты →</a></div>
+        </div>`;
     }
-    if (d.gestalt) {
-        html += `<div class="lore-assistant-card"><h4>А. Гештальт ${escapeHtml((d.gestalt || '').toUpperCase())}${d.subclass ? ' · ' + escapeHtml(d.subclass) : ''}</h4><p>Искусственный дух на данных души. Сила из незакрытого цикла / травмы.</p><div style="margin-top:0.5rem;"><a href="alt-gestalt.html" style="color:var(--accent);font-size:0.75rem;">Открыть А. Гештальт →</a></div></div>`;
+
+    const g = archiveData.gestalts[d.gestalt] || gameData.gestalts[d.gestalt];
+    if (g) {
+        const sub = d.subclass && g.subclasses?.[d.subclass] ? g.subclasses[d.subclass] : '';
+        html += `<div class="lore-assistant-card">
+            <h4>${escapeHtml(g.title || g.label || d.gestalt)}${d.subclass ? ' · ' + escapeHtml(d.subclass) : ''}</h4>
+            <p>${escapeHtml(g.description || '')}</p>
+            ${sub ? `<div class="lore-sub"><strong>${escapeHtml(d.subclass)}</strong><span>${escapeHtml(sub)}</span></div>` : ''}
+            ${g.page ? `<div style="margin-top:0.5rem;"><a href="${g.page}" style="color:var(--accent);font-size:0.75rem;">Полная страница Гештальта →</a></div>` : ''}
+        </div>`;
     }
-    if (!d.race && !d.backstory && !d.gestalt) html += '<p style="text-align:center;color:var(--text-muted);padding:2rem;">Заполните расу, предысторию и Гештальт в настройках — здесь появится ваш архив.</p>';
+
+    if (!html.includes('lore-assistant-card')) {
+        html += '<p style="text-align:center;color:var(--text-muted);padding:2rem;">Заполни расу, предысторию и Гештальт в настройках.</p>';
+    }
     return html;
 }
+
 
 function renderGestaltTab() {
     const d = charData.checklist_data;
@@ -1622,7 +1657,8 @@ const GESTALT_ABILITIES = {
     ]
 };
 function getGestaltAbilities(g, subclass, level) {
-    const main = GESTALT_ABILITIES[g] || [];
+    const arch = archiveData.gestalts[g];
+    const main = (arch && arch.abilities) ? arch.abilities : (GESTALT_ABILITIES[g] || []);
     const sub = subclass ? (GESTALT_ABILITIES[subclass] || []) : [];
     return [...main, ...sub].filter(a => a.level <= level).sort((a, b) => a.level - b.level);
 }
