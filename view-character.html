@@ -9,351 +9,126 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <style>
-        /* ============================================================
-           ЛИСТ ПЕРСОНАЖА — ЧИСТЫЙ, СТРУКТУРИРОВАННЫЙ ДИЗАЙН
-           ============================================================ */
-        .sheet {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 0 0 2rem;
-        }
+        .sheet-container { max-width: 1100px; margin: 0 auto; padding-bottom: 2rem; }
 
         /* --- ЗАГОЛОВОК --- */
-        .sheet-header {
-            text-align: center;
-            padding: 2rem 1rem 1.5rem;
-            border-bottom: 1px solid var(--border);
-            margin-bottom: 1.5rem;
+        .sheet-header { text-align: center; padding: 1.5rem 1rem; border-bottom: 1px solid var(--border); margin-bottom: 1.5rem; position: relative; }
+        .sheet-header h1 { font-family: var(--font-heading); font-size: clamp(1.8rem, 4vw, 2.4rem); color: var(--text); margin-bottom: 0.3rem; }
+        .sheet-header .subtitle { color: var(--text-muted); font-size: 0.95rem; }
+        .sheet-header .subtitle span { color: var(--accent); font-weight: 600; }
+        
+        .header-actions { position: absolute; top: 1rem; right: 1rem; display: flex; gap: 0.5rem; }
+        @media (max-width: 600px) { .header-actions { position: static; justify-content: center; margin-top: 1rem; } }
+        .icon-btn {
+            background: var(--bg-nav); border: 1px solid var(--border); color: var(--text-muted);
+            width: 36px; height: 36px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center;
+            transition: all 0.2s;
         }
-        .sheet-header h1 {
-            font-family: var(--font-heading);
-            font-size: clamp(1.8rem, 4vw, 2.6rem);
-            color: var(--text);
-            font-weight: 600;
-            letter-spacing: 0.02em;
-            margin-bottom: 0.4rem;
-            word-wrap: break-word;
-        }
-        .sheet-header .subtitle {
-            color: var(--text-muted);
-            font-size: 0.95rem;
-            letter-spacing: 0.05em;
-        }
-        .sheet-header .subtitle span {
-            color: var(--accent);
-            font-weight: 600;
-        }
+        .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .icon-btn.active { background: var(--accent-glow); border-color: var(--accent); color: var(--accent); }
 
-        /* --- БОЕВАЯ ПАНЕЛЬ (компактная, 5 цифр) --- */
-        .combat-bar {
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            gap: 0.6rem;
-            margin-bottom: 1.5rem;
+        /* --- ВКЛАДКИ --- */
+        .tabs {
+            display: flex; gap: 0.3rem; border-bottom: 1px solid var(--border); margin-bottom: 1.5rem;
+            overflow-x: auto; white-space: nowrap; padding-bottom: 2px;
         }
-        @media (max-width: 600px) {
-            .combat-bar { grid-template-columns: repeat(3, 1fr); }
+        .tab-btn {
+            background: transparent; border: none; padding: 0.8rem 1.2rem;
+            color: var(--text-muted); font-weight: 600; font-size: 0.9rem;
+            cursor: pointer; border-bottom: 2px solid transparent;
+            transition: all 0.2s; font-family: var(--font-body);
         }
-        .combat-cell {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 0.8rem 0.5rem;
-            text-align: center;
-            transition: border-color 0.2s;
-        }
-        .combat-cell:hover { border-color: var(--accent); }
-        .combat-cell .label {
-            font-size: 0.68rem;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-            color: var(--text-muted);
-            margin-bottom: 0.3rem;
-        }
-        .combat-cell .value {
-            font-size: 1.6rem;
-            font-weight: 700;
-            color: var(--text);
-            line-height: 1;
-        }
+        .tab-btn:hover { color: var(--text); }
+        .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+        .tab-content { display: none; animation: fadeIn 0.3s ease; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- БЛОКИ --- */
+        .block { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.2rem; margin-bottom: 1.2rem; }
+        .block-title { font-family: var(--font-heading); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+
+        /* --- БОЕВАЯ ПАНЕЛЬ --- */
+        .combat-bar { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.5rem; margin-bottom: 1.5rem; }
+        @media (max-width: 700px) { .combat-bar { grid-template-columns: repeat(3, 1fr); } }
+        .combat-cell { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 0.6rem 0.3rem; text-align: center; }
+        .combat-cell .label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+        .combat-cell .value { font-size: 1.4rem; font-weight: 700; color: var(--text); line-height: 1.1; }
         .combat-cell .value.hp { color: #ff6b6b; }
         .combat-cell .value.ac { color: #4ade80; }
         .combat-cell .value.caps { color: #fbbf24; }
-        .combat-cell .sub {
-            font-size: 0.7rem;
-            color: var(--text-muted);
-            margin-top: 0.2rem;
-        }
+        .combat-cell input.edit-field { width: 100%; text-align: center; background: transparent; border: 1px solid var(--border); color: inherit; font-weight: 700; font-size: 1.4rem; border-radius: 4px; }
 
-        /* --- ОСНОВНАЯ СЕТКА (2 колонки) --- */
-        .sheet-grid {
-            display: grid;
-            grid-template-columns: 1.2fr 1fr;
-            gap: 1.5rem;
-            align-items: start;
-        }
-        @media (max-width: 900px) {
-            .sheet-grid { grid-template-columns: 1fr; }
-        }
+        /* --- ХАРАКТЕРИСТИКИ --- */
+        .abilities-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
+        .ability-card { background: rgba(0,0,0,0.2); border: 1px solid var(--border); border-radius: 8px; padding: 0.6rem; text-align: center; position: relative; }
+        .ability-card .abbr { font-size: 0.65rem; text-transform: uppercase; color: var(--text-muted); }
+        .ability-card .score { font-size: 1.5rem; font-weight: 700; color: var(--text); line-height: 1.1; }
+        .ability-card .mod { font-size: 0.8rem; color: var(--accent); font-weight: 600; }
+        .ability-card .base { font-size: 0.65rem; color: var(--text-muted); opacity: 0.6; }
+        .ability-card input.edit-field { width: 100%; text-align: center; font-size: 1.5rem; font-weight: 700; background: transparent; border: 1px solid var(--border); color: var(--text); border-radius: 4px; }
 
-        /* --- БЛОКИ --- */
-        .block {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 1.2rem;
-            margin-bottom: 1.2rem;
-        }
-        .block-title {
-            font-family: var(--font-heading);
-            font-size: 0.85rem;
-            text-transform: uppercase;
-            letter-spacing: 0.15em;
-            color: var(--accent);
-            margin-bottom: 1rem;
-            padding-bottom: 0.6rem;
-            border-bottom: 1px solid var(--border);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        /* --- ХАРАКТЕРИСТИКИ (6 карточек) --- */
-        .abilities-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 0.6rem;
-        }
-        .ability-card {
-            background: rgba(0, 0, 0, 0.25);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 0.6rem 0.4rem;
-            text-align: center;
-            transition: all 0.2s;
-            cursor: help;
-            position: relative;
-        }
-        .ability-card:hover {
-            border-color: var(--accent);
-            background: rgba(180, 138, 217, 0.05);
-        }
-        .ability-card .abbr {
-            font-size: 0.65rem;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-            color: var(--text-muted);
-            margin-bottom: 0.2rem;
-        }
-        .ability-card .score {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: var(--text);
-            line-height: 1;
-        }
-        .ability-card .mod {
-            font-size: 0.85rem;
-            color: var(--accent);
-            font-weight: 600;
-            margin-top: 0.15rem;
-        }
-        .ability-card .base {
-            font-size: 0.65rem;
-            color: var(--text-muted);
-            opacity: 0.6;
-            margin-top: 0.2rem;
-        }
-
-        /* --- СПАСБРОСКИ (видны только в режиме Мастера) --- */
-        .saves-row {
-            display: none;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 0.4rem;
-            margin-top: 1rem;
-            padding-top: 1rem;
-            border-top: 1px dashed var(--border);
-        }
-        body.gm-mode .saves-row { display: grid; }
-        .save-item {
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            padding: 0.3rem 0.5rem;
-            background: rgba(0, 0, 0, 0.2);
-            border-radius: 4px;
-            display: flex;
-            justify-content: space-between;
-        }
+        /* --- СПАСБРОСКИ (видны в режиме мастера) --- */
+        .saves-grid { display: none; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; margin-top: 0.8rem; padding-top: 0.8rem; border-top: 1px dashed var(--border); }
+        body.gm-mode .saves-grid { display: grid; }
+        .save-item { display: flex; justify-content: space-between; font-size: 0.8rem; padding: 0.2rem 0.4rem; background: rgba(0,0,0,0.2); border-radius: 4px; }
         .save-item .val { color: var(--accent); font-weight: 600; }
 
         /* --- НАВЫКИ --- */
-        .skills-list {
-            display: flex;
-            flex-direction: column;
-            gap: 1px;
-        }
-        .skill-row {
-            display: grid;
-            grid-template-columns: 18px 1fr auto auto;
-            align-items: center;
-            gap: 0.5rem;
-            padding: 0.35rem 0.4rem;
-            border-radius: 4px;
-            font-size: 0.88rem;
-            transition: background 0.15s;
-        }
+        .skills-list { display: flex; flex-direction: column; gap: 1px; }
+        .skill-row { display: grid; grid-template-columns: 12px 1fr auto auto; gap: 0.5rem; align-items: center; padding: 0.3rem 0.4rem; font-size: 0.85rem; border-radius: 4px; }
         .skill-row:hover { background: rgba(180, 138, 217, 0.05); }
-        .skill-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: transparent;
-            border: 1px solid var(--text-muted);
-            opacity: 0.3;
-        }
-        .skill-row.prof .skill-dot {
-            background: var(--accent);
-            border-color: var(--accent);
-            opacity: 1;
-        }
-        .skill-row.expertise .skill-dot {
-            background: #fbbf24;
-            border-color: #fbbf24;
-            opacity: 1;
-            box-shadow: 0 0 6px rgba(251, 191, 36, 0.5);
-        }
+        .skill-dot { width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--text-muted); opacity: 0.3; }
+        .skill-row.prof .skill-dot { background: var(--accent); border-color: var(--accent); opacity: 1; }
+        .skill-row.expertise .skill-dot { background: #fbbf24; border-color: #fbbf24; opacity: 1; box-shadow: 0 0 4px #fbbf24; }
         .skill-row .name { color: var(--text); }
         .skill-row.prof .name { font-weight: 500; }
         .skill-row.expertise .name { color: #fbbf24; font-weight: 500; }
-        .skill-row .stat {
-            font-size: 0.7rem;
-            color: var(--text-muted);
-            opacity: 0.7;
-            text-transform: uppercase;
-        }
-        .skill-row .bonus {
-            font-weight: 600;
-            color: var(--text-muted);
-            min-width: 32px;
-            text-align: right;
-            font-size: 0.85rem;
-        }
+        .skill-row .stat { font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; }
+        .skill-row .bonus { font-weight: 600; min-width: 30px; text-align: right; }
         .skill-row.prof .bonus { color: var(--accent); }
         .skill-row.expertise .bonus { color: #fbbf24; }
-
-        /* Формулы навыков видны только в режиме Мастера */
-        .skill-formula {
-            display: none;
-            font-size: 0.7rem;
-            color: var(--text-muted);
-            opacity: 0.6;
-            margin-left: 0.3rem;
-        }
+        .skill-formula { display: none; font-size: 0.65rem; color: var(--text-muted); opacity: 0.6; margin-left: 0.3rem; }
         body.gm-mode .skill-formula { display: inline; }
 
-        /* --- БЛОК ИДЕНТИЧНОСТИ --- */
-        .info-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: baseline;
-            padding: 0.5rem 0;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
-            gap: 1rem;
-        }
+        /* --- ИДЕНТИЧНОСТЬ / ЛОР --- */
+        .info-row { display: flex; justify-content: space-between; align-items: baseline; padding: 0.4rem 0; border-bottom: 1px solid rgba(255,255,255,0.03); gap: 1rem; }
         .info-row:last-child { border-bottom: none; }
-        .info-row .label {
-            color: var(--text-muted);
-            font-size: 0.85rem;
-            flex-shrink: 0;
-        }
-        .info-row .value {
-            color: var(--text);
-            font-weight: 500;
-            font-size: 0.9rem;
-            text-align: right;
-        }
+        .info-row .label { color: var(--text-muted); font-size: 0.85rem; flex-shrink: 0; }
+        .info-row .value { color: var(--text); font-weight: 500; font-size: 0.9rem; text-align: right; flex-grow: 1; }
+        .info-row input.edit-field, .info-row textarea.edit-field { width: 100%; text-align: right; background: rgba(0,0,0,0.2); border: 1px solid var(--border); color: var(--text); border-radius: 4px; padding: 0.2rem 0.4rem; font-family: inherit; }
+        .anchor-quote { margin-top: 0.8rem; padding: 0.8rem 1rem; border-left: 3px solid var(--accent); background: rgba(180,138,217,0.05); border-radius: 0 6px 6px 0; font-style: italic; color: var(--text-muted); font-size: 0.9rem; line-height: 1.5; }
 
-        /* Anchor — цитата */
-        .anchor-quote {
-            margin-top: 0.8rem;
-            padding: 0.8rem 1rem;
-            border-left: 3px solid var(--accent);
-            background: rgba(180, 138, 217, 0.05);
-            border-radius: 0 6px 6px 0;
-            font-style: italic;
-            color: var(--text-muted);
-            font-size: 0.9rem;
-            line-height: 1.5;
-        }
+        .tag-list { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+        .tag { background: rgba(180,138,217,0.1); border: 1px solid rgba(180,138,217,0.3); color: var(--accent); padding: 0.2rem 0.6rem; border-radius: 20px; font-size: 0.8rem; }
+        .tag.expertise { background: rgba(251,191,36,0.1); border-color: rgba(251,191,36,0.4); color: #fbbf24; }
 
-        /* --- ТЕГИ (Черты, Навыки в лоре) --- */
-        .tag-list {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.4rem;
-        }
-        .tag {
-            background: rgba(180, 138, 217, 0.1);
-            border: 1px solid rgba(180, 138, 217, 0.3);
-            color: var(--accent);
-            padding: 0.25rem 0.7rem;
-            border-radius: 20px;
-            font-size: 0.8rem;
-            font-weight: 500;
-        }
-        .tag.expertise {
-            background: rgba(251, 191, 36, 0.1);
-            border-color: rgba(251, 191, 36, 0.4);
-            color: #fbbf24;
-        }
+        /* --- ИНВЕНТАРЬ --- */
+        .inventory-list { display: flex; flex-direction: column; gap: 0.4rem; }
+        .inv-item { display: flex; justify-content: space-between; align-items: center; padding: 0.4rem 0.6rem; background: rgba(0,0,0,0.15); border-radius: 6px; font-size: 0.9rem; }
+        .inv-item .name { flex-grow: 1; }
+        .inv-item .qty { color: var(--accent); font-weight: 600; min-width: 30px; text-align: center; }
+        .inv-item .del-btn { background: transparent; border: none; color: #ff6b6b; cursor: pointer; opacity: 0.5; font-size: 1.1rem; }
+        .inv-item .del-btn:hover { opacity: 1; }
+        .inv-add-btn { background: transparent; border: 1px dashed var(--border); color: var(--text-muted); padding: 0.5rem; border-radius: 6px; cursor: pointer; margin-top: 0.5rem; width: 100%; font-size: 0.85rem; transition: all 0.2s; }
+        .inv-add-btn:hover { border-color: var(--accent); color: var(--accent); }
 
-        /* --- КНОПКА РЕЖИМА МАСТЕРА --- */
-        .gm-toggle {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.5rem;
-            margin: 0 auto 1.5rem;
-            padding: 0.5rem 1rem;
-            background: transparent;
-            border: 1px solid var(--border);
-            color: var(--text-muted);
-            border-radius: 30px;
-            font-size: 0.8rem;
-            cursor: pointer;
-            transition: all 0.2s;
-            font-family: var(--font-body);
-        }
+        /* --- ЗАМЕТКИ --- */
+        .notes-area { width: 100%; min-height: 250px; background: var(--bg-nav); border: 1px solid var(--border); border-radius: 8px; color: var(--text); padding: 1rem; font-family: var(--font-body); resize: vertical; }
+
+        /* --- КНОПКИ --- */
+        .save-btn { background: var(--accent); color: #fff; border: none; padding: 0.6rem 1.5rem; border-radius: 20px; font-weight: 600; cursor: pointer; display: none; margin: 1rem auto; transition: all 0.2s; }
+        body.edit-mode .save-btn { display: block; }
+        .save-btn:hover { background: #9d6bb5; }
+
+        /* --- ПЕРЕКЛЮЧАТЕЛЬ РЕЖИМА --- */
+        .gm-toggle { background: transparent; border: 1px solid var(--border); color: var(--text-muted); padding: 0.3rem 0.8rem; border-radius: 15px; font-size: 0.75rem; cursor: pointer; display: flex; align-items: center; gap: 0.3rem; transition: all 0.2s; }
         .gm-toggle:hover { border-color: var(--accent); color: var(--accent); }
-        body.gm-mode .gm-toggle {
-            background: rgba(180, 138, 217, 0.1);
-            border-color: var(--accent);
-            color: var(--accent);
-        }
-        .gm-toggle svg { width: 14px; height: 14px; }
+        body.gm-mode .gm-toggle { background: var(--accent-glow); border-color: var(--accent); color: var(--accent); }
 
-        /* --- КНОПКА РЕДАКТИРОВАНИЯ --- */
-        .edit-btn {
-            display: none;
-            background: transparent;
-            border: 1px solid var(--accent);
-            color: var(--accent);
-            padding: 0.4rem 1rem;
-            border-radius: 20px;
-            font-size: 0.8rem;
-            cursor: pointer;
-            margin-top: 1rem;
-            transition: all 0.2s;
-            font-family: var(--font-body);
-        }
-        .edit-btn:hover { background: var(--accent); color: #fff; }
-        body.is-owner .edit-btn { display: inline-block; }
-
-        /* Мобильные */
-        @media (max-width: 500px) {
-            .abilities-grid { grid-template-columns: repeat(3, 1fr); }
-            .combat-cell .value { font-size: 1.3rem; }
-            .skill-row { font-size: 0.82rem; }
-        }
+        /* --- АТМОСФЕРА --- */
+        .lore-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        @media (max-width: 700px) { .lore-grid { grid-template-columns: 1fr; } }
     </style>
 </head>
 <body class="has-bottom-nav">
@@ -376,7 +151,7 @@
     <div class="content">
         <div class="breadcrumbs" id="breadcrumbs"></div>
         <div id="character-view-container">
-            <p style="text-align: center; color: var(--text-muted); padding: 3rem 0;">Загрузка листа персонажа...</p>
+            <p style="text-align: center; color: var(--text-muted); padding: 3rem;">Загрузка листа...</p>
         </div>
     </div>
 
@@ -385,9 +160,15 @@
     <script src="app.js" defer></script>
 
     <script>
+        let charData = null;
+        let isOwner = false;
+        let isEditing = false;
+        let isGmMode = false;
+        let supabaseClient = null;
+
         document.addEventListener('DOMContentLoaded', async () => {
             if (!window.supabase) return;
-            const supabase = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+            supabaseClient = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
 
             const urlParams = new URLSearchParams(window.location.search);
             const charId = urlParams.get('id');
@@ -396,245 +177,283 @@
                 return;
             }
 
-            const { data: char, error } = await supabase.from('characters').select('*').eq('id', charId).single();
+            const { data: char, error } = await supabaseClient.from('characters').select('*').eq('id', charId).single();
             if (error || !char) {
                 document.getElementById('character-view-container').innerHTML = '<p style="text-align:center; color: #ff6b6b; padding: 3rem;">Персонаж не найден.</p>';
                 return;
             }
 
-            // Проверяем, владелец ли это
-            const { data: { session } } = await supabase.auth.getSession();
-            if (session && session.user.id === char.user_id) {
-                document.body.classList.add('is-owner');
-            }
+            charData = char;
+            // Миграция: добавляем отсутствующие поля
+            const d = charData.checklist_data || {};
+            d.combat = d.combat || { hp: 10, ac: 10, caps: 0 };
+            d.base_stats = d.base_stats || d.stats || { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 };
+            d.stats = d.stats || { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 };
+            d.skills = d.skills || [];
+            d.expertise = d.expertise || [];
+            d.inventory = d.inventory || [];
+            d.languages = d.languages || '';
+            d.proficiencies = d.proficiencies || '';
+            d.notes = d.notes || '';
+            d.speed = d.speed || 30;
+            d.size = d.size || 'Средний';
+            charData.checklist_data = d;
 
-            renderCharacter(char);
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            isOwner = session && session.user.id === char.user_id;
+
+            render();
         });
 
-        function renderCharacter(char) {
-            const data = char.checklist_data;
-            const stats = data.stats || {};
-            const baseStats = data.base_stats || stats;
-            const skills = data.skills || [];
-            const expertise = data.expertise || [];
+        function getMod(val) {
+            const mod = Math.floor((parseInt(val || 10) - 10) / 2);
+            return mod >= 0 ? `+${mod}` : `${mod}`;
+        }
 
-            const getMod = (val) => {
-                const mod = Math.floor((parseInt(val || 10) - 10) / 2);
-                return mod >= 0 ? `+${mod}` : `${mod}`;
-            };
+        function getSkillBonus(skillId, statVal, isProf, isExp) {
+            let bonus = parseInt(getMod(statVal));
+            if (isExp) bonus += 4;
+            else if (isProf) bonus += 2;
+            return bonus >= 0 ? `+${bonus}` : `${bonus}`;
+        }
 
-            const getSkillBonus = (skillId, baseStatVal) => {
-                let bonus = parseInt(getMod(baseStatVal));
-                if (expertise.includes(skillId)) bonus += 4;
-                else if (skills.includes(skillId)) bonus += 2;
-                return bonus >= 0 ? `+${bonus}` : `${bonus}`;
-            };
+        const SKILLS_LIST = [
+            { id: 'acrobatics', name: 'Акробатика', stat: 'dex', ruStat: 'ЛОВ' },
+            { id: 'animal', name: 'Обращение с животными', stat: 'wis', ruStat: 'МУД' },
+            { id: 'arcana', name: 'Магия', stat: 'int', ruStat: 'ИНТ' },
+            { id: 'athletics', name: 'Атлетика', stat: 'str', ruStat: 'СИЛ' },
+            { id: 'deception', name: 'Обман', stat: 'cha', ruStat: 'ХАР' },
+            { id: 'history', name: 'История', stat: 'int', ruStat: 'ИНТ' },
+            { id: 'insight', name: 'Проницательность', stat: 'wis', ruStat: 'МУД' },
+            { id: 'intimidation', name: 'Запугивание', stat: 'cha', ruStat: 'ХАР' },
+            { id: 'investigation', name: 'Анализ', stat: 'int', ruStat: 'ИНТ' },
+            { id: 'medicine', name: 'Медицина', stat: 'wis', ruStat: 'МУД' },
+            { id: 'nature', name: 'Природа', stat: 'int', ruStat: 'ИНТ' },
+            { id: 'perception', name: 'Восприятие', stat: 'wis', ruStat: 'МУД' },
+            { id: 'performance', name: 'Выступление', stat: 'cha', ruStat: 'ХАР' },
+            { id: 'persuasion', name: 'Убеждение', stat: 'cha', ruStat: 'ХАР' },
+            { id: 'religion', name: 'Религия', stat: 'int', ruStat: 'ИНТ' },
+            { id: 'sleight', name: 'Ловкость рук', stat: 'dex', ruStat: 'ЛОВ' },
+            { id: 'stealth', name: 'Скрытность', stat: 'dex', ruStat: 'ЛОВ' },
+            { id: 'survival', name: 'Выживание', stat: 'wis', ruStat: 'МУД' }
+        ];
 
-            const getSaveBonus = (statVal, isProficient) => {
-                let bonus = parseInt(getMod(statVal));
-                if (isProficient) bonus += 2;
-                return bonus >= 0 ? `+${bonus}` : `${bonus}`;
-            };
+        const ABILITIES = [
+            { key: 'str', abbr: 'СИЛ', full: 'Сила' },
+            { key: 'dex', abbr: 'ЛОВ', full: 'Ловкость' },
+            { key: 'con', abbr: 'ТЕЛ', full: 'Телосложение' },
+            { key: 'int', abbr: 'ИНТ', full: 'Интеллект' },
+            { key: 'wis', abbr: 'МУД', full: 'Мудрость' },
+            { key: 'cha', abbr: 'ХАР', full: 'Харизма' }
+        ];
 
-            const SKILLS_LIST = [
-                { id: 'acrobatics', name: 'Акробатика', stat: 'dex', ruStat: 'ЛОВ' },
-                { id: 'animal', name: 'Обращение с животными', stat: 'wis', ruStat: 'МУД' },
-                { id: 'arcana', name: 'Магия', stat: 'int', ruStat: 'ИНТ' },
-                { id: 'athletics', name: 'Атлетика', stat: 'str', ruStat: 'СИЛ' },
-                { id: 'deception', name: 'Обман', stat: 'cha', ruStat: 'ХАР' },
-                { id: 'history', name: 'История', stat: 'int', ruStat: 'ИНТ' },
-                { id: 'insight', name: 'Проницательность', stat: 'wis', ruStat: 'МУД' },
-                { id: 'intimidation', name: 'Запугивание', stat: 'cha', ruStat: 'ХАР' },
-                { id: 'investigation', name: 'Анализ', stat: 'int', ruStat: 'ИНТ' },
-                { id: 'medicine', name: 'Медицина', stat: 'wis', ruStat: 'МУД' },
-                { id: 'nature', name: 'Природа', stat: 'int', ruStat: 'ИНТ' },
-                { id: 'perception', name: 'Восприятие', stat: 'wis', ruStat: 'МУД' },
-                { id: 'performance', name: 'Выступление', stat: 'cha', ruStat: 'ХАР' },
-                { id: 'persuasion', name: 'Убеждение', stat: 'cha', ruStat: 'ХАР' },
-                { id: 'religion', name: 'Религия', stat: 'int', ruStat: 'ИНТ' },
-                { id: 'sleight', name: 'Ловкость рук', stat: 'dex', ruStat: 'ЛОВ' },
-                { id: 'stealth', name: 'Скрытность', stat: 'dex', ruStat: 'ЛОВ' },
-                { id: 'survival', name: 'Выживание', stat: 'wis', ruStat: 'МУД' }
-            ];
-
-            const ABILITIES = [
-                { key: 'str', abbr: 'СИЛ', full: 'Сила', desc: 'Атлетика, урон в ближнем бою' },
-                { key: 'dex', abbr: 'ЛОВ', full: 'Ловкость', desc: 'Акробатика, Скрытность, КБ' },
-                { key: 'con', abbr: 'ТЕЛ', full: 'Телосложение', desc: 'Хиты, выносливость' },
-                { key: 'int', abbr: 'ИНТ', full: 'Интеллект', desc: 'Магия, История, Анализ' },
-                { key: 'wis', abbr: 'МУД', full: 'Мудрость', desc: 'Восприятие, Проницательность' },
-                { key: 'cha', abbr: 'ХАР', full: 'Харизма', desc: 'Убеждение, Обман, Запугивание' }
-            ];
-
-            const normalSkills = skills.filter(id => !expertise.includes(id));
-            const expertSkills = expertise;
+        function render() {
+            const d = charData.checklist_data;
+            const stats = d.stats;
+            const baseStats = d.base_stats;
+            const skills = d.skills;
+            const expertise = d.expertise;
+            const isEdit = isEditing && isOwner;
 
             const html = `
-                <div class="sheet">
+                <div class="sheet-container">
+                    <!-- Заголовок -->
                     <div class="sheet-header">
-                        <h1>${char.name}</h1>
+                        <div class="header-actions">
+                            ${isOwner ? `
+                                <button class="icon-btn ${isEditing ? 'active' : ''}" title="Редактировать" onclick="toggleEdit()">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                                </button>
+                            ` : ''}
+                            <button class="icon-btn ${isGmMode ? 'active' : ''}" title="Режим Мастера" onclick="toggleGmMode()">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                            </button>
+                        </div>
+                        <h1>${charData.name}</h1>
                         <div class="subtitle">
-                            <span>${data.race || '—'}</span>
-                            ${data.subrace ? ` · ${data.subrace}` : ''}
-                            ${data.backstory ? ` · ${data.backstory}` : ''}
+                            <span>${d.race || '—'}</span>${d.subrace ? ` (${d.subrace})` : ''} · ${d.backstory || 'Без предыстории'}
                         </div>
+                        ${isEdit ? `<button class="save-btn" onclick="saveChanges()">💾 Сохранить изменения</button>` : ''}
                     </div>
 
-                    <button class="gm-toggle" onclick="document.body.classList.toggle('gm-mode')">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
-                        Режим Мастера (формулы и спасброски)
-                    </button>
-
-                    <!-- Боевая панель -->
-                    <div class="combat-bar">
-                        <div class="combat-cell">
-                            <div class="label">HP</div>
-                            <div class="value hp">${data.combat?.hp || 10}</div>
-                            <div class="sub">Хиты</div>
-                        </div>
-                        <div class="combat-cell">
-                            <div class="label">AC</div>
-                            <div class="value ac">${data.combat?.ac || 10}</div>
-                            <div class="sub">Броня</div>
-                        </div>
-                        <div class="combat-cell">
-                            <div class="label">INIT</div>
-                            <div class="value">${getMod(stats.dex)}</div>
-                            <div class="sub">Инициатива</div>
-                        </div>
-                        <div class="combat-cell">
-                            <div class="label">PROF</div>
-                            <div class="value">+2</div>
-                            <div class="sub">Мастерство</div>
-                        </div>
-                        <div class="combat-cell">
-                            <div class="label">CAPS</div>
-                            <div class="value caps">${data.combat?.caps || 0}</div>
-                            <div class="sub">Крышки</div>
-                        </div>
+                    <!-- Вкладки -->
+                    <div class="tabs">
+                        <button class="tab-btn active" onclick="switchTab('lore', this)">📖 Обзор</button>
+                        <button class="tab-btn" onclick="switchTab('sheet', this)">⚔️ Лист</button>
+                        <button class="tab-btn" onclick="switchTab('inventory', this)">🎒 Инвентарь</button>
+                        <button class="tab-btn" onclick="switchTab('notes', this)">📝 Заметки</button>
                     </div>
 
-                    <div class="sheet-grid">
-                        <!-- ЛЕВАЯ КОЛОНКА: МЕХАНИКА -->
-                        <div>
-                            <!-- Характеристики -->
-                            <div class="block">
-                                <div class="block-title">
-                                    <span>Характеристики</span>
+                    <!-- ==================== ВКЛАДКА: ОБЗОР ==================== -->
+                    <div id="tab-lore" class="tab-content active">
+                        <div class="lore-grid">
+                            <div>
+                                <div class="block">
+                                    <div class="block-title">Альтер-Эго</div>
+                                    <div class="info-row"><span class="label">Тип</span><span class="value">${d.gestalt || '—'}</span></div>
+                                    ${d.subclass ? `<div class="info-row"><span class="label">Путь</span><span class="value">${d.subclass}</span></div>` : ''}
+                                    ${d.trauma ? `<div class="anchor-quote">"${d.trauma}"</div>` : ''}
                                 </div>
-                                <div class="abilities-grid">
-                                    ${ABILITIES.map(a => `
-                                        <div class="ability-card" title="${a.full}: ${a.desc}">
-                                            <div class="abbr">${a.abbr}</div>
-                                            <div class="score">${stats[a.key] || 10}</div>
-                                            <div class="mod">${getMod(stats[a.key])}</div>
-                                            <div class="base">база ${baseStats[a.key] || 10}</div>
-                                        </div>
-                                    `).join('')}
+                                ${d.trait ? `<div class="block"><div class="block-title">Черта</div><div class="tag-list"><span class="tag">${d.trait}</span></div></div>` : ''}
+                            </div>
+                            <div>
+                                <div class="block">
+                                    <div class="block-title">Идентичность</div>
+                                    <div class="info-row"><span class="label">Раса</span><span class="value">${d.race || '—'}</span></div>
+                                    ${d.subrace ? `<div class="info-row"><span class="label">Подраса</span><span class="value">${d.subrace}</span></div>` : ''}
+                                    <div class="info-row"><span class="label">Предыстория</span><span class="value">${d.backstory || '—'}</span></div>
                                 </div>
-                                <div class="saves-row">
-                                    ${ABILITIES.map(a => `
-                                        <div class="save-item">
-                                            <span>${a.abbr}</span>
-                                            <span class="val">${getSaveBonus(stats[a.key], false)}</span>
-                                        </div>
-                                    `).join('')}
+                                <div class="block">
+                                    <div class="block-title">Боевой ресурс</div>
+                                    <div style="display:flex; justify-content:space-around; text-align:center; padding: 0.5rem 0;">
+                                        <div><div style="color:#ff6b6b; font-size:1.4rem; font-weight:700;">${d.combat.hp}</div><div style="font-size:0.75rem; color:var(--text-muted);">Хиты</div></div>
+                                        <div><div style="color:#4ade80; font-size:1.4rem; font-weight:700;">${d.combat.ac}</div><div style="font-size:0.75rem; color:var(--text-muted);">Броня</div></div>
+                                        <div><div style="color:#fbbf24; font-size:1.4rem; font-weight:700;">${d.combat.caps}</div><div style="font-size:0.75rem; color:var(--text-muted);">Крышки</div></div>
+                                    </div>
                                 </div>
                             </div>
+                        </div>
+                    </div>
 
-                            <!-- Навыки -->
-                            <div class="block">
-                                <div class="block-title">
-                                    <span>Навыки</span>
-                                    <span style="font-size: 0.7rem; color: var(--text-muted); text-transform: none; letter-spacing: 0;">● владение · ★ экспертиза</span>
-                                </div>
-                                <div class="skills-list">
-                                    ${SKILLS_LIST.map(s => {
-                                        const isExp = expertise.includes(s.id);
-                                        const isProf = skills.includes(s.id);
-                                        const cls = isExp ? 'expertise' : (isProf ? 'prof' : '');
-                                        const bonus = getSkillBonus(s.id, stats[s.stat] || 10);
-                                        const formula = `10${getMod(stats[s.stat])} ${isExp ? '+2+2' : (isProf ? '+2' : '')}`;
-                                        return `
-                                            <div class="skill-row ${cls}">
-                                                <span class="skill-dot"></span>
-                                                <span class="name">${s.name}</span>
-                                                <span class="stat">${s.ruStat}</span>
-                                                <span class="bonus">${bonus}</span>
+                    <!-- ==================== ВКЛАДКА: ЛИСТ ==================== -->
+                    <div id="tab-sheet" class="tab-content">
+                        <div class="combat-bar">
+                            <div class="combat-cell"><div class="label">HP</div><div class="value hp">${isEdit ? `<input type="number" class="edit-field" id="edit-hp" value="${d.combat.hp}">` : d.combat.hp}</div></div>
+                            <div class="combat-cell"><div class="label">AC</div><div class="value ac">${isEdit ? `<input type="number" class="edit-field" id="edit-ac" value="${d.combat.ac}">` : d.combat.ac}</div></div>
+                            <div class="combat-cell"><div class="label">Инициатива</div><div class="value">${getMod(stats.dex)}</div></div>
+                            <div class="combat-cell"><div class="label">Скорость</div><div class="value">${d.speed}</div></div>
+                            <div class="combat-cell"><div class="label">Размер</div><div class="value" style="font-size:1rem;">${d.size}</div></div>
+                            <div class="combat-cell"><div class="label">Крышки</div><div class="value caps">${isEdit ? `<input type="number" class="edit-field" id="edit-caps" value="${d.combat.caps}">` : d.combat.caps}</div></div>
+                        </div>
+
+                        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1.2rem;" class="sheet-mechanics">
+                            <div>
+                                <div class="block">
+                                    <div class="block-title">Характеристики</div>
+                                    <div class="abilities-grid">
+                                        ${ABILITIES.map(a => `
+                                            <div class="ability-card">
+                                                <div class="abbr">${a.abbr}</div>
+                                                <div class="score">${isEdit ? `<input type="number" class="edit-field" data-stat="${a.key}" value="${stats[a.key]}">` : stats[a.key]}</div>
+                                                <div class="mod">${getMod(stats[a.key])}</div>
+                                                <div class="base">база ${baseStats[a.key]}</div>
                                             </div>
-                                        `;
-                                    }).join('')}
+                                        `).join('')}
+                                    </div>
+                                    <div class="saves-grid">
+                                        ${ABILITIES.map(a => `<div class="save-item"><span>${a.abbr}</span><span class="val">${getMod(stats[a.key])}</span></div>`).join('')}
+                                    </div>
+                                </div>
+                                <div class="block">
+                                    <div class="block-title">Владения</div>
+                                    <div class="info-row"><span class="label">Языки</span>${isEdit ? `<input class="edit-field" id="edit-languages" value="${d.languages}">` : `<span class="value">${d.languages || '—'}</span>`}</div>
+                                    <div class="info-row"><span class="label">Инструменты/Оружие</span>${isEdit ? `<input class="edit-field" id="edit-proficiencies" value="${d.proficiencies}">` : `<span class="value">${d.proficiencies || '—'}</span>`}</div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="block">
+                                    <div class="block-title">Навыки</div>
+                                    <div class="skills-list">
+                                        ${SKILLS_LIST.map(s => {
+                                            const isExp = expertise.includes(s.id);
+                                            const isProf = skills.includes(s.id);
+                                            const cls = isExp ? 'expertise' : (isProf ? 'prof' : '');
+                                            const bonus = getSkillBonus(s.id, stats[s.stat], isProf, isExp);
+                                            return `<div class="skill-row ${cls}"><span class="skill-dot"></span><span class="name">${s.name}</span><span class="stat">${s.ruStat}</span><span class="bonus">${bonus}</span></div>`;
+                                        }).join('')}
+                                    </div>
                                 </div>
                             </div>
                         </div>
+                    </div>
 
-                        <!-- ПРАВАЯ КОЛОНКА: ЛИЧНОСТЬ -->
-                        <div>
-                            <!-- Идентичность -->
-                            <div class="block">
-                                <div class="block-title"><span>Идентичность</span></div>
-                                <div class="info-row">
-                                    <span class="label">Раса</span>
-                                    <span class="value">${data.race || '—'}${data.subrace ? ` (${data.subrace})` : ''}</span>
-                                </div>
-                                <div class="info-row">
-                                    <span class="label">Предыстория</span>
-                                    <span class="value">${data.backstory || '—'}</span>
-                                </div>
+                    <!-- ==================== ВКЛАДКА: ИНВЕНТАРЬ ==================== -->
+                    <div id="tab-inventory" class="tab-content">
+                        <div class="block">
+                            <div class="block-title">Инвентарь <span style="font-size:0.8rem; color:#fbbf24;">🥫 ${d.combat.caps} крышек</span></div>
+                            <div class="inventory-list" id="inventory-list">
+                                ${d.inventory.map((item, i) => `
+                                    <div class="inv-item">
+                                        <span class="name">${item.name}</span>
+                                        <span class="qty">x${item.qty || 1}</span>
+                                        ${isEdit ? `<button class="del-btn" onclick="removeItem(${i})">×</button>` : ''}
+                                    </div>
+                                `).join('')}
+                                ${d.inventory.length === 0 ? '<p style="color:var(--text-muted); text-align:center;">Пусто</p>' : ''}
                             </div>
+                            ${isEdit ? `<button class="inv-add-btn" onclick="addItem()">+ Добавить предмет</button>` : ''}
+                        </div>
+                    </div>
 
-                            <!-- Гештальт -->
-                            <div class="block">
-                                <div class="block-title"><span>Альтер-Эго</span></div>
-                                <div class="info-row">
-                                    <span class="label">Тип</span>
-                                    <span class="value">${data.gestalt || '—'}</span>
-                                </div>
-                                ${data.subclass ? `
-                                <div class="info-row">
-                                    <span class="label">Путь</span>
-                                    <span class="value">${data.subclass}</span>
-                                </div>` : ''}
-                                ${data.trauma ? `
-                                <div class="anchor-quote">"${data.trauma}"</div>
-                                ` : ''}
-                            </div>
-
-                            <!-- Черты -->
-                            ${data.trait ? `
-                            <div class="block">
-                                <div class="block-title"><span>Черта</span></div>
-                                <div class="tag-list">
-                                    <span class="tag">${data.trait}</span>
-                                </div>
-                            </div>
-                            ` : ''}
-
-                            <!-- Мастерство (теги навыков) -->
-                            ${(normalSkills.length + expertSkills.length) > 0 ? `
-                            <div class="block">
-                                <div class="block-title"><span>Мастерство</span></div>
-                                <div class="tag-list">
-                                    ${normalSkills.map(sid => {
-                                        const s = SKILLS_LIST.find(x => x.id === sid);
-                                        return s ? `<span class="tag">${s.name}</span>` : '';
-                                    }).join('')}
-                                    ${expertSkills.map(sid => {
-                                        const s = SKILLS_LIST.find(x => x.id === sid);
-                                        return s ? `<span class="tag expertise">★ ${s.name}</span>` : '';
-                                    }).join('')}
-                                </div>
-                            </div>
-                            ` : ''}
-
-                            <!-- Кнопка редактирования (только для владельца) -->
-                            <button class="edit-btn" onclick="alert('Редактор скоро появится!')">✎ Редактировать</button>
+                    <!-- ==================== ВКЛАДКА: ЗАМЕТКИ ==================== -->
+                    <div id="tab-notes" class="tab-content">
+                        <div class="block">
+                            <div class="block-title">Заметки</div>
+                            ${isEdit 
+                                ? `<textarea class="notes-area" id="edit-notes">${d.notes}</textarea>`
+                                : `<div style="white-space:pre-wrap; line-height:1.6;">${d.notes || '<em style="color:var(--text-muted);">Пока нет записей</em>'}</div>`
+                            }
                         </div>
                     </div>
                 </div>
             `;
 
             document.getElementById('character-view-container').innerHTML = html;
+        }
+
+        function switchTab(tab, btn) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById('tab-' + tab).classList.add('active');
+            btn.classList.add('active');
+        }
+
+        function toggleEdit() {
+            isEditing = !isEditing;
+            render();
+        }
+
+        function toggleGmMode() {
+            isGmMode = !isGmMode;
+            document.body.classList.toggle('gm-mode', isGmMode);
+            render();
+        }
+
+        function addItem() {
+            const name = prompt('Название предмета:');
+            if (!name) return;
+            const qty = parseInt(prompt('Количество:', '1')) || 1;
+            charData.checklist_data.inventory.push({ name, qty });
+            render();
+        }
+
+        function removeItem(idx) {
+            charData.checklist_data.inventory.splice(idx, 1);
+            render();
+        }
+
+        async function saveChanges() {
+            const d = charData.checklist_data;
+            if (document.getElementById('edit-hp')) d.combat.hp = parseInt(document.getElementById('edit-hp').value) || 10;
+            if (document.getElementById('edit-ac')) d.combat.ac = parseInt(document.getElementById('edit-ac').value) || 10;
+            if (document.getElementById('edit-caps')) d.combat.caps = parseInt(document.getElementById('edit-caps').value) || 0;
+            if (document.getElementById('edit-languages')) d.languages = document.getElementById('edit-languages').value;
+            if (document.getElementById('edit-proficiencies')) d.proficiencies = document.getElementById('edit-proficiencies').value;
+            if (document.getElementById('edit-notes')) d.notes = document.getElementById('edit-notes').value;
+
+            document.querySelectorAll('input[data-stat]').forEach(inp => {
+                const key = inp.getAttribute('data-stat');
+                d.stats[key] = parseInt(inp.value) || 10;
+            });
+
+            const { error } = await supabaseClient.from('characters').update({ checklist_data: d }).eq('id', charData.id);
+            if (error) {
+                alert('Ошибка сохранения: ' + error.message);
+            } else {
+                alert('Сохранено!');
+                isEditing = false;
+                render();
+            }
         }
     </script>
 </body>
