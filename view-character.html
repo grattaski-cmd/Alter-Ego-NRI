@@ -436,6 +436,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     d.abilities = Array.isArray(d.abilities) ? d.abilities : [];
     d.conditions = Array.isArray(d.conditions) ? d.conditions : [];
     d.inspiration = d.inspiration || false;
+    d.riskPoints = d.riskPoints || 0;
+    d.resourceCurrent = d.resourceCurrent || 0;
+    d.resourceMax = d.resourceMax || 0;
     if (typeof d.xp !== 'number') d.xp = 0;
     if (typeof d.level !== 'number') d.level = 1;
     if (typeof d.notes === 'string') d.notes = [{ title: 'Заметки', content: d.notes }];
@@ -484,23 +487,40 @@ function calculateAC() {
     const d = charData.checklist_data;
     const dexMod = getModNum(d.stats.dex);
     let ac = 10 + dexMod;
-    let sources = [];
+    let sources = ['10 + ЛОВ'];
 
-    // Экипированная броня из инвентаря
-    const equippedArmor = d.inventory.find(i => i.equipped && i.armorBonus);
+    const equippedArmor = d.inventory.find(i => i.equipped && (i.armorBase || i.armorBonus || i.armorType));
     if (equippedArmor) {
-        const bonus = parseInt(equippedArmor.armorBonus) || 0;
-        ac += bonus;
-        sources.push(`${equippedArmor.name} +${bonus}`);
+        const base = parseInt(equippedArmor.armorBase || equippedArmor.armorBonus) || 10;
+        const type = (equippedArmor.armorType || 'light').toLowerCase();
+        let armorAC = base;
+        if (type === 'light' || type === 'лёгкая' || type === 'легкая') {
+            armorAC = base + dexMod;
+        } else if (type === 'medium' || type === 'средняя') {
+            armorAC = base + Math.min(dexMod, 2);
+        } else if (type === 'heavy' || type === 'тяжёлая' || type === 'тяжелая') {
+            armorAC = base;
+        } else {
+            armorAC = base + dexMod;
+        }
+        ac = armorAC;
+        sources = [`${equippedArmor.name} (${type})`];
     }
 
-    // Экипированное оружие со щитом
-    const equippedWeapon = d.weapons.find(w => w.equipped && w.hasShield);
-    if (equippedWeapon) {
-        const shieldBonus = parseInt(equippedWeapon.shieldBonus) || 2;
+    const shieldItem = d.weapons.find(w => w.equipped && w.hasShield) || d.inventory.find(i => i.equipped && i.isShield);
+    if (shieldItem) {
+        const shieldBonus = parseInt(shieldItem.shieldBonus || 2);
         ac += shieldBonus;
         sources.push(`Щит +${shieldBonus}`);
     }
+
+    // Доп. бонусы от экипированных предметов
+    d.inventory.forEach(item => {
+        if (item.equipped && item.acBonus && !item.armorBase && !item.armorBonus) {
+            ac += parseInt(item.acBonus) || 0;
+            sources.push(`${item.name} +${item.acBonus}`);
+        }
+    });
 
     return { ac, sources };
 }
@@ -720,6 +740,7 @@ function render() {
                     <button class="tab-btn ${currentTab === 'abilities' ? 'active' : ''}" data-tab="abilities" onclick="switchTab('abilities')">Приёмы</button>
                     <button class="tab-btn ${currentTab === 'notes' ? 'active' : ''}" data-tab="notes" onclick="switchTab('notes')">Заметки</button>
                     <button class="tab-btn ${currentTab === 'lore' ? 'active' : ''}" data-tab="lore" onclick="switchTab('lore')">Лор</button>
+                    <button class="tab-btn ${currentTab === 'gestalt' ? 'active' : ''}" data-tab="gestalt" onclick="switchTab('gestalt')">Гештальт</button>
                     ${isOwner ? `<button class="chip-btn gm-toggle-btn" id="gmToggleBtn" onclick="toggleGMMode()">🔍 Режим Мастера</button>` : ''}
                 </div>
             </div>
@@ -798,14 +819,26 @@ function render() {
                                         ${isOwner
                                             ? `<div class="inv-name-input" contenteditable="true" data-idx="${i}" data-field="name" onblur="updateItemFieldDiv(this)">${escapeHtml(item.name)}</div>
                                                <div class="inv-props-input" contenteditable="true" data-idx="${i}" data-field="properties" onblur="updateItemFieldDiv(this)">${escapeHtml(item.properties)}</div>
-                                               ${isOwner ? `<div style="font-size: 0.65rem; color: var(--text-muted); margin-top: 2px;">Бонус КД: <input type="number" value="${item.armorBonus || 0}" onchange="updateItemBonus(${i}, this.value)" style="width: 40px; background: transparent; border: 1px solid var(--border); border-radius: 3px; color: var(--text); font-size: 0.65rem; padding: 1px 3px; text-align: center;"></div>` : ''}`
+                                               ${isOwner ? `<div style="font-size: 0.65rem; color: var(--text-muted); margin-top: 2px; display:flex; gap:0.4rem; flex-wrap:wrap; align-items:center;">
+    <span>Тип брони:</span>
+    <select onchange="updateItemField(${i}, 'armorType', this.value)" style="background:var(--bg-nav); border:1px solid var(--border); color:var(--text); border-radius:3px; font-size:0.65rem; padding:1px 3px;">
+        <option value="">—</option>
+        <option value="light" ${(item.armorType||'')==='light'?'selected':''}>Лёгкая</option>
+        <option value="medium" ${(item.armorType||'')==='medium'?'selected':''}>Средняя</option>
+        <option value="heavy" ${(item.armorType||'')==='heavy'?'selected':''}>Тяжёлая</option>
+    </select>
+    <span>База КД:</span>
+    <input type="number" value="${item.armorBase || item.armorBonus || 0}" onchange="updateItemField(${i}, 'armorBase', this.value)" style="width:40px; background:transparent; border:1px solid var(--border); border-radius:3px; color:var(--text); font-size:0.65rem; padding:1px 3px; text-align:center;">
+</div>` : ''}`
                                             : `<div style="font-size:0.85rem; font-weight:500;">${item.name}</div><div style="font-size:0.7rem; color:var(--text-muted); font-style:italic;">${item.properties}</div>`}
                                     </div>
                                     <div class="inv-controls-row">
                                         <div class="inv-qty-controls">
                                             ${isOwner ? `<button onclick="adjustQty(${i}, -1)">−</button><input type="number" class="inv-qty-input" value="${item.qty}" onchange="setQty(${i}, this.value)"><button onclick="adjustQty(${i}, 1)">+</button>` : `<div style="color:var(--accent); font-weight:600; font-size:0.85rem;">x${item.qty}</div>`}
                                         </div>
-                                        <div class="inv-weight">${((item.weight || 0) * (item.qty || 0)).toFixed(1)} кг</div>
+                                        <div class="inv-weight">
+    ${isOwner ? `<input type="number" step="0.1" value="${item.weight || 0}" onchange="updateItemWeight(${i}, this.value)" style="width:48px;background:transparent;border:1px solid var(--border);border-radius:3px;color:var(--text);text-align:right;font-size:0.7rem;padding:1px 2px;">` : ((item.weight || 0) * (item.qty || 0)).toFixed(1)} кг
+</div>
                                         ${isOwner ? `<button class="inv-del" onclick="removeItem(${i})">×</button>` : ''}
                                     </div>
                                 </div>
@@ -830,10 +863,13 @@ function render() {
                                         <div class="weapon-stats">
                                             <div class="weapon-stat"><div class="weapon-stat-label">Урон</div><div class="weapon-stat-value">${isOwner ? `<input type="text" value="${item.damage || '1d6'}" onchange="updateWeaponStat(${i}, 'damage', this.value)">` : (item.damage || '1d6')}</div></div>
                                             <div class="weapon-stat"><div class="weapon-stat-label">Тип</div><div class="weapon-stat-value">${isOwner ? `<input type="text" value="${item.damageType || 'рубящий'}" onchange="updateWeaponStat(${i}, 'damageType', this.value)">` : (item.damageType || 'рубящий')}</div></div>
-                                            <div class="weapon-stat"><div class="weapon-stat-label">Атака</div><div class="weapon-stat-value">${isOwner ? `<input type="text" value="${item.attackBonus || '+0'}" onchange="updateWeaponStat(${i}, 'attackBonus', this.value)">` : (item.attackBonus || '+0')}</div></div>
+                                            <div class="weapon-stat"><div class="weapon-stat-label">Хар-ка</div><div class="weapon-stat-value">${isOwner ? `<select onchange="updateWeaponStat(${i}, 'ability', this.value)" style="background:transparent;border:none;color:inherit;font-size:inherit;"><option value="str" ${(item.ability||'str')==='str'?'selected':''}>СИЛ</option><option value="dex" ${item.ability==='dex'?'selected':''}>ЛОВ</option><option value="finesse" ${item.ability==='finesse'?'selected':''}>Фин.</option></select>` : (item.ability || 'СИЛ')}</div></div>
+                                            <div class="weapon-stat"><div class="weapon-stat-label">Маг.</div><div class="weapon-stat-value">${isOwner ? `<input type="number" value="${item.magicBonus || 0}" onchange="updateWeaponStat(${i}, 'magicBonus', this.value)" style="width:30px;">` : (item.magicBonus || 0)}</div></div>
+                                            <div class="weapon-stat"><div class="weapon-stat-label">Атака</div><div class="weapon-stat-value" id="w-atk-${i}">—</div></div>
                                             <div class="weapon-stat"><div class="weapon-stat-label">Дальн.</div><div class="weapon-stat-value">${isOwner ? `<input type="text" value="${item.range || '5 фт.'}" onchange="updateWeaponStat(${i}, 'range', this.value)">` : (item.range || '5 фт.')}</div></div>
                                             <div class="weapon-stat"><div class="weapon-stat-label">Щит</div><div class="weapon-stat-value">${isOwner ? `<input type="number" value="${item.shieldBonus || 2}" onchange="updateWeaponStat(${i}, 'shieldBonus', this.value)" style="width: 30px;">` : (item.shieldBonus || 2)}</div></div>
                                         </div>
+                                        <div class="weapon-formula" style="font-size:0.65rem; color:var(--text-muted); margin-top:0.3rem;" id="w-formula-${i}"></div>
                                         ${item.hasShield ? `<div style="margin-top: 0.3rem;"><span class="shield-btn active">🛡️ Щит +${item.shieldBonus || 2} к КД</span></div>` : ''}
                                     </div>
                                     <div class="inv-controls-row">
@@ -942,10 +978,38 @@ function render() {
             <div id="tab-lore" class="tab-content ${currentTab === 'lore' ? 'active' : ''}">
                 ${renderLore()}
             </div>
+            <div id="tab-gestalt" class="tab-content ${currentTab === 'gestalt' ? 'active' : ''}">
+                ${renderGestaltRisk()}
+            </div>
         </div>
     `;
     document.getElementById('character-view-container').innerHTML = html;
     spawnAshParticles();
+    updateAllWeaponFormulas();
+}
+
+
+function updateAllWeaponFormulas() {
+    if (!charData) return;
+    const d = charData.checklist_data;
+    const prof = getProficiencyBonus(d.level || 1);
+    d.weapons.forEach((item, i) => {
+        const abilityKey = item.ability || 'str';
+        let usedKey = abilityKey;
+        if (abilityKey === 'finesse') {
+            usedKey = getModNum(d.stats.dex) >= getModNum(d.stats.str) ? 'dex' : 'str';
+        }
+        const mod = getModNum(d.stats[usedKey] || 10);
+        const magic = parseInt(item.magicBonus || 0);
+        const attack = mod + prof + magic;
+        const atkStr = (attack >= 0 ? '+' : '') + attack;
+        const dmgMod = mod + magic;
+        const dmgStr = (item.damage || '1d6') + (dmgMod >= 0 ? '+' : '') + dmgMod;
+        const atkEl = document.getElementById('w-atk-' + i);
+        const formEl = document.getElementById('w-formula-' + i);
+        if (atkEl) atkEl.textContent = atkStr;
+        if (formEl) formEl.textContent = `Атака: ${atkStr} (${usedKey.toUpperCase()} ${mod>=0?'+':''}${mod} + маст +${prof}${magic?` + маг ${magic>=0?'+':''}${magic}`:''}) · Урон: ${dmgStr}`;
+    });
 }
 
 function escapeHtml(str) {
@@ -966,16 +1030,97 @@ function renderRichEditor(id, content, placeholder) {
     </div><div class="rich-content" id="${id}" contenteditable="true" data-placeholder="${placeholder}" onblur="onRichBlur('${id}')">${content}</div></div>`;
 }
 
+
+function renderGestaltRisk() {
+    const d = charData.checklist_data;
+    const g = (d.gestalt || '').toUpperCase();
+    const subclass = d.subclass || '';
+    const level = d.level || 1;
+    const risk = d.riskPoints || 0;
+    const resource = d.resourceCurrent || 0;
+    const resourceMax = d.resourceMax || getProficiencyBonus(level) + 1;
+
+    const riskData = {
+        'F': { name: 'Отзвук', resource: 'Воспоминания', effects: [
+            '1: помеха на спасброски Мудрости',
+            '2: скорость −10 фт + помеха на проверки Ловкости',
+            '3: в начале хода урон = уровню (психический)',
+            '4+: помеха на все атаки и спасброски до конца следующего хода'
+        ]},
+        'U': { name: 'Поглощение', resource: 'Узлы', effects: [
+            'Ур. 1: преимущество на Хар. связанные с привязанностью, помеха на МУД',
+            'Ур. 2–3: Связь начинает влиять на решения',
+            'Ур. 4–5: риск потери контроля / Разрыв Связи'
+        ]},
+        'E': { name: 'Поглощение / Срыв', resource: 'Эмоции', effects: [
+            'Сильные чувства усиливают и риск, и силу',
+            'На высоких уровнях — эмоциональный срыв'
+        ]},
+        'R': { name: 'Фрустрация', resource: 'Потенциал', effects: [
+            'Накапливается при нереализованных целях',
+            'Высокая фрустрация даёт бонусы, но риск срыва'
+        ]},
+        'M': { name: 'Диссоциация', resource: 'Весы (−3…+3)', effects: [
+            'Весы показывают внутренний раскол',
+            'Крайние значения: бонусы + риск потери контроля'
+        ]}
+    };
+
+    const info = riskData[g] || { name: 'Риск Гештальта', resource: 'Ресурс', effects: ['Выбери Гештальт в настройках'] };
+
+    let html = `<div class="block trauma-block">
+        <div class="block-title">А. Гештальт ${g || '—'} ${subclass ? '· ' + subclass : ''}</div>
+        <div style="display:flex; gap:1rem; flex-wrap:wrap; margin-bottom:1rem;">
+            <div style="flex:1; min-width:140px; background:rgba(0,0,0,0.2); padding:0.6rem; border-radius:8px;">
+                <div style="font-size:0.65rem; color:var(--text-muted); text-transform:uppercase;">Ресурс (${info.resource})</div>
+                <div style="font-size:1.4rem; font-weight:700; color:var(--accent);">${resource} / ${resourceMax}</div>
+                ${isOwner ? `<div style="margin-top:0.3rem;"><button class="stat-adj-btn" onclick="adjustResource(-1)">${ICONS.arrowDown}</button> <button class="stat-adj-btn" onclick="adjustResource(1)">${ICONS.arrowUp}</button></div>` : ''}
+            </div>
+            <div style="flex:1; min-width:140px; background:rgba(0,0,0,0.2); padding:0.6rem; border-radius:8px;">
+                <div style="font-size:0.65rem; color:var(--text-muted); text-transform:uppercase;">${info.name}</div>
+                <div style="font-size:1.4rem; font-weight:700; color:#e06c75;">${risk}</div>
+                ${isOwner ? `<div style="margin-top:0.3rem;"><button class="stat-adj-btn" onclick="adjustRisk(-1)">${ICONS.arrowDown}</button> <button class="stat-adj-btn" onclick="adjustRisk(1)">${ICONS.arrowUp}</button></div>` : ''}
+            </div>
+        </div>
+        <div style="font-size:0.85rem; color:var(--text); margin-bottom:0.6rem;"><strong>Эффекты риска:</strong></div>
+        <ul style="margin:0; padding-left:1.2rem; color:var(--text-muted); font-size:0.8rem; line-height:1.5;">
+            ${info.effects.map(e => `<li>${e}</li>`).join('')}
+        </ul>
+        ${g ? `<div style="margin-top:1rem;"><a href="class-geshtalt-${g.toLowerCase()}.html" target="_blank" style="color:var(--accent); font-size:0.85rem;">→ Полное описание класса ${g}</a></div>` : ''}
+    </div>`;
+
+    if (d.trauma) {
+        html += `<div class="block"><div class="block-title">Якорь / Травма</div><p style="font-style:italic; margin:0;">"${d.trauma}"</p></div>`;
+    }
+
+    return html;
+}
+
+function adjustResource(delta) {
+    const d = charData.checklist_data;
+    const max = d.resourceMax || getProficiencyBonus(d.level || 1) + 1;
+    d.resourceCurrent = Math.max(0, Math.min(max, (d.resourceCurrent || 0) + delta));
+    saveToDb(); render();
+}
+function adjustRisk(delta) {
+    const d = charData.checklist_data;
+    d.riskPoints = Math.max(0, (d.riskPoints || 0) + delta);
+    saveToDb(); render();
+}
+
 function renderLore() {
     const d = charData.checklist_data;
     let html = '';
-    if (loreData.race) html += `<div class="lore-assistant-card"><h4>${loreData.race.title || d.race}</h4><p>${loreData.race.description || ''}</p>${d.subrace && loreData.race.subraces?.[d.subrace] ? `<div class="lore-sub"><strong>${d.subrace}</strong><span>${loreData.race.subraces[d.subrace]}</span></div>` : ''}</div>`;
-    else if (d.race && gameData.races[d.race]) html += `<div class="lore-assistant-card"><h4>${d.race}</h4><p>${gameData.races[d.race].bonus}</p></div>`;
-    if (loreData.gestalt) html += `<div class="lore-assistant-card"><h4>${loreData.gestalt.title || d.gestalt}</h4><p>${loreData.gestalt.description || ''}</p>${d.subclass && loreData.gestalt.subclasses?.[d.subclass] ? `<div class="lore-sub"><strong>${d.subclass}</strong><span>${loreData.gestalt.subclasses[d.subclass]}</span></div>` : ''}</div>`;
-    else if (d.gestalt && gameData.gestalts[d.gestalt]) html += `<div class="lore-assistant-card"><h4>${gameData.gestalts[d.gestalt].label}</h4><p>Нет подробного описания.</p></div>`;
-    if (d.backstory && gameData.backgrounds[d.backstory]) html += `<div class="lore-assistant-card"><h4>Предыстория: ${d.backstory}</h4><p>${gameData.backgrounds[d.backstory]}</p></div>`;
-    if (d.trait && gameData.traits[d.trait]) html += `<div class="lore-assistant-card"><h4>Черта: ${d.trait}</h4><p>${gameData.traits[d.trait]}</p></div>`;
-    return html || '<p style="text-align:center; color:var(--text-muted); padding:2rem;">Нет данных.</p>';
+    const raceLink = d.race ? `<a href="${d.race.toLowerCase().replace(/\s+/g, '-')}.html" target="_blank" style="color:var(--accent); font-size:0.8rem;">→ Страница расы</a>` : '';
+    if (loreData.race) html += `<div class="lore-assistant-card"><h4>${loreData.race.title || d.race}</h4><p>${loreData.race.description || ''}</p>${d.subrace && loreData.race.subraces?.[d.subrace] ? `<div class="lore-sub"><strong>${d.subrace}</strong><span>${loreData.race.subraces[d.subrace]}</span></div>` : ''} ${raceLink}</div>`;
+    else if (d.race) html += `<div class="lore-assistant-card"><h4>${d.race}${d.subrace ? ' · ' + d.subrace : ''}</h4><p>${gameData.races?.[d.race]?.bonus || 'Подробное описание на странице расы.'}</p>${raceLink}</div>`;
+    if (d.gestalt) {
+        const g = d.gestalt.toUpperCase();
+        html += `<div class="lore-assistant-card"><h4>А. Гештальт ${g}${d.subclass ? ' · ' + d.subclass : ''}</h4><p>Искусственный дух на данных души. Сила из незакрытого цикла.</p><a href="class-geshtalt-${g.toLowerCase()}.html" target="_blank" style="color:var(--accent);">→ Полное описание класса</a></div>`;
+    }
+    if (d.backstory) html += `<div class="lore-assistant-card"><h4>Предыстория: ${d.backstory}</h4><p>${gameData.backgrounds?.[d.backstory] || ''}</p></div>`;
+    if (d.trait) html += `<div class="lore-assistant-card"><h4>Черта: ${d.trait}</h4><p>${gameData.traits?.[d.trait] || ''}</p></div>`;
+    return html || '<p style="text-align:center; color:var(--text-muted); padding:2rem;">Заполни расу и Гештальт в настройках.</p>';
 }
 
 async function saveToDb() { if (isOwner) await supabaseClient.from('characters').update({ checklist_data: charData.checklist_data, name: charData.name }).eq('id', charData.id); }
@@ -1009,8 +1154,21 @@ function damageHp() {
             remaining -= tempDamage;
         }
         d.combat.hp = Math.max(0, d.combat.hp - remaining);
-        saveToDb(); render();
+        saveToDb();
+        render();
+        setTimeout(updateHpBarVisual, 30);
     });
+}
+function updateHpBarVisual() {
+    const d = charData.checklist_data;
+    const fill = document.querySelector('.hp-bar-fill');
+    if (!fill || !d.maxHp) return;
+    const percent = Math.min(100, Math.max(0, (d.combat.hp / d.maxHp) * 100));
+    fill.style.width = percent + '%';
+    fill.classList.remove('hp-fill-high', 'hp-fill-mid', 'hp-fill-low');
+    if (percent < 25) fill.classList.add('hp-fill-low');
+    else if (percent < 50) fill.classList.add('hp-fill-mid');
+    else fill.classList.add('hp-fill-high');
 }
 function healHp() {
     showConfirmModal('Лечение', 'Сколько HP восстановить?', '1', (val) => {
@@ -1045,6 +1203,16 @@ function addItem() { const name = document.getElementById('new-item-name').value
 function adjustQty(idx, delta) { charData.checklist_data.inventory[idx].qty = Math.max(0, charData.checklist_data.inventory[idx].qty + delta); saveToDb(); render(); }
 function setQty(idx, value) { charData.checklist_data.inventory[idx].qty = Math.max(0, parseInt(value) || 0); saveToDb(); render(); }
 function toggleEquip(idx) { charData.checklist_data.inventory[idx].equipped = !charData.checklist_data.inventory[idx].equipped; saveToDb(); render(); }
+
+function updateItemField(idx, field, value) {
+    const item = charData.checklist_data.inventory[idx];
+    if (!item) return;
+    if (field === 'armorBase' || field === 'armorBonus') item[field] = parseInt(value) || 0;
+    else item[field] = value;
+    saveToDb();
+    render();
+}
+
 function updateItemBonus(idx, value) { charData.checklist_data.inventory[idx].armorBonus = parseInt(value) || 0; saveToDb(); render(); }
 
 function updateItemFieldDiv(el) {
@@ -1100,6 +1268,23 @@ function updateComponentFieldDiv(el) {
     charData.checklist_data.components[idx][field] = value;
     saveToDb();
 }
+
+function updateItemWeight(idx, value) {
+    charData.checklist_data.inventory[idx].weight = parseFloat(value) || 0;
+    saveToDb();
+    render();
+}
+function updateWeaponWeight(idx, value) {
+    charData.checklist_data.weapons[idx].weight = parseFloat(value) || 0;
+    saveToDb();
+    render();
+}
+function updateComponentWeight(idx, value) {
+    charData.checklist_data.components[idx].weight = parseFloat(value) || 0;
+    saveToDb();
+    render();
+}
+
 function removeComponent(idx) { showActionConfirm('Удалить компонент?', () => { charData.checklist_data.components.splice(idx, 1); saveToDb(); render(); }); }
 
 function addAbility() {
@@ -1130,14 +1315,29 @@ function closeLinkModal() {
 function insertLink() {
     const text = document.getElementById('linkText').value.trim();
     const url = document.getElementById('linkUrl').value.trim();
-    if (!url) { closeLinkModal(); return; }
+    if (!url || !currentRichEditor) { closeLinkModal(); return; }
     const editor = document.getElementById(currentRichEditor);
-    if (editor) {
-        editor.focus();
-        const linkHtml = `<a href="${url}" target="_blank">${text || url}</a>`;
-        document.execCommand('insertHTML', false, linkHtml);
-        onRichBlur(currentRichEditor);
+    if (!editor) { closeLinkModal(); return; }
+    editor.focus();
+    const sel = window.getSelection();
+    let range = (sel.rangeCount > 0) ? sel.getRangeAt(0) : null;
+    if (!range || !editor.contains(range.commonAncestorContainer)) {
+        range = document.createRange();
+        range.selectNodeContents(editor);
+        range.collapse(false);
     }
+    const a = document.createElement('a');
+    a.href = url;
+    a.target = '_blank';
+    a.textContent = text || url;
+    a.style.color = 'var(--accent)';
+    range.deleteContents();
+    range.insertNode(a);
+    range.setStartAfter(a);
+    range.collapse(true);
+    sel.removeAllRanges();
+    sel.addRange(range);
+    onRichBlur(currentRichEditor);
     closeLinkModal();
 }
 
@@ -1180,9 +1380,27 @@ async function changeXp(sign) {
             msg += `<small>Не забудьте добавить хиты и способности</small>`;
         }
         showToast(msg);
+        showLevelUpOverlay(newLevel);
     } else if (newLevel < oldLevel) {
         showToast(`⚠️ Уровень понижен до ${newLevel}<small>Опыт был уменьшен</small>`);
     }
+}
+function showLevelUpOverlay(level) {
+    const existing = document.getElementById('levelup-overlay');
+    if (existing) existing.remove();
+    const overlay = document.createElement('div');
+    overlay.id = 'levelup-overlay';
+    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.82);z-index:10002;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);';
+    overlay.innerHTML = `
+        <div style="text-align:center;color:var(--text);max-width:320px;padding:1.5rem;">
+            <img src="levelup-badge.jpg" alt="Level Up" style="width:160px;height:160px;border-radius:50%;border:3px solid var(--accent);box-shadow:0 0 40px var(--accent-glow);object-fit:cover;">
+            <h2 style="font-family:var(--font-heading);color:var(--accent);margin:1rem 0 0.4rem;font-size:1.6rem;">Уровень ${level}!</h2>
+            <p style="color:var(--text-muted);font-size:0.9rem;">Бонус мастерства: +${getProficiencyBonus(level)}</p>
+            <button onclick="document.getElementById('levelup-overlay').remove()" style="margin-top:1.2rem;background:var(--accent);color:#fff;border:none;padding:0.55rem 1.4rem;border-radius:8px;cursor:pointer;font-weight:600;">Продолжить</button>
+        </div>
+    `;
+    document.body.appendChild(overlay);
+    setTimeout(() => { const el = document.getElementById('levelup-overlay'); if (el) el.remove(); }, 8000);
 }
 
 function showToast(html) {
