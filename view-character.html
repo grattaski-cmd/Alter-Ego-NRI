@@ -20,7 +20,7 @@
         .char-top-bar {
             background: var(--bg-card); border: 1px solid var(--border);
             border-radius: var(--radius); padding: 0.8rem 1rem;
-            margin-bottom: 1rem; display: flex; flex-direction: column; gap: 0.7rem;
+            margin-bottom: 1rem; display: flex; flex-direction: column; gap: 0.6rem;
         }
 
         .char-profile-row {
@@ -54,17 +54,17 @@
         }
 
         /* ============================================================
-           БОЕВАЯ ПАНЕЛЬ (5 ЯЧЕЕК)
+           БОЕВАЯ ПАНЕЛЬ (4 ЯЧЕЙКИ — БЕЗ HP)
            ============================================================ */
         .combat-stats-row {
-            display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.3rem;
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.3rem;
             padding-top: 0.6rem; border-top: 1px solid var(--border);
         }
 
         .stat-mini-box {
             display: flex; flex-direction: column; align-items: center; justify-content: center;
             background: rgba(0,0,0,0.2); border-radius: 8px;
-            padding: 0.3rem 0.15rem; position: relative; overflow: hidden;
+            padding: 0.35rem 0.15rem; position: relative; overflow: hidden;
             min-width: 0;
         }
         .stat-mini-label { font-size: 0.5rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); margin-bottom: 0.1rem; z-index: 1; white-space: nowrap; }
@@ -72,16 +72,42 @@
         .stat-adj-btn { background: transparent; border: none; color: var(--text-muted); cursor: pointer; font-size: 0.75rem; padding: 0 0.1rem; opacity: 0.5; z-index: 1; line-height: 1; }
         .stat-adj-btn:hover { opacity: 1; color: var(--accent); }
 
-        /* HP */
-        .stat-mini-box.hp .stat-mini-value { color: #e06c75; }
-        .hp-numbers { font-size: 0.95rem; font-weight: 700; cursor: pointer; transition: opacity 0.2s; }
-        .hp-numbers:hover { opacity: 0.8; }
-        .hp-numbers span { font-size: 0.65rem; font-weight: 500; opacity: 0.6; }
+        .stat-mini-box input { width: 30px; text-align: center; background: transparent; border: none; color: inherit; font-weight: 700; font-size: 0.9rem; font-family: inherit; padding: 0; }
 
-        .hp-bar-bg { position: absolute; bottom: 0; left: 0; right: 0; height: 4px; background: rgba(224, 108, 117, 0.15); z-index: 0; overflow: hidden; }
+        /* Точки-маркеры в палитре сайта */
+        .stat-dot { width: 4px; height: 4px; border-radius: 50%; margin-bottom: 0.15rem; }
+        .stat-mini-box.ac .stat-dot { background: #8ba8d4; }
+        .stat-mini-box.init .stat-dot { background: #d4a5c9; }
+        .stat-mini-box.spd .stat-dot { background: #88c0c9; }
+        .stat-mini-box.caps .stat-dot { background: #d4c095; }
+
+        /* ============================================================
+           HP-БАР (КАК XP)
+           ============================================================ */
+        .hp-row {
+            display: flex; align-items: center; gap: 0.5rem;
+            padding: 0.45rem 0.6rem; background: rgba(0,0,0,0.15);
+            border-radius: 8px; margin-top: 0.5rem;
+        }
+
+        .hp-badge {
+            font-family: var(--font-heading);
+            font-size: 0.75rem; color: var(--accent); font-weight: 700;
+            min-width: 34px; text-align: center;
+            background: var(--accent-glow); padding: 0.15rem 0.3rem;
+            border-radius: 4px; flex-shrink: 0;
+            letter-spacing: 0.05em;
+        }
+
+        .hp-bar-wrapper { flex-grow: 1; min-width: 0; }
+        .hp-bar-bg {
+            height: 6px; background: rgba(180, 138, 217, 0.15);
+            border-radius: 3px; overflow: hidden; margin-bottom: 2px;
+            position: relative;
+        }
         .hp-bar-fill {
-            height: 100%; transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-            border-radius: 0 2px 2px 0; position: relative; overflow: hidden;
+            height: 100%; border-radius: 3px; transition: width 0.5s ease;
+            position: relative; overflow: hidden;
         }
         .hp-bar-fill::after {
             content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
@@ -94,21 +120,40 @@
             100% { background-position: -200% 50%; }
         }
 
-        .hp-fill-high { background: linear-gradient(90deg, #98c379, #b8e08c); box-shadow: 0 0 8px rgba(152, 195, 121, 0.6); }
-        .hp-fill-mid { background: linear-gradient(90deg, #e5c07b, #f0d090); box-shadow: 0 0 8px rgba(229, 192, 123, 0.6); }
-        .hp-fill-low { background: linear-gradient(90deg, #e06c75, #ff8a95); box-shadow: 0 0 12px rgba(224, 108, 117, 0.8); animation: hpPulse 1.5s ease-in-out infinite; }
+        /* Палитра HP: только фиолетовые оттенки */
+        .hp-fill-high { background: linear-gradient(90deg, var(--accent), #d4a5f0); box-shadow: 0 0 8px rgba(180, 138, 217, 0.5); }
+        .hp-fill-mid { background: linear-gradient(90deg, #8b6bb0, #a87fd0); box-shadow: 0 0 8px rgba(139, 107, 176, 0.5); }
+        .hp-fill-low { background: linear-gradient(90deg, #5a4a70, #7a6a90); box-shadow: 0 0 12px rgba(139, 107, 176, 0.6); animation: hpPulse 1.8s ease-in-out infinite; }
         @keyframes hpPulse {
-            0%, 100% { box-shadow: 0 0 8px rgba(224, 108, 117, 0.5); }
-            50% { box-shadow: 0 0 22px rgba(224, 108, 117, 1); }
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
         }
 
-        .stat-mini-box.ac .stat-mini-value { color: #98c379; }
-        .stat-mini-box.init .stat-mini-value { color: var(--accent); }
-        .stat-mini-box.spd .stat-mini-value { color: #61afef; }
-        .stat-mini-box.caps .stat-mini-value { color: #e5c07b; }
+        .hp-text {
+            font-size: 0.6rem; color: var(--text-muted);
+            display: flex; justify-content: space-between;
+        }
+        .hp-text .hp-current { color: var(--text); font-weight: 600; }
+        .hp-text .hp-max { opacity: 0.6; }
+        .hp-text .hp-label { color: var(--accent); }
+
+        .hp-buttons { display: flex; gap: 0.2rem; flex-shrink: 0; }
+        .hp-buttons button {
+            background: transparent; border: 1px solid var(--border); color: var(--text-muted);
+            width: 22px; height: 22px; border-radius: 4px; cursor: pointer;
+            font-size: 0.85rem; display: flex; align-items: center; justify-content: center;
+            transition: all 0.2s; font-family: inherit; line-height: 1; padding: 0;
+        }
+        .hp-buttons button:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-glow); }
+
+        .hp-numbers-trigger {
+            cursor: pointer; display: inline-flex; align-items: center; gap: 0.15rem;
+            padding: 0.05rem 0.2rem; border-radius: 3px; transition: background 0.2s;
+        }
+        .hp-numbers-trigger:hover { background: rgba(180, 138, 217, 0.15); }
 
         /* ============================================================
-           ПОЛОСА ОПЫТА
+           XP-БАР
            ============================================================ */
         .xp-row {
             display: flex; align-items: center; gap: 0.5rem;
@@ -236,12 +281,20 @@
         .checkmark:after { content: ""; position: absolute; display: none; left: 6px; top: 2px; width: 5px; height: 10px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
         .custom-checkbox input:checked ~ .checkmark:after { display: block; }
         
+        /* АВТО-РАСТУЩИЕ CONTENTEDITABLE ПОЛЯ */
         .inv-info { flex: 1 1 120px; display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
-        .inv-name-input, .inv-props-input { background: transparent; border: 1px solid transparent; color: var(--text); font-family: inherit; padding: 2px 4px; border-radius: 3px; width: 100%; resize: none; overflow: hidden; word-break: break-word; line-height: 1.3; }
+        .inv-name-input, .inv-props-input {
+            background: transparent; border: 1px solid transparent; color: var(--text);
+            font-family: inherit; padding: 2px 4px; border-radius: 3px; width: 100%;
+            white-space: pre-wrap; word-break: break-word; line-height: 1.3;
+            min-height: 1.3em; outline: none; cursor: text;
+        }
         .inv-name-input { font-size: 0.85rem; font-weight: 500; }
-        .inv-props-input { font-size: 0.7rem; color: var(--text-muted); font-style: italic; }
+        .inv-props-input { font-size: 0.7rem; color: var(--text-muted); font-style: italic; min-height: 1.1em; }
         .inv-name-input:hover, .inv-props-input:hover { border-color: var(--border); }
-        .inv-name-input:focus, .inv-props-input:focus { outline: none; border-color: var(--accent); background: rgba(0,0,0,0.15); }
+        .inv-name-input:focus, .inv-props-input:focus { border-color: var(--accent); background: rgba(0,0,0,0.15); }
+        .inv-name-input:empty::before { content: 'Название'; color: var(--text-muted); opacity: 0.5; }
+        .inv-props-input:empty::before { content: 'Свойства...'; color: var(--text-muted); opacity: 0.5; }
         
         .inv-controls-row { display: flex; align-items: center; gap: 0.5rem; flex-shrink: 0; margin-left: auto; }
         .inv-qty-controls { display: flex; align-items: center; gap: 0.2rem; }
@@ -301,8 +354,8 @@
         }
         .modal-field textarea { min-height: 60px; resize: vertical; }
         .modal-save { background: var(--accent); color: #fff; border: none; padding: 0.6rem; border-radius: 6px; cursor: pointer; font-weight: 600; width: 100%; font-size: 0.9rem; }
-        .modal-save.danger { background: #c97b7b; }
-        .modal-save.danger:hover { background: #b86969; }
+        .modal-save.danger { background: #7a4a6a; }
+        .modal-save.danger:hover { background: #8a5a7a; }
 
         .xp-buttons { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
         .xp-buttons .modal-save { margin-top: 0; }
@@ -553,48 +606,62 @@
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2" style="flex-shrink:0;"><polyline points="9 18 15 12 9 6"/></svg>
                         </div>
 
-                        <!-- БОЕВАЯ ПАНЕЛЬ (5 ЯЧЕЕК) -->
+                        <!-- БОЕВАЯ ПАНЕЛЬ (4 ЯЧЕЙКИ) -->
                         <div class="combat-stats-row">
-                            <div class="stat-mini-box hp">
-                                <div class="stat-mini-label">Хиты</div>
-                                <div class="stat-mini-value">
-                                    ${isOwner ? `<button class="stat-adj-btn" onclick="damageHp()">−</button>` : ''}
-                                    <span class="hp-numbers" onclick="${isOwner ? 'setHpDirect()' : ''}">${d.combat.hp}<span>/${d.maxHp}</span></span>
-                                    ${isOwner ? `<button class="stat-adj-btn" onclick="healHp()">+</button>` : ''}
-                                </div>
-                                <div class="hp-bar-bg"><div class="hp-bar-fill ${hpClass}" style="width: ${hpPercent}%"></div></div>
-                            </div>
                             <div class="stat-mini-box ac">
+                                <div class="stat-dot"></div>
                                 <div class="stat-mini-label">Броня</div>
                                 <div class="stat-mini-value">
                                     ${isOwner ? `<button class="stat-adj-btn" onclick="adjustCombat('ac', -1)">−</button>` : ''}
-                                    ${isOwner ? `<input type="number" value="${d.combat.ac}" onchange="setCombat('ac', this.value)" style="width:30px;text-align:center;background:transparent;border:none;color:inherit;font-weight:700;font-size:0.9rem;font-family:inherit;padding:0;">` : d.combat.ac}
+                                    ${isOwner ? `<input type="number" value="${d.combat.ac}" onchange="setCombat('ac', this.value)">` : d.combat.ac}
                                     ${isOwner ? `<button class="stat-adj-btn" onclick="adjustCombat('ac', 1)">+</button>` : ''}
                                 </div>
                             </div>
                             <div class="stat-mini-box init">
+                                <div class="stat-dot"></div>
                                 <div class="stat-mini-label">Иниц.</div>
                                 <div class="stat-mini-value">${initiative}</div>
                             </div>
                             <div class="stat-mini-box spd">
+                                <div class="stat-dot"></div>
                                 <div class="stat-mini-label">Скорость</div>
                                 <div class="stat-mini-value">
                                     ${isOwner ? `<button class="stat-adj-btn" onclick="adjustSpeed(-5)">−</button>` : ''}
-                                    ${isOwner ? `<input type="number" value="${d.speed}" onchange="setSpeed(this.value)" style="width:30px;text-align:center;background:transparent;border:none;color:inherit;font-weight:700;font-size:0.9rem;font-family:inherit;padding:0;">` : d.speed}
+                                    ${isOwner ? `<input type="number" value="${d.speed}" onchange="setSpeed(this.value)">` : d.speed}
                                     ${isOwner ? `<button class="stat-adj-btn" onclick="adjustSpeed(5)">+</button>` : ''}
                                 </div>
                             </div>
                             <div class="stat-mini-box caps">
+                                <div class="stat-dot"></div>
                                 <div class="stat-mini-label">Крышки</div>
                                 <div class="stat-mini-value">
                                     ${isOwner ? `<button class="stat-adj-btn" onclick="adjustCombat('caps', -10)">−</button>` : ''}
-                                    ${isOwner ? `<input type="number" value="${d.combat.caps}" onchange="setCombat('caps', this.value)" style="width:36px;text-align:center;background:transparent;border:none;color:inherit;font-weight:700;font-size:0.9rem;font-family:inherit;padding:0;">` : d.combat.caps}
+                                    ${isOwner ? `<input type="number" value="${d.combat.caps}" onchange="setCombat('caps', this.value)">` : d.combat.caps}
                                     ${isOwner ? `<button class="stat-adj-btn" onclick="adjustCombat('caps', 10)">+</button>` : ''}
                                 </div>
                             </div>
                         </div>
 
-                        <!-- ПОЛОСА ОПЫТА -->
+                        <!-- HP-БАР -->
+                        <div class="hp-row">
+                            <div class="hp-badge">HP</div>
+                            <div class="hp-bar-wrapper">
+                                <div class="hp-bar-bg"><div class="hp-bar-fill ${hpClass}" style="width: ${hpPercent}%"></div></div>
+                                <div class="hp-text">
+                                    <span class="hp-numbers-trigger" onclick="${isOwner ? 'setHpDirect()' : ''}">
+                                        <span class="hp-current">${d.combat.hp}</span>
+                                        <span class="hp-max">/ ${d.maxHp}</span>
+                                    </span>
+                                    <span class="hp-label">${hpPercent < 25 ? '⚠ Критично' : (hpPercent < 50 ? 'Ранен' : 'Здоровье')}</span>
+                                </div>
+                            </div>
+                            ${isOwner ? `<div class="hp-buttons">
+                                <button onclick="damageHp()" title="Получить урон">−</button>
+                                <button onclick="healHp()" title="Исцелиться">+</button>
+                            </div>` : ''}
+                        </div>
+
+                        <!-- XP-БАР -->
                         <div class="xp-row">
                             <div class="xp-level-badge">${level}</div>
                             <div class="xp-bar-wrapper">
@@ -658,7 +725,10 @@
                                     <div class="inv-item ${item.equipped ? 'equipped' : ''} ${item.qty === 0 ? 'zero-qty' : ''}">
                                         ${isOwner ? `<label class="custom-checkbox"><input type="checkbox" ${item.equipped ? 'checked' : ''} onchange="toggleEquip(${i})"><span class="checkmark"></span></label>` : ''}
                                         <div class="inv-info">
-                                            ${isOwner ? `<textarea class="inv-name-input" rows="1" oninput="this.style.height = ''; this.style.height = this.scrollHeight + 'px'" onchange="updateItemField(${i}, 'name', this.value)" placeholder="Название">${item.name}</textarea><textarea class="inv-props-input" rows="1" oninput="this.style.height = ''; this.style.height = this.scrollHeight + 'px'" onchange="updateItemField(${i}, 'properties', this.value)" placeholder="Свойства...">${item.properties}</textarea>` : `<div style="font-size:0.85rem; font-weight:500;">${item.name}</div><div style="font-size:0.7rem; color:var(--text-muted); font-style:italic;">${item.properties}</div>`}
+                                            ${isOwner 
+                                                ? `<div class="inv-name-input" contenteditable="true" data-idx="${i}" data-field="name" onblur="updateItemFieldDiv(this)">${escapeHtml(item.name)}</div>
+                                                   <div class="inv-props-input" contenteditable="true" data-idx="${i}" data-field="properties" onblur="updateItemFieldDiv(this)">${escapeHtml(item.properties)}</div>`
+                                                : `<div style="font-size:0.85rem; font-weight:500;">${item.name}</div><div style="font-size:0.7rem; color:var(--text-muted); font-style:italic;">${item.properties}</div>`}
                                         </div>
                                         <div class="inv-controls-row">
                                             <div class="inv-qty-controls">
@@ -707,13 +777,11 @@
                 </div>
             `;
             document.getElementById('character-view-container').innerHTML = html;
-            
-            setTimeout(() => {
-                document.querySelectorAll('textarea.inv-name-input, textarea.inv-props-input').forEach(ta => {
-                    ta.style.height = 'auto';
-                    ta.style.height = ta.scrollHeight + 'px';
-                });
-            }, 10);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         }
 
         function renderRichEditor(id, content, placeholder) {
@@ -736,13 +804,12 @@
 
         async function saveToDb() { if (isOwner) await supabaseClient.from('characters').update({ checklist_data: charData.checklist_data, name: charData.name }).eq('id', charData.id); }
         
-        // БОЕВАЯ ПАНЕЛЬ
         function adjustCombat(key, delta) { charData.checklist_data.combat[key] = Math.max(0, (parseInt(charData.checklist_data.combat[key]) || 0) + delta); saveToDb(); render(); }
         function setCombat(key, value) { charData.checklist_data.combat[key] = Math.max(0, parseInt(value) || 0); saveToDb(); }
         function adjustSpeed(delta) { charData.checklist_data.speed = Math.max(0, (parseInt(charData.checklist_data.speed) || 0) + delta); saveToDb(); render(); }
         function setSpeed(value) { charData.checklist_data.speed = Math.max(0, parseInt(value) || 0); saveToDb(); }
 
-        // HP СПЕЦИАЛЬНЫЕ
+        // HP
         function damageHp() {
             const amount = parseInt(prompt('Сколько урона?', '1'));
             if (!amount || amount <= 0) return;
@@ -775,7 +842,17 @@
         function adjustQty(idx, delta) { charData.checklist_data.inventory[idx].qty = Math.max(0, charData.checklist_data.inventory[idx].qty + delta); saveToDb(); render(); }
         function setQty(idx, value) { charData.checklist_data.inventory[idx].qty = Math.max(0, parseInt(value) || 0); saveToDb(); }
         function toggleEquip(idx) { charData.checklist_data.inventory[idx].equipped = !charData.checklist_data.inventory[idx].equipped; saveToDb(); render(); }
-        function updateItemField(idx, field, value) { charData.checklist_data.inventory[idx][field] = value; saveToDb(); }
+        
+        // Contenteditable обработчик для инвентаря
+        function updateItemFieldDiv(el) {
+            const idx = parseInt(el.dataset.idx);
+            const field = el.dataset.field;
+            const value = el.innerText.replace(/\n$/, '');
+            charData.checklist_data.inventory[idx][field] = value;
+            saveToDb();
+            // Обновляем вес если изменили количество (не поле), но обновим для аккуратности
+        }
+        
         function removeItem(idx) { if (confirm('Удалить?')) { charData.checklist_data.inventory.splice(idx, 1); saveToDb(); render(); } }
         function updateNoteTitle(idx, value) { charData.checklist_data.notes[idx].title = value; saveToDb(); }
         function fmt(id, command) { document.getElementById(id).focus(); document.execCommand(command, false, null); }
