@@ -19,8 +19,8 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 
 /* ═══ ШАПКА ═══ */
 .char-top-bar { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.8rem 1rem; margin-bottom: 1rem; display: flex; flex-direction: column; gap: 0.6rem; }
-.char-profile-row { display: flex; align-items: center; gap: 0.8rem; cursor: pointer; transition: opacity 0.2s; }
-.char-profile-row:hover { opacity: 0.8; }
+.char-profile-row { display: flex; align-items: center; gap: 0.8rem; cursor: default; transition: opacity 0.2s; }
+.char-profile-row:hover { opacity: 1; }
 .avatar-small { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, rgba(180,138,217,0.2), rgba(180,138,217,0.05)); border: 2px solid var(--accent); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .avatar-small svg { width: 22px; height: 22px; stroke: var(--accent); fill: none; stroke-width: 1.5; }
 .name-block { flex-grow: 1; min-width: 0; }
@@ -393,8 +393,19 @@ body.edit-mode .edit-only { display: flex !important; }
 <button class="nav-toggle" id="navToggle" aria-label="Меню"><span></span><span></span><span></span></button>
 <div class="nav-links" id="navLinks">
 <a href="index.html">Главная</a>
-<a href="profile.html">Профиль</a>
-<a href="profile.html" id="desktopProfileBtn" style="visibility: visible;">Назад</a>
+<a href="races.html">Расы</a>
+<a href="alt-gestalt.html">А. Гештальт</a>
+<a href="true-gestalt.html">И. Гештальт</a>
+<a href="classes.html">Классы</a>
+<a href="lore.html">Лор</a>
+<a href="traits.html">Черты</a>
+<a href="Backstories.html">Предыстории</a>
+<a href="alternative.html">Отыгрыш</a>
+<div class="lang-switch" aria-label="Language">
+<a href="index.html" class="active">RU</a>
+<a href="en/index.html">EN</a>
+</div>
+<a href="profile.html" id="desktopProfileBtn">Профиль</a>
 <button class="auth-btn" id="authBtn">Выйти</button>
 </div>
 </nav>
@@ -1005,7 +1016,7 @@ function render() {
     
     const html = `<div class="sheet-container">
         <div class="char-top-bar">
-            <div class="char-profile-row" ${isEdit ? 'onclick="openSettings()"' : ''} style="${isEdit ? '' : 'cursor:default;'}">
+            <div class="char-profile-row">
                 <div class="avatar-small"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
                 <div class="radar-mini" onclick="event.stopPropagation(); openRadarModal()">${radarSvg}</div>
                 <div class="name-block">
@@ -1014,6 +1025,7 @@ function render() {
                 </div>
                 <div class="header-actions">
                     ${isOwner ? `<button class="icon-btn" id="editToggleBtn" onclick="toggleEditMode()" title="Режим редактора">${ICONS.edit}</button>` : ''}
+                    ${isOwner ? `<button class="icon-btn" onclick="openSettings()" title="Настройки персонажа"><svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>` : ''}
                     ${isOwner ? `<button class="icon-btn" onclick="openSortModal()" title="Порядок вкладок">${ICONS.sort}</button>` : ''}
                 </div>
             </div>
@@ -1582,14 +1594,16 @@ function adjustRisk(d) {
 function renderRichEditor(id, content, placeholder) {
     return `<div class="rich-editor">
         <div class="rich-toolbar">
-            <button onclick="fmt('${id}', 'bold')" title="Жирный"><b>B</b></button>
-            <button onclick="fmt('${id}', 'italic')" title="Курсив"><i>I</i></button>
-            <button onclick="fmt('${id}', 'underline')" title="Подчёркнутый"><u>U</u></button>
+            <button type="button" onmousedown="event.preventDefault(); fmt('${id}', 'bold')" title="Жирный"><b>B</b></button>
+            <button type="button" onmousedown="event.preventDefault(); fmt('${id}', 'italic')" title="Курсив"><i>I</i></button>
+            <button type="button" onmousedown="event.preventDefault(); fmt('${id}', 'underline')" title="Подчёркнутый"><u>U</u></button>
+            <button type="button" onmousedown="event.preventDefault(); fmt('${id}', 'strikeThrough')" title="Зачёркнутый"><s>S</s></button>
             <div class="sep"></div>
-            <button onclick="fmt('${id}', 'insertUnorderedList')" title="Список">•</button>
-            <button onclick="fmt('${id}', 'insertOrderedList')" title="Нумерация">1.</button>
+            <button type="button" onmousedown="event.preventDefault(); fmt('${id}', 'insertUnorderedList')" title="Маркированный список">•</button>
+            <button type="button" onmousedown="event.preventDefault(); fmt('${id}', 'insertOrderedList')" title="Нумерованный список">1.</button>
             <div class="sep"></div>
-            <button onclick="openLinkModal('${id}')" title="Ссылка">${ICONS.link}</button>
+            <button type="button" onmousedown="event.preventDefault(); openLinkModal('${id}')" title="Ссылка">${ICONS.link}</button>
+            <button type="button" onmousedown="event.preventDefault(); fmt('${id}', 'removeFormat')" title="Очистить форматирование">✕</button>
         </div>
         <div class="rich-content" id="${id}" contenteditable="true" data-placeholder="${placeholder}" onblur="onRichBlur('${id}')">${content || ''}</div>
     </div>`;
@@ -1599,7 +1613,13 @@ function fmt(id, command) {
     const el = document.getElementById(id);
     if (!el) return;
     el.focus();
-    document.execCommand(command, false, null);
+    try {
+        document.execCommand(command, false, null);
+    } catch (e) {
+        console.warn('execCommand failed', command, e);
+    }
+    // Trigger save on format change
+    onRichBlur(id);
 }
 function onRichBlur(id) {
     const el = document.getElementById(id);
@@ -2278,6 +2298,15 @@ function rollWeaponDamage(idx) {
         detail = `${mod + magic}`;
     }
     showRollToast(`Урон: ${w.name}`, detail, total, false, false);
+}
+
+
+function toggleInspiration() {
+    if (!isOwner) return;
+    const d = charData.checklist_data;
+    d.inspiration = !d.inspiration;
+    saveToDb();
+    render();
 }
 
 // ═══════════════════════════════════════════════════════════════════
