@@ -1,1049 +1,665 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Лист персонажа — Альтер-Эго</title>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Лист персонажа — Альтер-Эго</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-    <style>
-        body, html { overflow-x: hidden; width: 100%; }
-        *, *::before, *::after { box-sizing: border-box; }
-        
-        .sheet-container { max-width: 1000px; margin: 0 auto; padding-bottom: 3rem; width: 100%; }
+<style>
+body, html { overflow-x: hidden; width: 100%; }
+*, *::before, *::after { box-sizing: border-box; }
 
-        /* ============================================================
-           ШАПКА
-           ============================================================ */
-        .char-top-bar {
-            background: var(--bg-card); border: 1px solid var(--border);
-            border-radius: var(--radius); padding: 0.8rem 1rem;
-            margin-bottom: 1rem; display: flex; flex-direction: column; gap: 0.6rem;
-        }
+.sheet-container { max-width: 1000px; margin: 0 auto; padding-bottom: 3rem; width: 100%; }
 
-        .char-profile-row {
-            display: flex; align-items: center; gap: 0.8rem;
-            cursor: pointer; transition: opacity 0.2s;
-        }
-        .char-profile-row:hover { opacity: 0.8; }
+/* ШАПКА */
+.char-top-bar { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.8rem 1rem; margin-bottom: 1rem; display: flex; flex-direction: column; gap: 0.6rem; }
+.char-profile-row { display: flex; align-items: center; gap: 0.8rem; cursor: pointer; transition: opacity 0.2s; }
+.char-profile-row:hover { opacity: 0.8; }
+.avatar-small { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, rgba(180, 138, 217, 0.2), rgba(180, 138, 217, 0.05)); border: 2px solid var(--accent); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.avatar-small svg { width: 22px; height: 22px; stroke: var(--accent); fill: none; stroke-width: 1.5; }
+.name-block { flex-grow: 1; min-width: 0; }
+.name-block h2 { font-family: var(--font-heading); font-size: 1rem; color: var(--text); margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 0.4rem; }
+.level-badge { font-size: 0.62rem; font-weight: 600; padding: 0.1rem 0.4rem; background: var(--accent); color: #fff; border-radius: 8px; letter-spacing: 0.03em; text-transform: uppercase; }
+.name-block span { font-size: 0.7rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
 
-        .avatar-small {
-            width: 44px; height: 44px; border-radius: 50%;
-            background: linear-gradient(135deg, rgba(180, 138, 217, 0.2), rgba(180, 138, 217, 0.05));
-            border: 2px solid var(--accent);
-            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-        }
-        .avatar-small svg { width: 22px; height: 22px; stroke: var(--accent); fill: none; stroke-width: 1.5; }
+/* БОЕВАЯ ПАНЕЛЬ */
+.combat-stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.3rem; padding-top: 0.6rem; border-top: 1px solid var(--border); }
+.stat-mini-box { display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(0,0,0,0.2); border-radius: 8px; padding: 0.35rem 0.15rem; position: relative; overflow: hidden; min-width: 0; }
+.stat-mini-label { font-size: 0.5rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); margin-bottom: 0.1rem; z-index: 1; white-space: nowrap; }
+.stat-mini-value { font-size: 0.9rem; font-weight: 700; color: var(--text); z-index: 1; display: flex; align-items: center; gap: 0.1rem; white-space: nowrap; }
+.stat-adj-btn { background: transparent; border: none; color: var(--text-muted); cursor: pointer; font-size: 0.75rem; padding: 0 0.1rem; opacity: 0.5; z-index: 1; line-height: 1; }
+.stat-adj-btn:hover { opacity: 1; color: var(--accent); }
+.stat-mini-box input { width: 30px; text-align: center; background: transparent; border: none; color: inherit; font-weight: 700; font-size: 0.9rem; font-family: inherit; padding: 0; }
+.stat-dot { width: 4px; height: 4px; border-radius: 50%; margin-bottom: 0.15rem; }
+.stat-mini-box.ac .stat-dot { background: #8ba8d4; }
+.stat-mini-box.init .stat-dot { background: #d4a5c9; }
+.stat-mini-box.spd .stat-dot { background: #88c0c9; }
+.stat-mini-box.caps .stat-dot { background: #d4c095; }
 
-        .name-block { flex-grow: 1; min-width: 0; }
-        .name-block h2 {
-            font-family: var(--font-heading); font-size: 1rem; color: var(--text);
-            margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-            display: flex; align-items: center; gap: 0.4rem;
-        }
-        .level-badge {
-            font-size: 0.62rem; font-weight: 600; padding: 0.1rem 0.4rem;
-            background: var(--accent); color: #fff; border-radius: 8px;
-            letter-spacing: 0.03em; text-transform: uppercase;
-        }
-        .name-block span {
-            font-size: 0.7rem; color: var(--text-muted);
-            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block;
-        }
+/* HP-БАР */
+.hp-row { display: flex; align-items: center; gap: 0.5rem; padding: 0.45rem 0.6rem; background: rgba(0,0,0,0.15); border-radius: 8px; margin-top: 0.5rem; }
+.hp-badge { font-family: var(--font-heading); font-size: 0.75rem; color: var(--accent); font-weight: 700; min-width: 34px; text-align: center; background: var(--accent-glow); padding: 0.15rem 0.3rem; border-radius: 4px; flex-shrink: 0; letter-spacing: 0.05em; }
+.hp-bar-wrapper { flex-grow: 1; min-width: 0; }
+.hp-bar-bg { height: 8px; background: rgba(0, 0, 0, 0.3); border-radius: 4px; overflow: visible; position: relative; box-shadow: inset 0 1px 3px rgba(0,0,0,0.4); margin-bottom: 2px; }
+body.light .hp-bar-bg { background: rgba(0, 0, 0, 0.08); }
+.hp-bar-fill { height: 100%; border-radius: 4px; transition: width 0.6s cubic-bezier(0.25, 1, 0.5, 1), background 0.5s ease, box-shadow 0.5s ease; position: relative; overflow: visible; background-image: linear-gradient(90deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0.1) 100%), url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.3'/%3E%3C/svg%3E"); background-blend-mode: screen; filter: url(#ash-edge); }
+.hp-fill-high { background-color: var(--accent); box-shadow: 0 0 8px var(--accent-glow), inset 0 0 5px rgba(255,255,255,0.3); }
+.hp-fill-mid { background-color: #8b6bb0; box-shadow: 0 0 6px rgba(139, 107, 176, 0.4); }
+.hp-fill-low { background-color: #c44d2a; background-image: linear-gradient(90deg, rgba(90, 42, 26, 0.8), rgba(196, 77, 42, 0.9)); box-shadow: 0 0 10px rgba(196, 77, 42, 0.6), inset 0 0 8px rgba(255, 100, 50, 0.4); animation: smolder 2s ease-in-out infinite alternate; }
+@keyframes smolder { 0% { filter: url(#ash-edge) brightness(1) drop-shadow(0 0 2px rgba(255,100,50,0.4)); } 100% { filter: url(#ash-edge) brightness(1.2) drop-shadow(0 0 6px rgba(255,100,50,0.8)); } }
+.ash-particle { position: absolute; background: rgba(255, 255, 255, 0.8); border-radius: 50%; pointer-events: none; animation: float-ash 3s infinite linear; }
+.hp-fill-low .ash-particle { background: rgba(255, 150, 100, 0.9); box-shadow: 0 0 4px rgba(255, 100, 50, 0.8); }
+@keyframes float-ash { 0% { transform: translateY(0) translateX(0) scale(0.5); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-15px) translateX(8px) scale(1); opacity: 0; } }
+.hp-text { font-size: 0.6rem; color: var(--text-muted); display: flex; justify-content: space-between; }
+.hp-text .hp-current { color: var(--text); font-weight: 600; }
+.hp-text .hp-max { opacity: 0.6; }
+.hp-text .hp-label { color: var(--accent); }
+.hp-buttons { display: flex; gap: 0.2rem; flex-shrink: 0; }
+.hp-buttons button { background: transparent; border: 1px solid var(--border); color: var(--text-muted); width: 22px; height: 22px; border-radius: 4px; cursor: pointer; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; transition: all 0.2s; font-family: inherit; line-height: 1; padding: 0; }
+.hp-buttons button:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-glow); }
+.hp-numbers-trigger { cursor: pointer; display: inline-flex; align-items: center; gap: 0.15rem; padding: 0.05rem 0.2rem; border-radius: 3px; transition: background 0.2s; }
+.hp-numbers-trigger:hover { background: rgba(180, 138, 217, 0.15); }
 
-        /* ============================================================
-           БОЕВАЯ ПАНЕЛЬ (4 ЯЧЕЙКИ — БЕЗ HP)
-           ============================================================ */
-        .combat-stats-row {
-            display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.3rem;
-            padding-top: 0.6rem; border-top: 1px solid var(--border);
-        }
+/* XP-БАР */
+.xp-row { display: flex; align-items: center; gap: 0.5rem; padding: 0.45rem 0.6rem; background: rgba(0,0,0,0.15); border-radius: 8px; }
+.xp-level-badge { font-family: var(--font-heading); font-size: 0.85rem; color: var(--accent); font-weight: 700; min-width: 34px; text-align: center; background: var(--accent-glow); padding: 0.15rem 0.3rem; border-radius: 4px; flex-shrink: 0; }
+.xp-bar-wrapper { flex-grow: 1; min-width: 0; }
+.xp-bar-bg { height: 6px; background: rgba(180, 138, 217, 0.15); border-radius: 3px; overflow: hidden; margin-bottom: 2px; position: relative; }
+.xp-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), #d4a5f0); border-radius: 3px; transition: width 0.5s ease; box-shadow: 0 0 8px rgba(180, 138, 217, 0.5); position: relative; overflow: hidden; }
+.xp-text { font-size: 0.6rem; color: var(--text-muted); display: flex; justify-content: space-between; }
+.xp-text .prof-bonus { color: var(--accent); }
+.xp-add-btn { background: var(--accent); color: #fff; border: none; padding: 0.25rem 0.55rem; border-radius: 6px; cursor: pointer; font-size: 0.7rem; font-weight: 600; flex-shrink: 0; transition: all 0.2s; font-family: var(--font-body); }
+.xp-add-btn:hover { background: #9d6bb5; }
 
-        .stat-mini-box {
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            background: rgba(0,0,0,0.2); border-radius: 8px;
-            padding: 0.35rem 0.15rem; position: relative; overflow: hidden;
-            min-width: 0;
-        }
-        .stat-mini-label { font-size: 0.5rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); margin-bottom: 0.1rem; z-index: 1; white-space: nowrap; }
-        .stat-mini-value { font-size: 0.9rem; font-weight: 700; color: var(--text); z-index: 1; display: flex; align-items: center; gap: 0.1rem; white-space: nowrap; }
-        .stat-adj-btn { background: transparent; border: none; color: var(--text-muted); cursor: pointer; font-size: 0.75rem; padding: 0 0.1rem; opacity: 0.5; z-index: 1; line-height: 1; }
-        .stat-adj-btn:hover { opacity: 1; color: var(--accent); }
+/* ВКЛАДКИ */
+.tabs-wrapper { width: 100%; overflow-x: auto; margin-bottom: 1rem; border-bottom: 1px solid var(--border); -ms-overflow-style: none; scrollbar-width: none; }
+.tabs-wrapper::-webkit-scrollbar { display: none; }
+.tabs { display: flex; gap: 0.2rem; min-width: max-content; padding-bottom: 1px; align-items: center; }
+.tab-btn { background: transparent; border: none; padding: 0.7rem 0.8rem; color: var(--text-muted); font-weight: 500; font-size: 0.85rem; cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; font-family: var(--font-body); }
+.tab-btn:hover { color: var(--text); }
+.tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+.tab-content { display: none; animation: fadeIn 0.3s ease; width: 100%; }
+.tab-content.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-        .stat-mini-box input { width: 30px; text-align: center; background: transparent; border: none; color: inherit; font-weight: 700; font-size: 0.9rem; font-family: inherit; padding: 0; }
+/* БЛОКИ */
+.block { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; margin-bottom: 1rem; width: 100%; }
+.block-title { font-family: var(--font-heading); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); margin-bottom: 0.8rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+.sheet-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: start; width: 100%; }
+@media (max-width: 800px) { .sheet-grid-2 { grid-template-columns: 1fr; } }
 
-        /* Точки-маркеры в палитре сайта */
-        .stat-dot { width: 4px; height: 4px; border-radius: 50%; margin-bottom: 0.15rem; }
-        .stat-mini-box.ac .stat-dot { background: #8ba8d4; }
-        .stat-mini-box.init .stat-dot { background: #d4a5c9; }
-        .stat-mini-box.spd .stat-dot { background: #88c0c9; }
-        .stat-mini-box.caps .stat-dot { background: #d4c095; }
+.abilities-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; }
+.ability-card { background: rgba(0,0,0,0.15); border: 1px solid var(--border); border-radius: 6px; padding: 0.4rem; text-align: center; }
+.ability-card .abbr { font-size: 0.55rem; text-transform: uppercase; color: var(--text-muted); }
+.ability-card .score { font-size: 1.2rem; font-weight: 600; color: var(--text); line-height: 1.1; }
+.ability-card .mod { font-size: 0.7rem; color: var(--accent); font-weight: 500; }
+.ability-card input { width: 100%; text-align: center; font-size: 1.2rem; font-weight: 600; background: transparent; border: none; color: var(--text); font-family: inherit; padding: 0; }
 
-        /* ============================================================
-           HP-БАР (КАК XP)
-           ============================================================ */
-        .hp-row {
-            display: flex; align-items: center; gap: 0.5rem;
-            padding: 0.45rem 0.6rem; background: rgba(0,0,0,0.15);
-            border-radius: 8px; margin-top: 0.5rem;
-        }
+/* НАВЫКИ + ТУЛТИПЫ */
+.skills-list { display: flex; flex-direction: column; gap: 1px; }
+.skill-row { display: grid; grid-template-columns: 12px 1fr auto auto; gap: 0.4rem; align-items: center; padding: 0.3rem; font-size: 0.8rem; border-radius: 4px; cursor: pointer; position: relative; }
+.skill-row:hover { background: rgba(180, 138, 217, 0.06); }
+.skill-dot { width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--text-muted); opacity: 0.3; }
+.skill-row.prof .skill-dot { background: var(--accent); border-color: var(--accent); opacity: 1; }
+.skill-row.expertise .skill-dot { background: #e5c07b; border-color: #e5c07b; opacity: 1; }
+.skill-row .name { color: var(--text); }
+.skill-row.prof .name { font-weight: 500; }
+.skill-row.expertise .name { font-weight: 500; color: #e5c07b; }
+.skill-row .stat { font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase; }
+.skill-row .bonus { font-weight: 600; min-width: 24px; text-align: right; font-size: 0.75rem; }
+.skill-row.prof .bonus { color: var(--accent); }
+.skill-row.expertise .bonus { color: #e5c07b; }
 
-        .hp-badge {
-            font-family: var(--font-heading);
-            font-size: 0.75rem; color: var(--accent); font-weight: 700;
-            min-width: 34px; text-align: center;
-            background: var(--accent-glow); padding: 0.15rem 0.3rem;
-            border-radius: 4px; flex-shrink: 0;
-            letter-spacing: 0.05em;
-        }
+.skill-row::after { content: attr(data-formula); position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%) translateY(5px); background: var(--bg-card); border: 1px solid var(--accent); color: var(--text); padding: 4px 10px; border-radius: 8px; font-size: 0.7rem; font-family: var(--font-body); white-space: nowrap; opacity: 0; pointer-events: none; transition: all 0.2s ease; z-index: 100; box-shadow: 0 4px 12px rgba(0,0,0,0.5); backdrop-filter: blur(8px); }
+.skill-row:hover::after { opacity: 1; transform: translateX(-50%) translateY(-5px); }
 
-        .hp-bar-wrapper { flex-grow: 1; min-width: 0; }
-        .hp-bar-bg {
-            height: 6px; background: rgba(180, 138, 217, 0.15);
-            border-radius: 3px; overflow: hidden; margin-bottom: 2px;
-            position: relative;
-        }
-        .hp-bar-fill {
-            height: 100%; border-radius: 3px; transition: width 0.5s ease;
-            position: relative; overflow: hidden;
-        }
-        .hp-bar-fill::after {
-            content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
-            background-size: 200% 100%;
-            animation: shine 2.5s linear infinite;
-        }
-        @keyframes shine {
-            0% { background-position: 200% 50%; }
-            100% { background-position: -200% 50%; }
-        }
+/* РЕЖИМ МАСТЕРА */
+.gm-only { display: none !important; }
+body.gm-mode .gm-only { display: block !important; }
+body.gm-mode .skill-row::after { position: static; transform: none; opacity: 1; background: transparent; border: none; box-shadow: none; color: var(--text-muted); font-size: 0.65rem; padding: 0; margin-top: 2px; white-space: normal; text-align: right; display: block; backdrop-filter: none; grid-column: 1 / -1; }
+body.gm-mode .skill-row:hover::after { transform: none; }
+body.gm-mode .skill-row { grid-template-columns: 12px 1fr auto auto; }
 
-        /* Палитра HP: только фиолетовые оттенки */
-        .hp-fill-high { background: linear-gradient(90deg, var(--accent), #d4a5f0); box-shadow: 0 0 8px rgba(180, 138, 217, 0.5); }
-        .hp-fill-mid { background: linear-gradient(90deg, #8b6bb0, #a87fd0); box-shadow: 0 0 8px rgba(139, 107, 176, 0.5); }
-        .hp-fill-low { background: linear-gradient(90deg, #5a4a70, #7a6a90); box-shadow: 0 0 12px rgba(139, 107, 176, 0.6); animation: hpPulse 1.8s ease-in-out infinite; }
-        @keyframes hpPulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.6; }
-        }
+.gm-toggle-btn { background: rgba(224, 108, 117, 0.1); border: 1px solid rgba(224, 108, 117, 0.3); color: #e06c75; margin-left: auto; }
+.gm-toggle-btn:hover { background: rgba(224, 108, 117, 0.2); }
+body.gm-mode .gm-toggle-btn { background: #e06c75; color: #fff; border-color: #e06c75; box-shadow: 0 0 15px rgba(224, 108, 117, 0.3); }
 
-        .hp-text {
-            font-size: 0.6rem; color: var(--text-muted);
-            display: flex; justify-content: space-between;
-        }
-        .hp-text .hp-current { color: var(--text); font-weight: 600; }
-        .hp-text .hp-max { opacity: 0.6; }
-        .hp-text .hp-label { color: var(--accent); }
+/* ТРАВМА */
+.trauma-block { background: linear-gradient(135deg, rgba(180, 138, 217, 0.08) 0%, rgba(0,0,0,0.2) 100%); border: 1px solid rgba(180, 138, 217, 0.3); position: relative; overflow: hidden; }
+.trauma-block::before { content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 100%; background: var(--accent); box-shadow: 0 0 8px var(--accent-glow); }
+.trauma-block .block-title { color: var(--accent); border-bottom-color: rgba(180, 138, 217, 0.3); }
 
-        .hp-buttons { display: flex; gap: 0.2rem; flex-shrink: 0; }
-        .hp-buttons button {
-            background: transparent; border: 1px solid var(--border); color: var(--text-muted);
-            width: 22px; height: 22px; border-radius: 4px; cursor: pointer;
-            font-size: 0.85rem; display: flex; align-items: center; justify-content: center;
-            transition: all 0.2s; font-family: inherit; line-height: 1; padding: 0;
-        }
-        .hp-buttons button:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-glow); }
+/* ЧИПЫ */
+.chip-group { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; }
+.chip-btn { background: var(--bg-nav); border: 1px solid var(--border); color: var(--text-muted); padding: 0.3rem 0.6rem; border-radius: 15px; font-size: 0.75rem; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 0.2rem; }
+.chip-btn:hover { border-color: var(--accent); color: var(--text); }
+.chip-btn.active { background: var(--accent-glow); border-color: var(--accent); color: var(--accent); font-weight: 500; }
+.chip-btn.add-btn { border-style: dashed; padding: 0.3rem 0.5rem; font-size: 0.7rem; }
+.chip-btn .remove-x { margin-left: 0.1rem; opacity: 0.4; font-size: 0.8rem; }
 
-        .hp-numbers-trigger {
-            cursor: pointer; display: inline-flex; align-items: center; gap: 0.15rem;
-            padding: 0.05rem 0.2rem; border-radius: 3px; transition: background 0.2s;
-        }
-        .hp-numbers-trigger:hover { background: rgba(180, 138, 217, 0.15); }
+/* ИНВЕНТАРЬ */
+.inv-stats { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.8rem; padding: 0.4rem 0.6rem; background: rgba(0,0,0,0.15); border-radius: 5px; }
+.inv-stats .val { color: var(--accent); font-weight: 500; }
+.inv-stats .overload { color: #e06c75 !important; }
+.inv-item { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.6rem; padding: 0.6rem; background: rgba(0,0,0,0.1); border-radius: 6px; margin-bottom: 0.5rem; width: 100%; border-left: 2px solid transparent; }
+.inv-item.equipped { background: rgba(180, 138, 217, 0.08); border-left-color: var(--accent); }
+.inv-item.zero-qty .inv-name-input { opacity: 0.4; text-decoration: line-through; }
+.custom-checkbox { position: relative; display: inline-block; width: 20px; height: 20px; flex-shrink: 0; cursor: pointer; margin-top: 2px; }
+.custom-checkbox input { opacity: 0; width: 0; height: 0; }
+.checkmark { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: transparent; border: 2px solid var(--border); border-radius: 4px; transition: all 0.2s; }
+.custom-checkbox:hover .checkmark { border-color: var(--accent); }
+.custom-checkbox input:checked ~ .checkmark { background: var(--accent); border-color: var(--accent); }
+.checkmark:after { content: ""; position: absolute; display: none; left: 6px; top: 2px; width: 5px; height: 10px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.custom-checkbox input:checked ~ .checkmark:after { display: block; }
+.inv-info { flex: 1 1 120px; display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
+.inv-name-input, .inv-props-input { background: transparent; border: 1px solid transparent; color: var(--text); font-family: inherit; padding: 2px 4px; border-radius: 3px; width: 100%; white-space: pre-wrap; word-break: break-word; line-height: 1.3; min-height: 1.3em; outline: none; cursor: text; }
+.inv-name-input { font-size: 0.85rem; font-weight: 500; }
+.inv-props-input { font-size: 0.7rem; color: var(--text-muted); font-style: italic; min-height: 1.1em; }
+.inv-name-input:hover, .inv-props-input:hover { border-color: var(--border); }
+.inv-name-input:focus, .inv-props-input:focus { border-color: var(--accent); background: rgba(0,0,0,0.15); }
+.inv-name-input:empty::before { content: 'Название'; color: var(--text-muted); opacity: 0.5; }
+.inv-props-input:empty::before { content: 'Свойства...'; color: var(--text-muted); opacity: 0.5; }
+.inv-controls-row { display: flex; align-items: center; gap: 0.5rem; flex-shrink: 0; margin-left: auto; }
+.inv-qty-controls { display: flex; align-items: center; gap: 0.2rem; }
+.inv-qty-controls button { background: transparent; border: 1px solid var(--border); color: var(--text-muted); width: 24px; height: 24px; border-radius: 3px; cursor: pointer; font-size: 0.8rem; display: flex; align-items: center; justify-content: center; }
+.inv-qty-controls button:hover { border-color: var(--accent); color: var(--accent); }
+.inv-qty-input { width: 32px; text-align: center; background: var(--bg-nav); border: 1px solid var(--border); color: var(--text); border-radius: 3px; font-family: inherit; font-weight: 500; padding: 2px; font-size: 0.8rem; }
+.inv-weight { font-size: 0.7rem; color: var(--text-muted); min-width: 40px; text-align: right; }
+.inv-del { background: transparent; border: none; color: #e06c75; cursor: pointer; font-size: 1.1rem; padding: 0 0.2rem; opacity: 0.5; }
+.inv-del:hover { opacity: 1; }
+.add-item-row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 1rem; width: 100%; }
+.add-item-row input { flex: 1 1 100px; padding: 0.4rem 0.6rem; border-radius: 5px; border: 1px solid var(--border); background: var(--bg-nav); color: var(--text); font-family: inherit; font-size: 0.85rem; min-width: 0; }
+.add-item-row input[type="number"] { flex: 0 1 60px; }
+.add-item-row button { flex: 0 0 auto; background: var(--accent); color: #fff; border: none; padding: 0 1rem; border-radius: 5px; cursor: pointer; font-weight: 500; font-size: 1.2rem; }
 
-        /* ============================================================
-           XP-БАР
-           ============================================================ */
-        .xp-row {
-            display: flex; align-items: center; gap: 0.5rem;
-            padding: 0.45rem 0.6rem; background: rgba(0,0,0,0.15);
-            border-radius: 8px;
-        }
+/* РЕДАКТОР */
+.rich-editor { background: var(--bg-nav); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 0.8rem; overflow: hidden; width: 100%; }
+.rich-toolbar { display: flex; gap: 0.2rem; padding: 0.3rem 0.5rem; border-bottom: 1px solid var(--border); background: rgba(0,0,0,0.15); }
+.rich-toolbar button { background: transparent; border: none; color: var(--text-muted); width: 24px; height: 24px; border-radius: 4px; cursor: pointer; font-size: 0.8rem; }
+.rich-toolbar button:hover { background: rgba(180, 138, 217, 0.1); color: var(--accent); }
+.rich-toolbar .sep { width: 1px; background: var(--border); margin: 0 0.2rem; }
+.rich-content { min-height: 80px; padding: 0.6rem 0.8rem; color: var(--text); font-size: 0.85rem; line-height: 1.5; outline: none; word-break: break-word; }
+.rich-content:empty::before { content: attr(data-placeholder); color: var(--text-muted); opacity: 0.5; font-style: italic; }
+.notes-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+@media (min-width: 768px) { .notes-grid { grid-template-columns: 1fr 1fr; } }
+.note-block { display: flex; flex-direction: column; gap: 0.4rem; width: 100%; }
+.note-title { background: transparent; border: none; border-bottom: 1px solid var(--border); color: var(--accent); font-family: var(--font-heading); font-size: 0.9rem; padding: 0.3rem 0; font-weight: 600; width: 100%; }
+.note-title:focus { outline: none; border-bottom-color: var(--accent); }
 
-        .xp-level-badge {
-            font-family: var(--font-heading);
-            font-size: 0.85rem; color: var(--accent); font-weight: 700;
-            min-width: 34px; text-align: center;
-            background: var(--accent-glow); padding: 0.15rem 0.3rem;
-            border-radius: 4px; flex-shrink: 0;
-        }
+/* ЛОР */
+.lore-assistant-card { background: rgba(180, 138, 217, 0.04); border: 1px solid rgba(180, 138, 217, 0.15); border-radius: 8px; padding: 1rem; margin-bottom: 0.8rem; }
+.lore-assistant-card h4 { color: var(--accent); font-family: var(--font-heading); margin-bottom: 0.5rem; font-size: 0.95rem; }
+.lore-assistant-card p { color: var(--text); font-size: 0.85rem; line-height: 1.5; margin: 0; }
 
-        .xp-bar-wrapper { flex-grow: 1; min-width: 0; }
-        .xp-bar-bg {
-            height: 6px; background: rgba(180, 138, 217, 0.15);
-            border-radius: 3px; overflow: hidden; margin-bottom: 2px;
-            position: relative;
-        }
-        .xp-bar-fill {
-            height: 100%; background: linear-gradient(90deg, var(--accent), #d4a5f0);
-            border-radius: 3px; transition: width 0.5s ease;
-            box-shadow: 0 0 8px rgba(180, 138, 217, 0.5);
-            position: relative; overflow: hidden;
-        }
-        .xp-bar-fill::after {
-            content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
-            background-size: 200% 100%;
-            animation: shine 3s linear infinite;
-        }
-        .xp-text {
-            font-size: 0.6rem; color: var(--text-muted);
-            display: flex; justify-content: space-between;
-        }
-        .xp-text .prof-bonus { color: var(--accent); }
+/* МОДАЛКИ */
+.modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(5px); display: none; align-items: flex-start; justify-content: center; z-index: 9999; padding: 1rem; overflow-y: auto; }
+.modal-overlay.active { display: flex; }
+.modal-content { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); max-width: 400px; width: 100%; padding: 1.2rem; position: relative; box-shadow: 0 10px 40px rgba(0,0,0,0.8); margin-top: 1rem; margin-bottom: 2rem; }
+.modal-close { position: absolute; top: 0.5rem; right: 0.8rem; background: transparent; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; }
+.modal-content h2 { font-family: var(--font-heading); color: var(--accent); margin-bottom: 1rem; font-size: 1.1rem; text-align: center; }
+.modal-field { margin-bottom: 0.7rem; }
+.modal-field label { display: block; font-size: 0.7rem; color: var(--text-muted); margin-bottom: 0.2rem; text-transform: uppercase; }
+.modal-field input, .modal-field select, .modal-field textarea { width: 100%; padding: 0.5rem 0.6rem; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-nav); color: var(--text); font-family: var(--font-body); font-size: 0.85rem; }
+.modal-field textarea { min-height: 60px; resize: vertical; }
+.modal-save { background: var(--accent); color: #fff; border: none; padding: 0.6rem; border-radius: 6px; cursor: pointer; font-weight: 600; width: 100%; font-size: 0.9rem; }
+.modal-save.danger { background: #7a4a6a; }
+.modal-save.danger:hover { background: #8a5a7a; }
+.xp-buttons { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
+.xp-buttons .modal-save { margin-top: 0; }
 
-        .xp-add-btn {
-            background: var(--accent); color: #fff; border: none;
-            padding: 0.25rem 0.55rem; border-radius: 6px; cursor: pointer;
-            font-size: 0.7rem; font-weight: 600; flex-shrink: 0;
-            transition: all 0.2s; font-family: var(--font-body);
-        }
-        .xp-add-btn:hover { background: #9d6bb5; }
-
-        /* ============================================================
-           ВКЛАДКИ
-           ============================================================ */
-        <div class="tabs-wrapper">
-    <div class="tabs">
-        <button class="tab-btn ${currentTab === 'sheet' ? 'active' : ''}" data-tab="sheet" onclick="switchTab('sheet')">Лист</button>
-        <button class="tab-btn ${currentTab === 'inventory' ? 'active' : ''}" data-tab="inventory" onclick="switchTab('inventory')">Инвентарь</button>
-        <button class="tab-btn ${currentTab === 'personality' ? 'active' : ''}" data-tab="personality" onclick="switchTab('personality')">Личность</button>
-        <button class="tab-btn ${currentTab === 'notes' ? 'active' : ''}" data-tab="notes" onclick="switchTab('notes')">Заметки</button>
-        <button class="tab-btn ${currentTab === 'lore' ? 'active' : ''}" data-tab="lore" onclick="switchTab('lore')">Лор</button>
-        ${isOwner ? <button class="chip-btn gm-toggle-btn" id="gmToggleBtn" onclick="toggleGMMode()">🔍 Режим Мастера</button> : ''}
-    </div>
-</div>
-        
-        .tabs { display: flex; gap: 0.2rem; min-width: max-content; padding-bottom: 1px; }
-        .tab-btn {
-            background: transparent; border: none; padding: 0.7rem 0.8rem;
-            color: var(--text-muted); font-weight: 500; font-size: 0.85rem;
-            cursor: pointer; border-bottom: 2px solid transparent;
-            transition: all 0.2s; font-family: var(--font-body);
-        }
-        .tab-btn:hover { color: var(--text); }
-        .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
-        
-        .tab-content { display: none; animation: fadeIn 0.3s ease; width: 100%; }
-        .tab-content.active { display: block; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-
-        /* ============================================================
-           БЛОКИ
-           ============================================================ */
-        .block { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; margin-bottom: 1rem; width: 100%; }
-        .block-title { font-family: var(--font-heading); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); margin-bottom: 0.8rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
-
-        .sheet-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: start; width: 100%; }
-        @media (max-width: 800px) { .sheet-grid-2 { grid-template-columns: 1fr; } }
-
-        /* ХАРАКТЕРИСТИКИ */
-        .abilities-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; }
-        .ability-card { background: rgba(0,0,0,0.15); border: 1px solid var(--border); border-radius: 6px; padding: 0.4rem; text-align: center; }
-        .ability-card .abbr { font-size: 0.55rem; text-transform: uppercase; color: var(--text-muted); }
-        .ability-card .score { font-size: 1.2rem; font-weight: 600; color: var(--text); line-height: 1.1; }
-        .ability-card .mod { font-size: 0.7rem; color: var(--accent); font-weight: 500; }
-        .ability-card input { width: 100%; text-align: center; font-size: 1.2rem; font-weight: 600; background: transparent; border: none; color: var(--text); font-family: inherit; padding: 0; }
-
-        /* НАВЫКИ */
-        .skills-list { display: flex; flex-direction: column; gap: 1px; }
-        .skill-row { display: grid; grid-template-columns: 12px 1fr auto auto; gap: 0.4rem; align-items: center; padding: 0.3rem; font-size: 0.8rem; border-radius: 4px; cursor: pointer; }
-        .skill-row:hover { background: rgba(180, 138, 217, 0.06); }
-        .skill-dot { width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--text-muted); opacity: 0.3; }
-        .skill-row.prof .skill-dot { background: var(--accent); border-color: var(--accent); opacity: 1; }
-        .skill-row.expertise .skill-dot { background: #e5c07b; border-color: #e5c07b; opacity: 1; }
-        .skill-row .name { color: var(--text); }
-        .skill-row.prof .name { font-weight: 500; }
-        .skill-row.expertise .name { font-weight: 500; color: #e5c07b; }
-        .skill-row .stat { font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase; }
-        .skill-row .bonus { font-weight: 600; min-width: 24px; text-align: right; font-size: 0.75rem; }
-        .skill-row.prof .bonus { color: var(--accent); }
-        .skill-row.expertise .bonus { color: #e5c07b; }
-
-        /* ЧИПЫ */
-        .chip-group { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; }
-        .chip-btn { background: var(--bg-nav); border: 1px solid var(--border); color: var(--text-muted); padding: 0.3rem 0.6rem; border-radius: 15px; font-size: 0.75rem; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 0.2rem; }
-        .chip-btn:hover { border-color: var(--accent); color: var(--text); }
-        .chip-btn.active { background: var(--accent-glow); border-color: var(--accent); color: var(--accent); font-weight: 500; }
-        .chip-btn.add-btn { border-style: dashed; padding: 0.3rem 0.5rem; font-size: 0.7rem; }
-        .chip-btn .remove-x { margin-left: 0.1rem; opacity: 0.4; font-size: 0.8rem; }
-
-        /* ИНВЕНТАРЬ */
-        .inv-stats { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.8rem; padding: 0.4rem 0.6rem; background: rgba(0,0,0,0.15); border-radius: 5px; }
-        .inv-stats .val { color: var(--accent); font-weight: 500; }
-        .inv-stats .overload { color: #e06c75 !important; }
-
-        .inv-item { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.6rem; padding: 0.6rem; background: rgba(0,0,0,0.1); border-radius: 6px; margin-bottom: 0.5rem; width: 100%; border-left: 2px solid transparent; }
-        .inv-item.equipped { background: rgba(180, 138, 217, 0.08); border-left-color: var(--accent); }
-        .inv-item.zero-qty .inv-name-input { opacity: 0.4; text-decoration: line-through; }
-        
-        .custom-checkbox { position: relative; display: inline-block; width: 20px; height: 20px; flex-shrink: 0; cursor: pointer; margin-top: 2px; }
-        .custom-checkbox input { opacity: 0; width: 0; height: 0; }
-        .checkmark { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: transparent; border: 2px solid var(--border); border-radius: 4px; transition: all 0.2s; }
-        .custom-checkbox:hover .checkmark { border-color: var(--accent); }
-        .custom-checkbox input:checked ~ .checkmark { background: var(--accent); border-color: var(--accent); }
-        .checkmark:after { content: ""; position: absolute; display: none; left: 6px; top: 2px; width: 5px; height: 10px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
-        .custom-checkbox input:checked ~ .checkmark:after { display: block; }
-        
-        /* АВТО-РАСТУЩИЕ CONTENTEDITABLE ПОЛЯ */
-        .inv-info { flex: 1 1 120px; display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
-        .inv-name-input, .inv-props-input {
-            background: transparent; border: 1px solid transparent; color: var(--text);
-            font-family: inherit; padding: 2px 4px; border-radius: 3px; width: 100%;
-            white-space: pre-wrap; word-break: break-word; line-height: 1.3;
-            min-height: 1.3em; outline: none; cursor: text;
-        }
-        .inv-name-input { font-size: 0.85rem; font-weight: 500; }
-        .inv-props-input { font-size: 0.7rem; color: var(--text-muted); font-style: italic; min-height: 1.1em; }
-        .inv-name-input:hover, .inv-props-input:hover { border-color: var(--border); }
-        .inv-name-input:focus, .inv-props-input:focus { border-color: var(--accent); background: rgba(0,0,0,0.15); }
-        .inv-name-input:empty::before { content: 'Название'; color: var(--text-muted); opacity: 0.5; }
-        .inv-props-input:empty::before { content: 'Свойства...'; color: var(--text-muted); opacity: 0.5; }
-        
-        .inv-controls-row { display: flex; align-items: center; gap: 0.5rem; flex-shrink: 0; margin-left: auto; }
-        .inv-qty-controls { display: flex; align-items: center; gap: 0.2rem; }
-        .inv-qty-controls button { background: transparent; border: 1px solid var(--border); color: var(--text-muted); width: 24px; height: 24px; border-radius: 3px; cursor: pointer; font-size: 0.8rem; display: flex; align-items: center; justify-content: center; }
-        .inv-qty-controls button:hover { border-color: var(--accent); color: var(--accent); }
-        .inv-qty-input { width: 32px; text-align: center; background: var(--bg-nav); border: 1px solid var(--border); color: var(--text); border-radius: 3px; font-family: inherit; font-weight: 500; padding: 2px; font-size: 0.8rem; }
-        .inv-weight { font-size: 0.7rem; color: var(--text-muted); min-width: 40px; text-align: right; }
-        .inv-del { background: transparent; border: none; color: #e06c75; cursor: pointer; font-size: 1.1rem; padding: 0 0.2rem; opacity: 0.5; }
-        .inv-del:hover { opacity: 1; }
-        
-        .add-item-row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 1rem; width: 100%; }
-        .add-item-row input { flex: 1 1 100px; padding: 0.4rem 0.6rem; border-radius: 5px; border: 1px solid var(--border); background: var(--bg-nav); color: var(--text); font-family: inherit; font-size: 0.85rem; min-width: 0; }
-        .add-item-row input[type="number"] { flex: 0 1 60px; }
-        .add-item-row button { flex: 0 0 auto; background: var(--accent); color: #fff; border: none; padding: 0 1rem; border-radius: 5px; cursor: pointer; font-weight: 500; font-size: 1.2rem; }
-
-        /* РЕДАКТОР */
-        .rich-editor { background: var(--bg-nav); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 0.8rem; overflow: hidden; width: 100%; }
-        .rich-toolbar { display: flex; gap: 0.2rem; padding: 0.3rem 0.5rem; border-bottom: 1px solid var(--border); background: rgba(0,0,0,0.15); }
-        .rich-toolbar button { background: transparent; border: none; color: var(--text-muted); width: 24px; height: 24px; border-radius: 4px; cursor: pointer; font-size: 0.8rem; }
-        .rich-toolbar button:hover { background: rgba(180, 138, 217, 0.1); color: var(--accent); }
-        .rich-toolbar .sep { width: 1px; background: var(--border); margin: 0 0.2rem; }
-        .rich-content { min-height: 80px; padding: 0.6rem 0.8rem; color: var(--text); font-size: 0.85rem; line-height: 1.5; outline: none; word-break: break-word; }
-        .rich-content:empty::before { content: attr(data-placeholder); color: var(--text-muted); opacity: 0.5; font-style: italic; }
-
-        .notes-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
-        @media (min-width: 768px) { .notes-grid { grid-template-columns: 1fr 1fr; } }
-        .note-block { display: flex; flex-direction: column; gap: 0.4rem; width: 100%; }
-        .note-title { background: transparent; border: none; border-bottom: 1px solid var(--border); color: var(--accent); font-family: var(--font-heading); font-size: 0.9rem; padding: 0.3rem 0; font-weight: 600; width: 100%; }
-        .note-title:focus { outline: none; border-bottom-color: var(--accent); }
-
-        /* ЛОР */
-        .lore-assistant-card { background: rgba(180, 138, 217, 0.04); border: 1px solid rgba(180, 138, 217, 0.15); border-radius: 8px; padding: 1rem; margin-bottom: 0.8rem; }
-        .lore-assistant-card h4 { color: var(--accent); font-family: var(--font-heading); margin-bottom: 0.5rem; font-size: 0.95rem; }
-        .lore-assistant-card p { color: var(--text); font-size: 0.85rem; line-height: 1.5; margin: 0; }
-
-        /* МОДАЛКИ */
-        .modal-overlay {
-            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(0,0,0,0.85); backdrop-filter: blur(5px);
-            display: none; align-items: flex-start; justify-content: center; 
-            z-index: 9999; padding: 1rem; overflow-y: auto;
-        }
-        .modal-overlay.active { display: flex; }
-        .modal-content {
-            background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
-            max-width: 400px; width: 100%; padding: 1.2rem; position: relative;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.8); margin-top: 1rem; margin-bottom: 2rem;
-        }
-        .modal-close { position: absolute; top: 0.5rem; right: 0.8rem; background: transparent; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; }
-        .modal-content h2 { font-family: var(--font-heading); color: var(--accent); margin-bottom: 1rem; font-size: 1.1rem; text-align: center; }
-        
-        .modal-field { margin-bottom: 0.7rem; }
-        .modal-field label { display: block; font-size: 0.7rem; color: var(--text-muted); margin-bottom: 0.2rem; text-transform: uppercase; }
-        .modal-field input, .modal-field select, .modal-field textarea {
-            width: 100%; padding: 0.5rem 0.6rem; border-radius: 6px; border: 1px solid var(--border);
-            background: var(--bg-nav); color: var(--text); font-family: var(--font-body); font-size: 0.85rem;
-        }
-        .modal-field textarea { min-height: 60px; resize: vertical; }
-        .modal-save { background: var(--accent); color: #fff; border: none; padding: 0.6rem; border-radius: 6px; cursor: pointer; font-weight: 600; width: 100%; font-size: 0.9rem; }
-        .modal-save.danger { background: #7a4a6a; }
-        .modal-save.danger:hover { background: #8a5a7a; }
-
-        .xp-buttons { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
-        .xp-buttons .modal-save { margin-top: 0; }
-
-        /* УВЕДОМЛЕНИЕ */
-        .toast {
-            position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px);
-            background: linear-gradient(135deg, var(--accent), #9d6bb5);
-            color: #fff; padding: 0.8rem 1.5rem; border-radius: 12px;
-            box-shadow: 0 10px 40px rgba(180, 138, 217, 0.5);
-            font-weight: 600; z-index: 10000; opacity: 0;
-            transition: opacity 0.3s, transform 0.3s;
-            text-align: center; max-width: 90%; pointer-events: none;
-        }
-        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-        .toast small { display: block; font-weight: 400; font-size: 0.75rem; opacity: 0.85; margin-top: 0.2rem; }
-    </style>
+/* УВЕДОМЛЕНИЕ */
+.toast { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px); background: linear-gradient(135deg, var(--accent), #9d6bb5); color: #fff; padding: 0.8rem 1.5rem; border-radius: 12px; box-shadow: 0 10px 40px rgba(180, 138, 217, 0.5); font-weight: 600; z-index: 10000; opacity: 0; transition: opacity 0.3s, transform 0.3s; text-align: center; max-width: 90%; pointer-events: none; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.toast small { display: block; font-weight: 400; font-size: 0.75rem; opacity: 0.85; margin-top: 0.2rem; }
+</style>
 </head>
 <body class="has-bottom-nav">
 
-    <div id="gradient-bg"></div>
-    <div id="progressBar"></div>
-    <canvas id="particlesCanvas"></canvas>
+<div id="gradient-bg"></div>
+<div id="progressBar"></div>
+<canvas id="particlesCanvas"></canvas>
 
-    <nav id="mainNav">
-        <a href="index.html" class="nav-logo">АЛЬТЕР-ЭГО</a>
-        <button class="nav-toggle" id="navToggle" aria-label="Меню"><span></span><span></span><span></span></button>
-        <div class="nav-links" id="navLinks">
-            <a href="index.html">Главная</a>
-            <a href="profile.html">Профиль</a>
-            <a href="profile.html" id="desktopProfileBtn" style="visibility: visible;">Назад</a>
-            <button class="auth-btn" id="authBtn">Выйти</button>
+<nav id="mainNav">
+    <a href="index.html" class="nav-logo">АЛЬТЕР-ЭГО</a>
+    <button class="nav-toggle" id="navToggle" aria-label="Меню"><span></span><span></span><span></span></button>
+    <div class="nav-links" id="navLinks">
+        <a href="index.html">Главная</a>
+        <a href="profile.html">Профиль</a>
+        <a href="profile.html" id="desktopProfileBtn" style="visibility: visible;">Назад</a>
+        <button class="auth-btn" id="authBtn">Выйти</button>
+    </div>
+</nav>
+
+<div class="content">
+    <div class="breadcrumbs" id="breadcrumbs"></div>
+    <div id="character-view-container">
+        <p style="text-align: center; color: var(--text-muted); padding: 3rem;">Загрузка...</p>
+    </div>
+</div>
+
+<!-- МОДАЛКА НАСТРОЕК -->
+<div class="modal-overlay" id="settingsModal">
+    <div class="modal-content">
+        <button class="modal-close" onclick="closeSettings()">×</button>
+        <h2>Настройки</h2>
+        <div class="modal-field"><label>Имя</label><input type="text" id="set-name"></div>
+        <div class="modal-field"><label>Максимум HP</label><input type="number" id="set-maxhp" min="1"></div>
+        <div class="modal-field"><label>Раса</label><input type="text" id="set-race"></div>
+        <div class="modal-field"><label>Подраса</label><input type="text" id="set-subrace"></div>
+        <div class="modal-field"><label>Предыстория</label><input type="text" id="set-backstory"></div>
+        <div class="modal-field"><label>Гештальт</label><input type="text" id="set-gestalt"></div>
+        <div class="modal-field"><label>Подкласс</label><input type="text" id="set-subclass"></div>
+        <div class="modal-field"><label>Якорь / Травма</label><textarea id="set-trauma"></textarea></div>
+        <div class="modal-field">
+            <label>Размер</label>
+            <select id="set-size">
+                <option value="Крошечный">Крошечный</option>
+                <option value="Маленький">Маленький</option>
+                <option value="Средний">Средний</option>
+                <option value="Большой">Большой</option>
+                <option value="Огромный">Огромный</option>
+            </select>
         </div>
-    </nav>
+        <button class="modal-save" onclick="saveSettings()" style="margin-top:0.5rem;">Сохранить</button>
+    </div>
+</div>
 
-    <div class="content">
-        <div class="breadcrumbs" id="breadcrumbs"></div>
-        <div id="character-view-container">
-            <p style="text-align: center; color: var(--text-muted); padding: 3rem;">Загрузка...</p>
+<!-- МОДАЛКА ОПЫТА -->
+<div class="modal-overlay" id="xpModal">
+    <div class="modal-content" style="max-width: 340px;">
+        <button class="modal-close" onclick="closeXpModal()">×</button>
+        <h2>Изменить опыт</h2>
+        <div class="modal-field">
+            <label>Сколько опыта?</label>
+            <input type="number" id="xp-amount" placeholder="Например, 300" min="1">
+        </div>
+        <div class="xp-buttons">
+            <button class="modal-save" onclick="changeXp(1)">+ Добавить</button>
+            <button class="modal-save danger" onclick="changeXp(-1)">− Отнять</button>
         </div>
     </div>
+</div>
 
-    <!-- МОДАЛКА НАСТРОЕК -->
-    <div class="modal-overlay" id="settingsModal">
-        <div class="modal-content">
-            <button class="modal-close" onclick="closeSettings()">×</button>
-            <h2>Настройки</h2>
-            <div class="modal-field"><label>Имя</label><input type="text" id="set-name"></div>
-            <div class="modal-field"><label>Максимум HP</label><input type="number" id="set-maxhp" min="1"></div>
-            <div class="modal-field"><label>Раса</label><input type="text" id="set-race"></div>
-            <div class="modal-field"><label>Подраса</label><input type="text" id="set-subrace"></div>
-            <div class="modal-field"><label>Предыстория</label><input type="text" id="set-backstory"></div>
-            <div class="modal-field"><label>Гештальт</label><input type="text" id="set-gestalt"></div>
-            <div class="modal-field"><label>Подкласс</label><input type="text" id="set-subclass"></div>
-            <div class="modal-field"><label>Якорь / Травма</label><textarea id="set-trauma"></textarea></div>
-            <div class="modal-field">
-                <label>Размер</label>
-                <select id="set-size">
-                    <option value="Крошечный">Крошечный</option>
-                    <option value="Маленький">Маленький</option>
-                    <option value="Средний">Средний</option>
-                    <option value="Большой">Большой</option>
-                    <option value="Огромный">Огромный</option>
-                </select>
-            </div>
-            <button class="modal-save" onclick="saveSettings()" style="margin-top:0.5rem;">Сохранить</button>
-        </div>
-    </div>
+<div class="toast" id="toast"></div>
 
-    <!-- МОДАЛКА ОПЫТА -->
-    <div class="modal-overlay" id="xpModal">
-        <div class="modal-content" style="max-width: 340px;">
-            <button class="modal-close" onclick="closeXpModal()">×</button>
-            <h2>Изменить опыт</h2>
-            <div class="modal-field">
-                <label>Сколько опыта?</label>
-                <input type="number" id="xp-amount" placeholder="Например, 300" min="1">
-            </div>
-            <div class="xp-buttons">
-                <button class="modal-save" onclick="changeXp(1)">+ Добавить</button>
-                <button class="modal-save danger" onclick="changeXp(-1)">− Отнять</button>
-            </div>
-        </div>
-    </div>
+<script src="main.js" defer></script>
+<script src="config.js" defer></script>
+<script src="app.js" defer></script>
 
-    <div class="toast" id="toast"></div>
+<script>
+let charData = null;
+let isOwner = false;
+let currentTab = 'sheet';
+let supabaseClient = null;
+let gameData = { races: {}, gestalts: {}, backgrounds: {}, traits: {} };
+let loreData = { race: null, gestalt: null };
 
-    <script src="main.js" defer></script>
-    <script src="config.js" defer></script>
-    <script src="app.js" defer></script>
+const ARMOR_TYPES = ['Лёгкая', 'Средняя', 'Тяжёлая'];
+const BASE_LANGUAGES = ['Общий', 'Древний', 'Иномирный', 'Машинный', 'Шёпот Пустошей'];
+const XP_THRESHOLDS = [0, 300, 900, 2700, 6500, 14000, 23000, 34000, 48000, 64000, 85000, 100000, 120000, 140000, 165000, 195000, 225000, 265000, 305000, 355000];
 
-    <script>
-        let charData = null;
-        let isOwner = false;
-        let currentTab = 'sheet';
-        let supabaseClient = null;
-        let gameData = { races: {}, gestalts: {}, backgrounds: {}, traits: {} };
-        let loreData = { race: null, gestalt: null };
+document.addEventListener('DOMContentLoaded', async () => {
+    if (!window.supabase) return;
+    supabaseClient = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
 
-        const ARMOR_TYPES = ['Лёгкая', 'Средняя', 'Тяжёлая'];
-        const BASE_LANGUAGES = ['Общий', 'Древний', 'Иномирный', 'Машинный', 'Шёпот Пустошей'];
-
-        const XP_THRESHOLDS = [0, 300, 900, 2700, 6500, 14000, 23000, 34000, 48000, 64000, 85000, 100000, 120000, 140000, 165000, 195000, 225000, 265000, 305000, 355000];
-
-        document.addEventListener('DOMContentLoaded', async () => {
-            if (!window.supabase) return;
-            supabaseClient = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
-
-            const urlParams = new URLSearchParams(window.location.search);
-            const charId = urlParams.get('id');
-            if (!charId) {
-                document.getElementById('character-view-container').innerHTML = '<p style="text-align:center; color: #e06c75; padding: 3rem;">ID не указан.</p>';
-                return;
-            }
-
-            try {
-                const [rRes, gRes, bRes, tRes] = await Promise.all([
-                    fetch('data/races.json'), fetch('data/gestalts.json'),
-                    fetch('data/backgrounds.json'), fetch('data/traits.json')
-                ]);
-                gameData.races = await rRes.json();
-                gameData.gestalts = await gRes.json();
-                gameData.backgrounds = await bRes.json();
-                gameData.traits = await tRes.json();
-            } catch (err) { console.warn('JSON не загружен'); }
-
-            const { data: char, error } = await supabaseClient.from('characters').select('*').eq('id', charId).single();
-            if (error || !char) {
-                document.getElementById('character-view-container').innerHTML = '<p style="text-align:center; color: #e06c75; padding: 3rem;">Не найден.</p>';
-                return;
-            }
-
-            charData = char;
-            const d = charData.checklist_data || {};
-            
-            d.gmNotes = d.gmNotes || ''; // <-- ДОБАВИТЬ ЭТУ СТРОКУ
-            d.combat = d.combat || { hp: 10, ac: 10, caps: 0 };
-            d.maxHp = d.maxHp || d.combat.hp || 10;
-            if (d.combat.hp > d.maxHp) d.combat.hp = d.maxHp;
-            d.base_stats = d.base_stats || d.stats || { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 };
-            d.stats = d.stats || { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 };
-            d.skills = d.skills || [];
-            d.expertise = d.expertise || [];
-            d.languages = Array.isArray(d.languages) ? d.languages : [];
-            d.armorProfs = Array.isArray(d.armorProfs) ? d.armorProfs : [];
-            d.armorName = d.armorName || '';
-            d.speed = d.speed || 30;
-            d.size = d.size || 'Средний';
-            d.inventoryNotes = d.inventoryNotes || '';
-            d.personality = d.personality || { traits: '', ideals: '', bonds: '', flaws: '' };
-            d.inventory = Array.isArray(d.inventory) ? d.inventory : [];
-            
-            if (typeof d.xp !== 'number') d.xp = 0;
-            if (typeof d.level !== 'number') d.level = 1;
-            
-            if (typeof d.notes === 'string') d.notes = [{ title: 'Заметки', content: d.notes }];
-            if (!Array.isArray(d.notes)) d.notes = [];
-            while (d.notes.length < 4) d.notes.push({ title: 'Заметка ' + (d.notes.length + 1), content: '' });
-            
-            charData.checklist_data = d;
-
-            const { data: { session } } = await supabaseClient.auth.getSession();
-            isOwner = session && session.user.id === char.user_id;
-
-            await loadLore();
-            render();
-        });
-
-        async function loadLore() {
-            const d = charData.checklist_data;
-            if (d.race && gameData.races[d.race]) {
-                try {
-                    const res = await fetch(`data/lore/races/${encodeURIComponent(d.race)}.json`);
-                    loreData.race = res.ok ? await res.json() : null;
-                } catch { loreData.race = null; }
-            }
-            if (d.gestalt && gameData.gestalts[d.gestalt]) {
-                try {
-                    const res = await fetch(`data/lore/gestalts/${encodeURIComponent(d.gestalt)}.json`);
-                    loreData.gestalt = res.ok ? await res.json() : null;
-                } catch { loreData.gestalt = null; }
-            }
-        }
-
-        function getMod(val) { const mod = Math.floor((parseInt(val || 10) - 10) / 2); return mod >= 0 ? `+${mod}` : `${mod}`; }
-        function getProficiencyBonus(level) { return Math.floor((level - 1) / 4) + 2; }
-        function getLevelFromXp(xp) {
-            let lvl = 1;
-            for (let i = 0; i < XP_THRESHOLDS.length; i++) {
-                if (xp >= XP_THRESHOLDS[i]) lvl = i + 1;
-                else break;
-            }
-            return Math.min(20, lvl);
-        }
-        function getSkillBonus(skillId, statVal, isProf, isExp) {
-            const prof = getProficiencyBonus(charData.checklist_data.level || 1);
-            let b = parseInt(getMod(statVal));
-            if (isExp) b += prof * 2;
-            else if (isProf) b += prof;
-            return b >= 0 ? `+${b}` : `${b}`;
-        }
-        function getSkillFormula(skillId, statVal, isProf, isExp) {
-            const prof = getProficiencyBonus(charData.checklist_data.level || 1);
-            const statMod = parseInt(getMod(statVal));
-            const skillName = SKILLS_LIST.find(s => s.id === skillId)?.ruStat || 'ХАР';
-    
-            let parts = [${statMod >= 0 ? '+' : ''}${statMod} (${skillName})];
-            if (isExp) parts.push(+${prof * 2} (Мастерство x2));
-            else if (isProf) parts.push(+${prof} (Мастерство));
-    
-            return parts.join(' ');
-        }
-        
-        function getCarryingCapacity() { return parseInt(charData.checklist_data.stats.str || 10) * 15; }
-        function getTotalWeight() { return charData.checklist_data.inventory.reduce((sum, item) => sum + (item.weight * item.qty), 0); }
-
-        const SKILLS_LIST = [
-            { id: 'acrobatics', name: 'Акробатика', stat: 'dex', ruStat: 'ЛОВ' }, { id: 'animal', name: 'Обращение с животными', stat: 'wis', ruStat: 'МУД' },
-            { id: 'arcana', name: 'Магия', stat: 'int', ruStat: 'ИНТ' }, { id: 'athletics', name: 'Атлетика', stat: 'str', ruStat: 'СИЛ' },
-            { id: 'deception', name: 'Обман', stat: 'cha', ruStat: 'ХАР' }, { id: 'history', name: 'История', stat: 'int', ruStat: 'ИНТ' },
-            { id: 'insight', name: 'Проницательность', stat: 'wis', ruStat: 'МУД' }, { id: 'intimidation', name: 'Запугивание', stat: 'cha', ruStat: 'ХАР' },
-            { id: 'investigation', name: 'Анализ', stat: 'int', ruStat: 'ИНТ' }, { id: 'medicine', name: 'Медицина', stat: 'wis', ruStat: 'МУД' },
-            { id: 'nature', name: 'Природа', stat: 'int', ruStat: 'ИНТ' }, { id: 'perception', name: 'Восприятие', stat: 'wis', ruStat: 'МУД' },
-            { id: 'performance', name: 'Выступление', stat: 'cha', ruStat: 'ХАР' }, { id: 'persuasion', name: 'Убеждение', stat: 'cha', ruStat: 'ХАР' },
-            { id: 'religion', name: 'Религия', stat: 'int', ruStat: 'ИНТ' }, { id: 'sleight', name: 'Ловкость рук', stat: 'dex', ruStat: 'ЛОВ' },
-            { id: 'stealth', name: 'Скрытность', stat: 'dex', ruStat: 'ЛОВ' }, { id: 'survival', name: 'Выживание', stat: 'wis', ruStat: 'МУД' }
-        ];
-        const ABILITIES = [{ key: 'str', abbr: 'СИЛ' }, { key: 'dex', abbr: 'ЛОВ' }, { key: 'con', abbr: 'ТЕЛ' }, { key: 'int', abbr: 'ИНТ' }, { key: 'wis', abbr: 'МУД' }, { key: 'cha', abbr: 'ХАР' }];
-
-        function render() {
-            const d = charData.checklist_data;
-            const stats = d.stats;
-            const totalWeight = getTotalWeight();
-            const capacity = getCarryingCapacity();
-            const overload = totalWeight > capacity;
-            const allLanguages = Array.from(new Set([...BASE_LANGUAGES, ...d.languages]));
-            
-            const hpPercent = Math.min(100, Math.max(0, (d.combat.hp / d.maxHp) * 100));
-            const hpClass = hpPercent < 25 ? 'hp-fill-low' : (hpPercent < 50 ? 'hp-fill-mid' : 'hp-fill-high');
-            
-            const level = d.level;
-            const xp = d.xp;
-            const profBonus = getProficiencyBonus(level);
-            const currentThreshold = XP_THRESHOLDS[level - 1];
-            const nextThreshold = level < 20 ? XP_THRESHOLDS[level] : currentThreshold;
-            const xpInLevel = xp - currentThreshold;
-            const xpToNext = nextThreshold - currentThreshold;
-            const xpPercent = level >= 20 ? 100 : Math.min(100, Math.max(0, (xpInLevel / xpToNext) * 100));
-            const initiative = getMod(stats.dex);
-
-            const html = `
-                <div class="sheet-container">
-                    <!-- ШАПКА -->
-                    <div class="char-top-bar">
-                        <div class="char-profile-row" onclick="openSettings()">
-                            <div class="avatar-small"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
-                            <div class="name-block">
-                                <h2>${charData.name} <span class="level-badge">Ур. ${level}</span></h2>
-                                <span>${d.race || '—'}${d.subrace ? ` · ${d.subrace}` : ''}${d.backstory ? ` · ${d.backstory}` : ''}</span>
-                            </div>
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2" style="flex-shrink:0;"><polyline points="9 18 15 12 9 6"/></svg>
-                        </div>
-
-                        <!-- БОЕВАЯ ПАНЕЛЬ (4 ЯЧЕЙКИ) -->
-                        <div class="combat-stats-row">
-                            <div class="stat-mini-box ac">
-                                <div class="stat-dot"></div>
-                                <div class="stat-mini-label">Броня</div>
-                                <div class="stat-mini-value">
-                                    ${isOwner ? `<button class="stat-adj-btn" onclick="adjustCombat('ac', -1)">−</button>` : ''}
-                                    ${isOwner ? `<input type="number" value="${d.combat.ac}" onchange="setCombat('ac', this.value)">` : d.combat.ac}
-                                    ${isOwner ? `<button class="stat-adj-btn" onclick="adjustCombat('ac', 1)">+</button>` : ''}
-                                </div>
-                            </div>
-                            <div class="stat-mini-box init">
-                                <div class="stat-dot"></div>
-                                <div class="stat-mini-label">Иниц.</div>
-                                <div class="stat-mini-value">${initiative}</div>
-                            </div>
-                            <div class="stat-mini-box spd">
-                                <div class="stat-dot"></div>
-                                <div class="stat-mini-label">Скорость</div>
-                                <div class="stat-mini-value">
-                                    ${isOwner ? `<button class="stat-adj-btn" onclick="adjustSpeed(-5)">−</button>` : ''}
-                                    ${isOwner ? `<input type="number" value="${d.speed}" onchange="setSpeed(this.value)">` : d.speed}
-                                    ${isOwner ? `<button class="stat-adj-btn" onclick="adjustSpeed(5)">+</button>` : ''}
-                                </div>
-                            </div>
-                            <div class="stat-mini-box caps">
-                                <div class="stat-dot"></div>
-                                <div class="stat-mini-label">Крышки</div>
-                                <div class="stat-mini-value">
-                                    ${isOwner ? `<button class="stat-adj-btn" onclick="adjustCombat('caps', -10)">−</button>` : ''}
-                                    ${isOwner ? `<input type="number" value="${d.combat.caps}" onchange="setCombat('caps', this.value)">` : d.combat.caps}
-                                    ${isOwner ? `<button class="stat-adj-btn" onclick="adjustCombat('caps', 10)">+</button>` : ''}
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- HP-БАР -->
-                        <div class="hp-row">
-                            <div class="hp-badge">HP</div>
-                            <div class="hp-bar-wrapper">
-                                <div class="hp-bar-bg"><div class="hp-bar-fill ${hpClass}" style="width: ${hpPercent}%"></div></div>
-                                <div class="hp-text">
-                                    <span class="hp-numbers-trigger" onclick="${isOwner ? 'setHpDirect()' : ''}">
-                                        <span class="hp-current">${d.combat.hp}</span>
-                                        <span class="hp-max">/ ${d.maxHp}</span>
-                                    </span>
-                                    <span class="hp-label">${hpPercent < 25 ? '⚠ Критично' : (hpPercent < 50 ? 'Ранен' : 'Здоровье')}</span>
-                                </div>
-                            </div>
-                            ${isOwner ? `<div class="hp-buttons">
-                                <button onclick="damageHp()" title="Получить урон">−</button>
-                                <button onclick="healHp()" title="Исцелиться">+</button>
-                            </div>` : ''}
-                        </div>
-
-                        <!-- XP-БАР -->
-                        <div class="xp-row">
-                            <div class="xp-level-badge">${level}</div>
-                            <div class="xp-bar-wrapper">
-                                <div class="xp-bar-bg"><div class="xp-bar-fill" style="width: ${xpPercent}%"></div></div>
-                                <div class="xp-text">
-                                    <span>${level >= 20 ? 'Максимум' : `${xp.toLocaleString('ru-RU')} / ${nextThreshold.toLocaleString('ru-RU')} XP`}</span>
-                                    <span class="prof-bonus">+${profBonus} мастерство</span>
-                                </div>
-                            </div>
-                            ${isOwner ? `<button class="xp-add-btn" onclick="openXpModal()">XP</button>` : ''}
-                        </div>
-                    </div>
-
-                    <!-- ВКЛАДКИ -->
-                    <div class="tabs-wrapper">
-                        <div class="tabs">
-                            <button class="tab-btn ${currentTab === 'sheet' ? 'active' : ''}" data-tab="sheet" onclick="switchTab('sheet')">Лист</button>
-                            <button class="tab-btn ${currentTab === 'inventory' ? 'active' : ''}" data-tab="inventory" onclick="switchTab('inventory')">Инвентарь</button>
-                            <button class="tab-btn ${currentTab === 'personality' ? 'active' : ''}" data-tab="personality" onclick="switchTab('personality')">Личность</button>
-                            <button class="tab-btn ${currentTab === 'notes' ? 'active' : ''}" data-tab="notes" onclick="switchTab('notes')">Заметки</button>
-                            <button class="tab-btn ${currentTab === 'lore' ? 'active' : ''}" data-tab="lore" onclick="switchTab('lore')">Лор</button>
-                        </div>
-                    </div>
-
-                    <!-- ВКЛАДКА: ЛИСТ -->
-                    <div id="tab-sheet" class="tab-content ${currentTab === 'sheet' ? 'active' : ''}">
-                        <div class="sheet-grid-2">
-                            <div>
-                                <div class="block">
-                                    <div class="block-title">Характеристики</div>
-                                    <div class="abilities-grid">
-                                        ${ABILITIES.map(a => `<div class="ability-card"><div class="abbr">${a.abbr}</div><div class="score">${isOwner ? `<input type="number" value="${stats[a.key]}" onchange="updateStat('${a.key}', this.value)">` : stats[a.key]}</div><div class="mod">${getMod(stats[a.key])}</div></div>`).join('')}
-                                    </div>
-                                </div>
-                                <div class="block">
-                                    <div class="block-title">Владение бронёй</div>
-                                    <div class="chip-group">${ARMOR_TYPES.map(t => `<button class="chip-btn ${d.armorProfs.includes(t) ? 'active' : ''}" onclick="${isOwner ? `toggleArmorProf('${t}')` : ''}">${t}</button>`).join('')}</div>
-                                    ${isOwner ? `<input class="chip-btn" style="margin-top:0.6rem; width:100%; text-align:left; padding:0.4rem 0.7rem;" type="text" value="${d.armorName}" placeholder="Носимая броня..." onchange="setArmorName(this.value)">` : (d.armorName ? `<div style="margin-top:0.5rem; color:var(--text-muted); font-size:0.8rem;">Носит: ${d.armorName}</div>` : '')}
-                                </div>
-                                <div class="block">
-                                    <div class="block-title"><span>Языки</span>${isOwner ? `<button class="chip-btn add-btn" onclick="addLanguage()">+ Свой</button>` : ''}</div>
-                                    <div class="chip-group">${allLanguages.map(l => `<button class="chip-btn ${d.languages.includes(l) ? 'active' : ''}" onclick="${isOwner ? `toggleLanguage('${l}')` : ''}">${l}${isOwner && !BASE_LANGUAGES.includes(l) ? `<span class="remove-x" onclick="event.stopPropagation(); removeLanguage('${l}')">×</span>` : ''}</button>`).join('')}</div>
-                                </div>
-                            </div>
-                            <div>
-                                <div class="block">
-                                    <div class="block-title">Навыки <span style="font-size:0.65rem; text-transform:none; letter-spacing:0; color:var(--text-muted);">+${profBonus}</span></div>
-                                    <div class="skills-list">${SKILLS_LIST.map(s => { 
-    const isExp = d.expertise.includes(s.id); 
-    const isProf = d.skills.includes(s.id); 
-    const cls = isExp ? 'expertise' : (isProf ? 'prof' : ''); 
-    const bonus = getSkillBonus(s.id, stats[s.stat], isProf, isExp); 
-    const formula = getSkillFormula(s.id, stats[s.stat], isProf, isExp); // <-- НОВОЕ
-    
-    return <div class="skill-row ${cls}" onclick="${isOwner ? cycleSkill('${s.id}') : ''}" data-formula="${formula}">
-        <span class="skill-dot"></span>
-        <span class="name">${s.name}</span>
-        <span class="stat">${s.ruStat}</span>
-        <span class="bonus">${bonus}</span>
-    </div>; 
-}).join('')}</div>
-
-                    <!-- ВКЛАДКА: ИНВЕНТАРЬ -->
-                    <div id="tab-inventory" class="tab-content ${currentTab === 'inventory' ? 'active' : ''}">
-                        <div class="block">
-                            <div class="block-title">Снаряжение</div>
-                            <div class="inv-stats"><span>Вес: <span class="val ${overload ? 'overload' : ''}">${totalWeight.toFixed(1)}</span> / ${capacity} кг</span><span>Предметов: <span class="val">${d.inventory.length}</span></span></div>
-                            <div id="inventory-list">
-                                ${d.inventory.map((item, i) => `
-                                    <div class="inv-item ${item.equipped ? 'equipped' : ''} ${item.qty === 0 ? 'zero-qty' : ''}">
-                                        ${isOwner ? `<label class="custom-checkbox"><input type="checkbox" ${item.equipped ? 'checked' : ''} onchange="toggleEquip(${i})"><span class="checkmark"></span></label>` : ''}
-                                        <div class="inv-info">
-                                            ${isOwner 
-                                                ? `<div class="inv-name-input" contenteditable="true" data-idx="${i}" data-field="name" onblur="updateItemFieldDiv(this)">${escapeHtml(item.name)}</div>
-                                                   <div class="inv-props-input" contenteditable="true" data-idx="${i}" data-field="properties" onblur="updateItemFieldDiv(this)">${escapeHtml(item.properties)}</div>`
-                                                : `<div style="font-size:0.85rem; font-weight:500;">${item.name}</div><div style="font-size:0.7rem; color:var(--text-muted); font-style:italic;">${item.properties}</div>`}
-                                        </div>
-                                        <div class="inv-controls-row">
-                                            <div class="inv-qty-controls">
-                                                ${isOwner ? `<button onclick="adjustQty(${i}, -1)">−</button><input type="number" class="inv-qty-input" value="${item.qty}" onchange="setQty(${i}, this.value)"><button onclick="adjustQty(${i}, 1)">+</button>` : `<div style="color:var(--accent); font-weight:600; font-size:0.85rem;">x${item.qty}</div>`}
-                                            </div>
-                                            <div class="inv-weight">${(item.weight * item.qty).toFixed(1)} кг</div>
-                                            ${isOwner ? `<button class="inv-del" onclick="removeItem(${i})">×</button>` : ''}
-                                        </div>
-                                    </div>
-                                `).join('')}
-                                ${d.inventory.length === 0 ? '<p style="color:var(--text-muted); text-align:center; font-size:0.85rem;">Пусто</p>' : ''}
-                            </div>
-                            ${isOwner ? `<div class="add-item-row"><input type="text" id="new-item-name" placeholder="Название..."><input type="number" id="new-item-weight" placeholder="Вес" value="0" step="0.1"><input type="number" id="new-item-qty" placeholder="Кол-во" value="1"><button onclick="addItem()">+</button></div>` : ''}
-                        </div>
-                        <div class="block">
-                            <div class="block-title">Мелкие записи</div>
-                            ${isOwner ? renderRichEditor('inventory-notes', d.inventoryNotes, 'Записи о мелочи...') : `<div style="font-size:0.85rem;">${d.inventoryNotes || '<em style="color:var(--text-muted);">Пусто</em>'}</div>`}
-                        </div>
-                    </div>
-
-                    <!-- ВКЛАДКА: ЛИЧНОСТЬ -->
-                    <div id="tab-personality" class="tab-content ${currentTab === 'personality' ? 'active' : ''}">
-                        ${d.trauma ? <div class="block trauma-block">
-                        <div class="block-title">⚠ Якорь / Травма</div>
-                   <p style="font-style:italic; color:var(--text); font-size:0.9rem; line-height: 1.5; margin:0;">"${d.trauma}"</p>
-                   <div class="gm-only" style="margin-top: 0.8rem; padding-top: 0.8rem; border-top: 1px dashed rgba(180, 138, 217, 0.3); font-size: 0.8rem; color: #e06c75;">
-                   <strong>Для Мастера:</strong> Напомнить игроку о проверке МУД (Сл 12) при активации травмы.
-                       </div>
-                    </div> : ''}
-              
-                        <div class="block"><div class="block-title">Черты</div>${renderRichEditor('personality-traits', d.personality.traits, 'Характер...')}</div>
-                        <div class="block"><div class="block-title">Идеалы</div>${renderRichEditor('personality-ideals', d.personality.ideals, 'Ради чего рискует?')}</div>
-                        <div class="block"><div class="block-title">Привязанности</div>${renderRichEditor('personality-bonds', d.personality.bonds, 'Кого защищает?')}</div>
-                        <div class="block"><div class="block-title">Слабости</div>${renderRichEditor('personality-flaws', d.personality.flaws, 'Чего боится?')}</div>
-                    </div>
-
-                    <!-- ВКЛАДКА: ЗАМЕТКИ -->
-                    <div id="tab-notes" class="tab-content ${currentTab === 'notes' ? 'active' : ''}">
-                        <div class="notes-grid">
-
-                                <div class="gm-only note-block" style="grid-column: 1 / -1; border: 1px solid rgba(224, 108, 117, 0.3); border-radius: var(--radius); padding: 0.8rem; background: rgba(224, 108, 117, 0.05);">
-                                    <input type="text" class="note-title" value="🔒 Заметки Мастера" style="color: #e06c75; border-bottom-color: rgba(224, 108, 117, 0.3);" readonly>
-                                    ${isOwner ? renderRichEditor('gm-notes', d.gmNotes, 'Истинные мотивы NPC, скрытые зацепки, результаты тайных бросков...') : <div style="font-size:0.85rem; color:var(--text-muted);">Этот раздел виден только Мастеру.</div>}
-                                  </div>
-                        
-                            ${d.notes.map((note, i) => `
-                                <div class="note-block">
-                                    <input type="text" class="note-title" value="${note.title || 'Заметка'}" ${isOwner ? `onchange="updateNoteTitle(${i}, this.value)"` : 'readonly'}>
-                                    ${isOwner ? renderRichEditor('note-' + i, note.content, 'Текст заметки...') : `<div style="font-size:0.85rem; padding:0.4rem 0;">${note.content || '<em style="color:var(--text-muted);">Пусто</em>'}</div>`}
-                                </div>
-                            `).join('')}
-                        </div>
-                    </div>
-
-                    <!-- ВКЛАДКА: ЛОР -->
-                    <div id="tab-lore" class="tab-content ${currentTab === 'lore' ? 'active' : ''}">
-                        ${renderLore()}
-                    </div>
-                </div>
-            `;
-            document.getElementById('character-view-container').innerHTML = html; spawnAshParticles();
-        }
-
-        function escapeHtml(str) {
-            if (!str) return '';
-            return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        }
-
-        function renderRichEditor(id, content, placeholder) {
-            return `<div class="rich-editor"><div class="rich-toolbar"><button onclick="fmt('${id}', 'bold')"><b>B</b></button><button onclick="fmt('${id}', 'italic')"><i>I</i></button><button onclick="fmt('${id}', 'underline')"><u>U</u></button><div class="sep"></div><button onclick="fmt('${id}', 'insertUnorderedList')">•</button><button onclick="fmt('${id}', 'insertOrderedList')">1.</button></div><div class="rich-content" id="${id}" contenteditable="true" data-placeholder="${placeholder}" onblur="onRichBlur('${id}')">${content}</div></div>`;
-        }
-
-        function renderLore() {
-            const d = charData.checklist_data;
-            let html = '';
-            if (loreData.race) html += `<div class="lore-assistant-card"><h4>${loreData.race.title || d.race}</h4><p>${loreData.race.description || ''}</p>${d.subrace && loreData.race.subraces?.[d.subrace] ? `<div class="lore-sub"><strong>${d.subrace}</strong><span>${loreData.race.subraces[d.subrace]}</span></div>` : ''}</div>`;
-            else if (d.race && gameData.races[d.race]) html += `<div class="lore-assistant-card"><h4>${d.race}</h4><p>${gameData.races[d.race].bonus}</p></div>`;
-
-            if (loreData.gestalt) html += `<div class="lore-assistant-card"><h4>${loreData.gestalt.title || d.gestalt}</h4><p>${loreData.gestalt.description || ''}</p>${d.subclass && loreData.gestalt.subclasses?.[d.subclass] ? `<div class="lore-sub"><strong>${d.subclass}</strong><span>${loreData.gestalt.subclasses[d.subclass]}</span></div>` : ''}</div>`;
-            else if (d.gestalt && gameData.gestalts[d.gestalt]) html += `<div class="lore-assistant-card"><h4>${gameData.gestalts[d.gestalt].label}</h4><p>Нет подробного описания.</p></div>`;
-
-            if (d.backstory && gameData.backgrounds[d.backstory]) html += `<div class="lore-assistant-card"><h4>Предыстория: ${d.backstory}</h4><p>${gameData.backgrounds[d.backstory]}</p></div>`;
-            if (d.trait && gameData.traits[d.trait]) html += `<div class="lore-assistant-card"><h4>Черта: ${d.trait}</h4><p>${gameData.traits[d.trait]}</p></div>`;
-            return html || '<p style="text-align:center; color:var(--text-muted); padding:2rem;">Нет данных.</p>';
-        }
-
-        async function saveToDb() { if (isOwner) await supabaseClient.from('characters').update({ checklist_data: charData.checklist_data, name: charData.name }).eq('id', charData.id); }
-        
-        function adjustCombat(key, delta) { charData.checklist_data.combat[key] = Math.max(0, (parseInt(charData.checklist_data.combat[key]) || 0) + delta); saveToDb(); render(); }
-        function setCombat(key, value) { charData.checklist_data.combat[key] = Math.max(0, parseInt(value) || 0); saveToDb(); }
-        function adjustSpeed(delta) { charData.checklist_data.speed = Math.max(0, (parseInt(charData.checklist_data.speed) || 0) + delta); saveToDb(); render(); }
-        function setSpeed(value) { charData.checklist_data.speed = Math.max(0, parseInt(value) || 0); saveToDb(); }
-
-        // HP
-        function damageHp() {
-            const amount = parseInt(prompt('Сколько урона?', '1'));
-            if (!amount || amount <= 0) return;
-            charData.checklist_data.combat.hp = Math.max(0, charData.checklist_data.combat.hp - amount);
-            saveToDb(); render(); spawnAshParticles();
-        }
-        function healHp() {
-            const amount = parseInt(prompt('Сколько лечения?', '1'));
-            if (!amount || amount <= 0) return;
-            const d = charData.checklist_data;
-            d.combat.hp = Math.min(d.maxHp, d.combat.hp + amount);
-            saveToDb(); render(); spawnAshParticles();
-        }
-        function setHpDirect() {
-            const val = parseInt(prompt('Текущее HP:', charData.checklist_data.combat.hp));
-            if (isNaN(val)) return;
-            const d = charData.checklist_data;
-            d.combat.hp = Math.max(0, Math.min(d.maxHp, val));
-            saveToDb(); render(); spawnAshParticles();
-        }
-
-        function updateStat(key, value) { charData.checklist_data.stats[key] = parseInt(value) || 10; saveToDb(); render(); }
-        function cycleSkill(skillId) { const d = charData.checklist_data; const isExp = d.expertise.includes(skillId); const isProf = d.skills.includes(skillId); if (!isProf && !isExp) d.skills.push(skillId); else if (isProf && !isExp) { d.skills = d.skills.filter(id => id !== skillId); d.expertise.push(skillId); } else d.expertise = d.expertise.filter(id => id !== skillId); saveToDb(); render(); }
-        function toggleArmorProf(type) { let arr = charData.checklist_data.armorProfs; if (arr.includes(type)) arr = arr.filter(t => t !== type); else arr.push(type); charData.checklist_data.armorProfs = arr; saveToDb(); render(); }
-        function setArmorName(name) { charData.checklist_data.armorName = name; saveToDb(); }
-        function toggleLanguage(lang) { let arr = charData.checklist_data.languages; if (arr.includes(lang)) arr = arr.filter(l => l !== lang); else arr.push(lang); charData.checklist_data.languages = arr; saveToDb(); render(); }
-        function addLanguage() { const lang = prompt('Язык:'); if (lang && lang.trim() && !charData.checklist_data.languages.includes(lang.trim())) { charData.checklist_data.languages.push(lang.trim()); saveToDb(); render(); } }
-        function removeLanguage(lang) { if (confirm(`Удалить "${lang}"?`)) { charData.checklist_data.languages = charData.checklist_data.languages.filter(l => l !== lang); saveToDb(); render(); } }
-        function addItem() { const name = document.getElementById('new-item-name').value.trim(); const weight = parseFloat(document.getElementById('new-item-weight').value) || 0; const qty = parseInt(document.getElementById('new-item-qty').value) || 1; if (name) { charData.checklist_data.inventory.push({ name, qty, weight, equipped: false, properties: '' }); saveToDb(); render(); } }
-        function adjustQty(idx, delta) { charData.checklist_data.inventory[idx].qty = Math.max(0, charData.checklist_data.inventory[idx].qty + delta); saveToDb(); render(); }
-        function setQty(idx, value) { charData.checklist_data.inventory[idx].qty = Math.max(0, parseInt(value) || 0); saveToDb(); }
-        function toggleEquip(idx) { charData.checklist_data.inventory[idx].equipped = !charData.checklist_data.inventory[idx].equipped; saveToDb(); render(); }
-        
-        // Contenteditable обработчик для инвентаря
-        function updateItemFieldDiv(el) {
-            const idx = parseInt(el.dataset.idx);
-            const field = el.dataset.field;
-            const value = el.innerText.replace(/\n$/, '');
-            charData.checklist_data.inventory[idx][field] = value;
-            saveToDb();
-            // Обновляем вес если изменили количество (не поле), но обновим для аккуратности
-        }
-        
-        function removeItem(idx) { if (confirm('Удалить?')) { charData.checklist_data.inventory.splice(idx, 1); saveToDb(); render(); } }
-        function updateNoteTitle(idx, value) { charData.checklist_data.notes[idx].title = value; saveToDb(); }
-        function fmt(id, command) { document.getElementById(id).focus(); document.execCommand(command, false, null); }
-        
-        function onRichBlur(id) { 
-        const el = document.getElementById(id); 
-        if (!el) return; 
-        const html = el.innerHTML; 
-        if (id.startsWith('note-')) charData.checklist_data.notes[parseInt(id.replace('note-', ''))].content = html; 
-        else if (id.startsWith('personality-')) charData.checklist_data.personality[id.replace('personality-', '')] = html; 
-        else if (id === 'inventory-notes') charData.checklist_data.inventoryNotes = html;
-        else if (id === 'gm-notes') charData.checklist_data.gmNotes = html; // <-- ДОБАВИТЬ ЭТУ СТРОКУ
-        saveToDb(); 
-        }
-
-        // ОПЫТ
-        function openXpModal() {
-            document.getElementById('xp-amount').value = '';
-            document.getElementById('xpModal').classList.add('active');
-            setTimeout(() => document.getElementById('xp-amount').focus(), 100);
-        }
-        function closeXpModal() { document.getElementById('xpModal').classList.remove('active'); }
-
-        async function changeXp(sign) {
-            const amount = parseInt(document.getElementById('xp-amount').value);
-            if (!amount || amount <= 0) { closeXpModal(); return; }
-            
-            const d = charData.checklist_data;
-            const oldLevel = d.level;
-            d.xp = Math.max(0, (d.xp || 0) + sign * amount);
-            
-            let newLevel = getLevelFromXp(d.xp);
-            if (newLevel > 20) newLevel = 20;
-            d.level = newLevel;
-            
-            await saveToDb();
-            closeXpModal();
-            render();
-            
-            if (newLevel > oldLevel) {
-                let msg = `🎉 Повышение до ${newLevel} уровня!`;
-                if (newLevel === 5 || newLevel === 9 || newLevel === 13 || newLevel === 17) {
-                    msg += `<small>Бонус мастерства увеличен до +${getProficiencyBonus(newLevel)}</small>`;
-                } else {
-                    msg += `<small>Не забудьте добавить хиты и способности</small>`;
-                }
-                showToast(msg);
-            } else if (newLevel < oldLevel) {
-                showToast(`⚠️ Уровень понижен до ${newLevel}<small>Опыт был уменьшен</small>`);
-            }
-        }
-
-        function showToast(html) {
-            const toast = document.getElementById('toast');
-            toast.innerHTML = html;
-            toast.classList.add('show');
-            setTimeout(() => toast.classList.remove('show'), 3500);
-        }
-
-        // НАСТРОЙКИ
-        function openSettings() { 
-            if (!isOwner) return;
-            const d = charData.checklist_data; 
-            document.getElementById('set-name').value = charData.name; 
-            document.getElementById('set-maxhp').value = d.maxHp;
-            document.getElementById('set-race').value = d.race; 
-            document.getElementById('set-subrace').value = d.subrace; 
-            document.getElementById('set-backstory').value = d.backstory; 
-            document.getElementById('set-gestalt').value = d.gestalt; 
-            document.getElementById('set-subclass').value = d.subclass; 
-            document.getElementById('set-trauma').value = d.trauma; 
-            document.getElementById('set-size').value = d.size || 'Средний'; 
-            document.getElementById('settingsModal').classList.add('active'); 
-        }
-        function closeSettings() { document.getElementById('settingsModal').classList.remove('active'); }
-        async function saveSettings() { 
-            charData.name = document.getElementById('set-name').value; 
-            const d = charData.checklist_data; 
-            d.maxHp = Math.max(1, parseInt(document.getElementById('set-maxhp').value) || 10);
-            if (d.combat.hp > d.maxHp) d.combat.hp = d.maxHp;
-            d.race = document.getElementById('set-race').value; 
-            d.subrace = document.getElementById('set-subrace').value; 
-            d.backstory = document.getElementById('set-backstory').value; 
-            d.gestalt = document.getElementById('set-gestalt').value; 
-            d.subclass = document.getElementById('set-subclass').value; 
-            d.trauma = document.getElementById('set-trauma').value; 
-            d.size = document.getElementById('set-size').value; 
-            await loadLore(); 
-            await saveToDb(); 
-            closeSettings(); 
-            render(); 
-        }
-        function switchTab(tab) { currentTab = tab; document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active')); document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active')); document.getElementById('tab-' + tab).classList.add('active'); document.querySelector(`.tab-btn[data-tab="${tab}"]`).classList.add('active'); }
-   
-        function toggleGMMode() {
-    document.body.classList.toggle('gm-mode');
-    const isGM = document.body.classList.contains('gm-mode');
-    localStorage.setItem('alterEgo_gmMode', isGM);
-    
-    const btn = document.getElementById('gmToggleBtn');
-    if (btn) {
-        btn.innerHTML = isGM ? '👁️ Обычный режим' : '🔍 Режим Мастера';
+    const urlParams = new URLSearchParams(window.location.search);
+    const charId = urlParams.get('id');
+    if (!charId) {
+        document.getElementById('character-view-container').innerHTML = '<p style="text-align:center; color: #e06c75; padding: 3rem;">ID не указан.</p>';
+        return;
     }
-}
 
-function spawnAshParticles() {
-    const hpFill = document.querySelector('.hp-bar-fill');
-    if (!hpFill) return;
-    hpFill.querySelectorAll('.ash-particle').forEach(p => p.remove());
-    
-    const particleCount = 6;
-    for (let i = 0; i < particleCount; i++) {
-        const particle = document.createElement('div');
-        particle.classList.add('ash-particle');
-        const size = Math.random() * 3 + 1;
-        const left = Math.random() * 100;
-        const delay = Math.random() * 3;
-        const duration = Math.random() * 2 + 2;
-        
-        particle.style.width = ${size}px;
-        particle.style.height = ${size}px;
-        particle.style.left = ${left}%;
-        particle.style.bottom = '0';
-        particle.style.animationDelay = ${delay}s;
-        particle.style.animationDuration = ${duration}s;
-        hpFill.appendChild(particle);
+    try {
+        const [rRes, gRes, bRes, tRes] = await Promise.all([
+            fetch('data/races.json'), fetch('data/gestalts.json'),
+            fetch('data/backgrounds.json'), fetch('data/traits.json')
+        ]);
+        gameData.races = await rRes.json();
+        gameData.gestalts = await gRes.json();
+        gameData.backgrounds = await bRes.json();
+        gameData.traits = await tRes.json();
+    } catch (err) { console.warn('JSON не загружен'); }
+
+    const { data: char, error } = await supabaseClient.from('characters').select('*').eq('id', charId).single();
+    if (error || !char) {
+        document.getElementById('character-view-container').innerHTML = '<p style="text-align:center; color: #e06c75; padding: 3rem;">Не найден.</p>';
+        return;
     }
-}
 
-// Проверка режима при загрузке
-document.addEventListener('DOMContentLoaded', () => {
-    // ... твой существующий код загрузки ...
+    charData = char;
+    const d = charData.checklist_data || {};
+    d.gmNotes = d.gmNotes || '';
+    d.combat = d.combat || { hp: 10, ac: 10, caps: 0 };
+    d.maxHp = d.maxHp || d.combat.hp || 10;
+    if (d.combat.hp > d.maxHp) d.combat.hp = d.maxHp;
+    d.base_stats = d.base_stats || d.stats || { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 };
+    d.stats = d.stats || { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 };
+    d.skills = d.skills || [];
+    d.expertise = d.expertise || [];
+    d.languages = Array.isArray(d.languages) ? d.languages : [];
+    d.armorProfs = Array.isArray(d.armorProfs) ? d.armorProfs : [];
+    d.armorName = d.armorName || '';
+    d.speed = d.speed || 30;
+    d.size = d.size || 'Средний';
+    d.inventoryNotes = d.inventoryNotes || '';
+    d.personality = d.personality || { traits: '', ideals: '', bonds: '', flaws: '' };
+    d.inventory = Array.isArray(d.inventory) ? d.inventory : [];
+    if (typeof d.xp !== 'number') d.xp = 0;
+    if (typeof d.level !== 'number') d.level = 1;
+    if (typeof d.notes === 'string') d.notes = [{ title: 'Заметки', content: d.notes }];
+    if (!Array.isArray(d.notes)) d.notes = [];
+    while (d.notes.length < 4) d.notes.push({ title: 'Заметка ' + (d.notes.length + 1), content: '' });
+    charData.checklist_data = d;
+
+    const { data: { session } } = await supabaseClient.auth.getSession();
+    isOwner = session && session.user.id === char.user_id;
+
+    await loadLore();
+    render();
+
+    // Восстановление режима мастера
     if (localStorage.getItem('alterEgo_gmMode') === 'true') {
         document.body.classList.add('gm-mode');
-        const btn = document.getElementById('gmToggleBtn');
-        if (btn) btn.innerHTML = '👁️ Обычный режим';
+        setTimeout(() => {
+            const btn = document.getElementById('gmToggleBtn');
+            if (btn) btn.innerHTML = '👁️ Обычный режим';
+        }, 50);
     }
 });
-    
-    
-    </script>
 
-<!-- SVG-фильтр для эффекта неровного пепла -->
-<svg width="0" height="0" style="position: absolute;">
-    <defs>
-        <filter id="ash-edge" x="-5%" y="-20%" width="110%" height="150%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.05 0.15" numOctaves="3" result="noise" />
-            <feDisplacementMap in="SourceGraphic" in2="noise" scale="4" xChannelSelector="R" yChannelSelector="G" />
-        </filter>
-    </defs>
-</svg>
+async function loadLore() {
+    const d = charData.checklist_data;
+    if (d.race && gameData.races[d.race]) {
+        try {
+            const res = await fetch(`data/lore/races/${encodeURIComponent(d.race)}.json`);
+            loreData.race = res.ok ? await res.json() : null;
+        } catch { loreData.race = null; }
+    }
+    if (d.gestalt && gameData.gestalts[d.gestalt]) {
+        try {
+            const res = await fetch(`data/lore/gestalts/${encodeURIComponent(d.gestalt)}.json`);
+            loreData.gestalt = res.ok ? await res.json() : null;
+        } catch { loreData.gestalt = null; }
+    }
+}
 
-</body>
-</html>
+function getMod(val) { const mod = Math.floor((parseInt(val || 10) - 10) / 2); return mod >= 0 ? `+${mod}` : `${mod}`; }
+function getProficiencyBonus(level) { return Math.floor((level - 1) / 4) + 2; }
+function getLevelFromXp(xp) {
+    let lvl = 1;
+    for (let i = 0; i < XP_THRESHOLDS.length; i++) {
+        if (xp >= XP_THRESHOLDS[i]) lvl = i + 1;
+        else break;
+    }
+    return Math.min(20, lvl);
+}
+function getSkillBonus(skillId, statVal, isProf, isExp) {
+    const prof = getProficiencyBonus(charData.checklist_data.level || 1);
+    let b = parseInt(getMod(statVal));
+    if (isExp) b += prof * 2;
+    else if (isProf) b += prof;
+    return b >= 0 ? `+${b}` : `${b}`;
+}
+function getSkillFormula(skillId, statVal, isProf, isExp) {
+    const prof = getProficiencyBonus(charData.checklist_data.level || 1);
+    const statMod = parseInt(getMod(statVal));
+    const skillName = SKILLS_LIST.find(s => s.id === skillId)?.ruStat || 'ХАР';
+    let parts = [`${statMod >= 0 ? '+' : ''}${statMod} (${skillName})`];
+    if (isExp) parts.push(`+${prof * 2} (Мастерство x2)`);
+    else if (isProf) parts.push(`+${prof} (Мастерство)`);
+    return parts.join(' ');
+}
+function getCarryingCapacity() { return parseInt(charData.checklist_data.stats.str || 10) * 15; }
+function getTotalWeight() { return charData.checklist_data.inventory.reduce((sum, item) => sum + (item.weight * item.qty), 0); }
+
+const SKILLS_LIST = [
+    { id: 'acrobatics', name: 'Акробатика', stat: 'dex', ruStat: 'ЛОВ' }, { id: 'animal', name: 'Обращение с животными', stat: 'wis', ruStat: 'МУД' },
+    { id: 'arcana', name: 'Магия', stat: 'int', ruStat: 'ИНТ' }, { id: 'athletics', name: 'Атлетика', stat: 'str', ruStat: 'СИЛ' },
+    { id: 'deception', name: 'Обман', stat: 'cha', ruStat: 'ХАР' }, { id: 'history', name: 'История', stat: 'int', ruStat: 'ИНТ' },
+    { id: 'insight', name: 'Проницательность', stat: 'wis', ruStat: 'МУД' }, { id: 'intimidation', name: 'Запугивание', stat: 'cha', ruStat: 'ХАР' },
+    { id: 'investigation', name: 'Анализ', stat: 'int', ruStat: 'ИНТ' }, { id: 'medicine', name: 'Медицина', stat: 'wis', ruStat: 'МУД' },
+    { id: 'nature', name: 'Природа', stat: 'int', ruStat: 'ИНТ' }, { id: 'perception', name: 'Восприятие', stat: 'wis', ruStat: 'МУД' },
+    { id: 'performance', name: 'Выступление', stat: 'cha', ruStat: 'ХАР' }, { id: 'persuasion', name: 'Убеждение', stat: 'cha', ruStat: 'ХАР' },
+    { id: 'religion', name: 'Религия', stat: 'int', ruStat: 'ИНТ' }, { id: 'sleight', name: 'Ловкость рук', stat: 'dex', ruStat: 'ЛОВ' },
+    { id: 'stealth', name: 'Скрытность', stat: 'dex', ruStat: 'ЛОВ' }, { id: 'survival', name: 'Выживание', stat: 'wis', ruStat: 'МУД' }
+];
+const ABILITIES = [{ key: 'str', abbr: 'СИЛ' }, { key: 'dex', abbr: 'ЛОВ' }, { key: 'con', abbr: 'ТЕЛ' }, { key: 'int', abbr: 'ИНТ' }, { key: 'wis', abbr: 'МУД' }, { key: 'cha', abbr: 'ХАР' }];
+
+function render() {
+    const d = charData.checklist_data;
+    const stats = d.stats;
+    const totalWeight = getTotalWeight();
+    const capacity = getCarryingCapacity();
+    const overload = totalWeight > capacity;
+    const allLanguages = Array.from(new Set([...BASE_LANGUAGES, ...d.languages]));
+    const hpPercent = Math.min(100, Math.max(0, (d.combat.hp / d.maxHp) * 100));
+    const hpClass = hpPercent < 25 ? 'hp-fill-low' : (hpPercent < 50 ? 'hp-fill-mid' : 'hp-fill-high');
+    const level = d.level;
+    const xp = d.xp;
+    const profBonus = getProficiencyBonus(level);
+    const currentThreshold = XP_THRESHOLDS[level - 1];
+    const nextThreshold = level < 20 ? XP_THRESHOLDS[level] : currentThreshold;
+    const xpInLevel = xp - currentThreshold;
+    const xpToNext = nextThreshold - currentThreshold;
+    const xpPercent = level >= 20 ? 100 : Math.min(100, Math.max(0, (xpInLevel / xpToNext) * 100));
+    const initiative = getMod(stats.dex);
+
+    const html = `
+        <div class="sheet-container">
+            <div class="char-top-bar">
+                <div class="char-profile-row" onclick="openSettings()">
+                    <div class="avatar-small"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+                    <div class="name-block">
+                        <h2>${charData.name} <span class="level-badge">Ур. ${level}</span></h2>
+                        <span>${d.race || '—'}${d.subrace ? ` · ${d.subrace}` : ''}${d.backstory ? ` · ${d.backstory}` : ''}</span>
+                    </div>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2" style="flex-shrink:0;"><polyline points="9 18 15 12 9 6"/></svg>
+                </div>
+                <div class="combat-stats-row">
+                    <div class="stat-mini-box ac">
+                        <div class="stat-dot"></div>
+                        <div class="stat-mini-label">Броня</div>
+                        <div class="stat-mini-value">
+                            ${isOwner ? `<button class="stat-adj-btn" onclick="adjustCombat('ac', -1)">−</button>` : ''}
+                            ${isOwner ? `<input type="number" value="${d.combat.ac}" onchange="setCombat('ac', this.value)">` : d.combat.ac}
+                            ${isOwner ? `<button class="stat-adj-btn" onclick="adjustCombat('ac', 1)">+</button>` : ''}
+                        </div>
+                    </div>
+                    <div class="stat-mini-box init">
+                        <div class="stat-dot"></div>
+                        <div class="stat-mini-label">Иниц.</div>
+                        <div class="stat-mini-value">${initiative}</div>
+                    </div>
+                    <div class="stat-mini-box spd">
+                        <div class="stat-dot"></div>
+                        <div class="stat-mini-label">Скорость</div>
+                        <div class="stat-mini-value">
+                            ${isOwner ? `<button class="stat-adj-btn" onclick="adjustSpeed(-5)">−</button>` : ''}
+                            ${isOwner ? `<input type="number" value="${d.speed}" onchange="setSpeed(this.value)">` : d.speed}
+                            ${isOwner ? `<button class="stat-adj-btn" onclick="adjustSpeed(5)">+</button>` : ''}
+                        </div>
+                    </div>
+                    <div class="stat-mini-box caps">
+                        <div class="stat-dot"></div>
+                        <div class="stat-mini-label">Крышки</div>
+                        <div class="stat-mini-value">
+                            ${isOwner ? `<button class="stat-adj-btn" onclick="adjustCombat('caps', -10)">−</button>` : ''}
+                            ${isOwner ? `<input type="number" value="${d.combat.caps}" onchange="setCombat('caps', this.value)">` : d.combat.caps}
+                            ${isOwner ? `<button class="stat-adj-btn" onclick="adjustCombat('caps', 10)">+</button>` : ''}
+                        </div>
+                    </div>
+                </div>
+                <div class="hp-row">
+                    <div class="hp-badge">HP</div>
+                    <div class="hp-bar-wrapper">
+                        <div class="hp-bar-bg"><div class="hp-bar-fill ${hpClass}" style="width: ${hpPercent}%"></div></div>
+                        <div class="hp-text">
+                            <span class="hp-numbers-trigger" onclick="${isOwner ? 'setHpDirect()' : ''}">
+                                <span class="hp-current">${d.combat.hp}</span>
+                                <span class="hp-max">/ ${d.maxHp}</span>
+                            </span>
+                            <span class="hp-label">${hpPercent < 25 ? '⚠ Критично' : (hpPercent < 50 ? 'Ранен' : 'Здоровье')}</span>
+                        </div>
+                    </div>
+                    ${isOwner ? `<div class="hp-buttons">
+                        <button onclick="damageHp()" title="Получить урон">−</button>
+                        <button onclick="healHp()" title="Исцелиться">+</button>
+                    </div>` : ''}
+                </div>
+                <div class="xp-row">
+                    <div class="xp-level-badge">${level}</div>
+                    <div class="xp-bar-wrapper">
+                        <div class="xp-bar-bg"><div class="xp-bar-fill" style="width: ${xpPercent}%"></div></div>
+                        <div class="xp-text">
+                            <span>${level >= 20 ? 'Максимум' : `${xp.toLocaleString('ru-RU')} / ${nextThreshold.toLocaleString('ru-RU')} XP`}</span>
+                            <span class="prof-bonus">+${profBonus} мастерство</span>
+                        </div>
+                    </div>
+                    ${isOwner ? `<button class="xp-add-btn" onclick="openXpModal()">XP</button>` : ''}
+                </div>
+            </div>
+
+            <div class="tabs-wrapper">
+                <div class="tabs">
+                    <button class="tab-btn ${currentTab === 'sheet' ? 'active' : ''}" data-tab="sheet" onclick="switchTab('sheet')">Лист</button>
+                    <button class="tab-btn ${currentTab === 'inventory' ? 'active' : ''}" data-tab="inventory" onclick="switchTab('inventory')">Инвентарь</button>
+                    <button class="tab-btn ${currentTab === 'personality' ? 'active' : ''}" data-tab="personality" onclick="switchTab('personality')">Личность</button>
+                    <button class="tab-btn ${currentTab === 'notes' ? 'active' : ''}" data-tab="notes" onclick="switchTab('notes')">Заметки</button>
+                    <button class="tab-btn ${currentTab === 'lore' ? 'active' : ''}" data-tab="lore" onclick="switchTab('lore')">Лор</button>
+                    ${isOwner ? `<button class="chip-btn gm-toggle-btn" id="gmToggleBtn" onclick="toggleGMMode()">🔍 Режим Мастера</button>` : ''}
+                </div>
+            </div>
+
+            <div id="tab-sheet" class="tab-content ${currentTab === 'sheet' ? 'active' : ''}">
+                <div class="sheet-grid-2">
+                    <div>
+                        <div class="block">
+                            <div class="block-title">Характеристики</div>
+                            <div class="abilities-grid">
+                                ${ABILITIES.map(a => `<div class="ability-card"><div class="abbr">${a.abbr}</div><div class="score">${isOwner ? `<input type="number" value="${stats[a.key]}" onchange="updateStat('${a.key}', this.value)">` : stats[a.key]}</div><div class="mod">${getMod(stats[a.key])}</div></div>`).join('')}
+                            </div>
+                        </div>
+                        <div class="block">
+                            <div class="block-title">Владение бронёй</div>
+                            <div class="chip-group">${ARMOR_TYPES.map(t => `<button class="chip-btn ${d.armorProfs.includes(t) ? 'active' : ''}" onclick="${isOwner ? `toggleArmorProf('${t}')` : ''}">${t}</button>`).join('')}</div>
+                            ${isOwner ? `<input class="chip-btn" style="margin-top:0.6rem; width:100%; text-align:left; padding:0.4rem 0.7rem;" type="text" value="${d.armorName}" placeholder="Носимая броня..." onchange="setArmorName(this.value)">` : (d.armorName ? `<div style="margin-top:0.5rem; color:var(--text-muted); font-size:0.8rem;">Носит: ${d.armorName}</div>` : '')}
+                        </div>
+                        <div class="block">
+                            <div class="block-title"><span>Языки</span>${isOwner ? `<button class="chip-btn add-btn" onclick="addLanguage()">+ Свой</button>` : ''}</div>
+                            <div class="chip-group">${allLanguages.map(l => `<button class="chip-btn ${d.languages.includes(l) ? 'active' : ''}" onclick="${isOwner ? `toggleLanguage('${l}')` : ''}">${l}${isOwner && !BASE_LANGUAGES.includes(l) ? `<span class="remove-x" onclick="event.stopPropagation(); removeLanguage('${l}')">×</span>` : ''}</button>`).join('')}</div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="block">
+                            <div class="block-title">Навыки <span style="font-size:0.65rem; text-transform:none; letter-spacing:0; color:var(--text-muted);">+${profBonus}</span></div>
+                            <div class="skills-list">${SKILLS_LIST.map(s => {
+                                const isExp = d.expertise.includes(s.id);
+                                const isProf = d.skills.includes(s.id);
+                                const cls = isExp ? 'expertise' : (isProf ? 'prof' : '');
+                                const bonus = getSkillBonus(s.id, stats[s.stat], isProf, isExp);
+                                const formula = getSkillFormula(s.id, stats[s.stat], isProf, isExp).replace(/"/g, '&quot;');
+                                return `<div class="skill-row ${cls}" onclick="${isOwner ? `cycleSkill('${s.id}')` : ''}" data-formula="${formula}">
+                                    <span class="skill-dot"></span>
+                                    <span class="name">${s.name}</span>
+                                    <span class="stat">${s.ruStat}</span>
+                                    <span class="bonus">${bonus}</span>
+                                </div>`;
+                            }).join('')}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-inventory" class="tab-content ${currentTab === 'inventory' ? 'active' : ''}">
+                <div class="block">
+                    <div class="block-title">Снаряжение</div>
+                    <div class="inv-stats"><span>Вес: <span class="val ${overload ? 'overload' : ''}">${totalWeight.toFixed(1)}</span> / ${capacity} кг</span><span>Предметов: <span class="val">${d.inventory.length}</span></span></div>
+                    <div id="inventory-list">
+                        ${d.inventory.map((item, i) => `
+                            <div class="inv-item ${item.equipped ? 'equipped' : ''} ${item.qty === 0 ? 'zero-qty' : ''}">
+                                ${isOwner ? `<label class="custom-checkbox"><input type="checkbox" ${item.equipped ? 'checked' : ''} onchange="toggleEquip(${i})"><span class="checkmark"></span></label>` : ''}
+                                <div class="inv-info">
+                                    ${isOwner
+                                        ? `<div class="inv-name-input" contenteditable="true" data-idx="${i}" data-field="name" onblur="updateItemFieldDiv(this)">${escapeHtml(item.name)}</div>
+                                           <div class="inv-props-input" contenteditable="true" data-idx="${i}" data-field="properties" onblur="updateItemFieldDiv(this)">${escapeHtml(item.properties)}</div>`
+                                        : `<div style="font-size:0.85rem; font-weight:500;">${item.name}</div><div style="font-size:0.7rem; color:var(--text-muted); font-style:italic;">${item.properties}</div>`}
+                                </div>
+                                <div class="inv-controls-row">
+                                    <div class="inv-qty-controls">
+                                        ${isOwner ? `<button onclick="adjustQty(${i}, -1)">−</button><input type="number" class="inv-qty-input" value="${item.qty}" onchange="setQty(${i}, this.value)"><button onclick="adjustQty(${i}, 1)">+</button>` : `<div style="color:var(--accent); font-weight:600; font-size:0.85rem;">x${item.qty}</div>`}
+                                    </div>
+                                    <div class="inv-weight">${(item.weight * item.qty).toFixed(1)} кг</div>
+                                    ${isOwner ? `<button class="inv-del" onclick="removeItem(${i})">×</button>` : ''}
+                                </div>
+                            </div>
+                        `).join('')}
+                        ${d.inventory.length === 0 ? '<p style="color:var(--text-muted); text-align:center; font-size:0.85rem;">Пусто</p>' : ''}
+                    </div>
+                    ${isOwner ? `<div class="add-item-row"><input type="text" id="new-item-name" placeholder="Название..."><input type="number" id="new-item-weight" placeholder="Вес" value="0" step="0.1"><input type="number" id="new-item-qty" placeholder="Кол-во" value="1"><button onclick="addItem()">+</button></div>` : ''}
+                </div>
+                <div class="block">
+                    <div class="block-title">Мелкие записи</div>
+                    ${isOwner ? renderRichEditor('inventory-notes', d.inventoryNotes, 'Записи о мелочи...') : `<div style="font-size:0.85rem;">${d.inventoryNotes || '<em style="color:var(--text-muted);">Пусто</em>'}</div>`}
+                </div>
+            </div>
+
+            <div id="tab-personality" class="tab-content ${currentTab === 'personality' ? 'active' : ''}">
+                ${d.trauma ? `<div class="block trauma-block">
+                    <div class="block-title">⚠ Якорь / Травма</div>
+                    <p style="font-style:italic; color:var(--text); font-size:0.9rem; line-height: 1.5; margin:0;">"${d.trauma}"</p>
+                    <div class="gm-only" style="margin-top: 0.8rem; padding-top: 0.8rem; border-top: 1px dashed rgba(180, 138, 217, 0.3); font-size: 0.8rem; color: #e06c75;">
+                        <strong>Для Мастера:</strong> Напомнить игроку о проверке МУД (Сл 12) при активации травмы.
+                    </div>
+                </div>` : ''}
+                <div class="block"><div class="block-title">Черты</div>${isOwner ? renderRichEditor('personality-traits', d.personality.traits, 'Характер...') : `<div style="font-size:0.85rem;">${d.personality.traits || '<em style="color:var(--text-muted);">Пусто</em>'}</div>`}</div>
+                <div class="block"><div class="block-title">Идеалы</div>${isOwner ? renderRichEditor('personality-ideals', d.personality.ideals, 'Ради чего рискует?') : `<div style="font-size:0.85rem;">${d.personality.ideals || '<em style="color:var(--text-muted);">Пусто</em>'}</div>`}</div>
+                <div class="block"><div class="block-title">Привязанности</div>${isOwner ? renderRichEditor('personality-bonds', d.personality.bonds, 'Кого защищает?') : `<div style="font-size:0.85rem;">${d.personality.bonds || '<em style="color:var(--text-muted);">Пусто</em>'}</div>`}</div>
+                <div class="block"><div class="block-title">Слабости</div>${isOwner ? renderRichEditor('personality-flaws', d.personality.flaws, 'Чего боится?') : `<div style="font-size:0.85rem;">${d.personality.flaws || '<em style="color:var(--text-muted);">Пусто</em>'}</div>`}</div>
+            </div>
+
+            <div id="tab-notes" class="tab-content ${currentTab === 'notes' ? 'active' : ''}">
+                <div class="notes-grid">
+                    ${isOwner ? `<div class="gm-only note-block" style="grid-column: 1 / -1; border: 1px solid rgba(224, 108, 117, 0.3); border-radius: var(--radius); padding: 0.8rem; background: rgba(224, 108, 117, 0.05);">
+                        <input type="text" class="note-title" value="🔒 Заметки Мастера" style="color: #e06c75; border-bottom-color: rgba(224, 108, 117, 0.3);" readonly>
+                        ${renderRichEditor('gm-notes', d.gmNotes, 'Истинные мотивы NPC, скрытые зацепки, результаты тайных бросков...')}
+                    </div>` : ''}
+                    ${d.notes.map((note, i) => `
+                        <div class="note-block">
+                            <input type="text" class="note-title" value="${note.title || 'Заметка'}" ${isOwner ? `onchange="updateNoteTitle(${i}, this.value)"` : 'readonly'}>
+                            ${isOwner ? renderRichEditor('note-' + i, note.content, 'Текст заметки...') : `<div style="font-size:0.85rem; padding:0.4rem 0;">${note.content || '<em style="color:var(--text-muted);">Пусто</em>'}</div>`}
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+
+            <div id="tab-lore" class="tab-content ${currentTab === 'lore' ? 'active' : ''}">
+                ${renderLore()}
+            </div>
+        </div>
+    `;
+    document.getElementById('character-view-container').innerHTML = html;
+    spawnAshParticles();
+}
+
+function escapeHtml(str) {
+    if (!str) return '';
+    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function renderRichEditor(id, content, placeholder) {
+    return `<div class="rich-editor"><div class="rich-toolbar"><button onclick="fmt('${id}', 'bold')"><b>B</b></button><button onclick="fmt('${id}', 'italic')"><i>I</i></button><button onclick="fmt('${id}', 'underline')"><u>U</u></button><div class="sep"></div><button onclick="fmt('${id}', 'insertUnorderedList')">•</button><button onclick="fmt('${id}', 'insertOrderedList')">1.</button></div><div class="rich-content" id="${id}" contenteditable="true" data-placeholder="${placeholder}" onblur="onRichBlur('${id}')">${content}</div></div>`;
+}
+
+function renderLore() {
+    const d = charData.checklist_data;
+    let html = '';
+    if (loreData.race) html += `<div class="lore-assistant-card"><h4>${loreData.race.title || d.race}</h4><p>${loreData.race.description || ''}</p>${d.subrace && loreData.race.subraces?.[d.subrace] ? `<div class="lore-sub"><strong>${d.subrace}</strong><span>${loreData.race.subraces[d.subrace]}</span></div>` : ''}</div>`;
+    else if (d.race && gameData.races[d.race]) html += `<div class="lore-assistant-card"><h4>${d.race}</h4><p>${gameData.races[d.race].bonus}</p></div>`;
+    if (loreData.gestalt) html += `<div class="lore-assistant-card"><h4>${loreData.gestalt.title || d.gestalt}</h4><p>${loreData.gestalt.description || ''}</p>${d.subclass && loreData.gestalt.subclasses?.[d.subclass] ? `<div class="lore-sub"><strong>${d.subclass}</strong><span>${loreData.gestalt.subclasses[d.subclass]}</span></div>` : ''}</div>`;
+    else if (d.gestalt && gameData.gestalts[d.gestalt]) html += `<div class="lore-assistant-card"><h4>${gameData.gestalts[d.gestalt].label}</h4><p>Нет подробного описания.</p></div>`;
+    if (d.backstory && gameData.backgrounds[d.backstory]) html += `<div class="lore-assistant-card"><h4>Предыстория: ${d.backstory}</h4><p>${gameData.backgrounds[d.backstory]}</p></div>`;
+    if (d.trait && gameData.traits[d.trait]) html += `<div class="lore-assistant-card"><h4>Черта: ${d.trait}</h4><p>${gameData.traits[d.trait]}</p></div>`;
+    return html || '<p style="text-align:center; color:var(--text
