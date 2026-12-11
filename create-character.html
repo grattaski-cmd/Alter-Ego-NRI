@@ -9,7 +9,6 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     
     <style>
-        /* ... (все предыдущие стили остаются, добавляю стиль для экспертизы) ... */
         .create-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start; margin-top: 1rem; }
         @media (max-width: 900px) { .create-layout { grid-template-columns: 1fr; gap: 1rem; } }
         
@@ -324,629 +323,616 @@
 
     <script>
         let gameData = { gestalts: {}, races: {}, backgrounds: {}, traits: {} };
-let selectedSkills = [];
-let expertiseSkills = [];
-let autoSelectedSkills = []; // <-- Массив для отслеживания навыков, выданных автоматически
+        let selectedSkills = [];
+        let expertiseSkills = [];
+        let autoSelectedSkills = []; // Отслеживаем, какие навыки дала предыстория/раса автоматически
 
-// Словарь для перевода русских названий навыков в их ID
-const skillNameMap = {
-    'Акробатика': 'acrobatics', 'Обращение с животными': 'animal', 'Магия': 'arcana',
-    'Атлетика': 'athletics', 'Обман': 'deception', 'История': 'history',
-    'Проницательность': 'insight', 'Запугивание': 'intimidation', 'Анализ': 'investigation',
-    'Медицина': 'medicine', 'Природа': 'nature', 'Восприятие': 'perception',
-    'Выступление': 'performance', 'Убеждение': 'persuasion', 'Религия': 'religion',
-    'Ловкость рук': 'sleight', 'Скрытность': 'stealth', 'Выживание': 'survival'
-};
+        const skillNameMap = {
+            'Акробатика': 'acrobatics', 'Обращение с животными': 'animal', 'Магия': 'arcana',
+            'Атлетика': 'athletics', 'Обман': 'deception', 'История': 'history',
+            'Проницательность': 'insight', 'Запугивание': 'intimidation', 'Анализ': 'investigation',
+            'Медицина': 'medicine', 'Природа': 'nature', 'Восприятие': 'perception',
+            'Выступление': 'performance', 'Убеждение': 'persuasion', 'Религия': 'religion',
+            'Ловкость рук': 'sleight', 'Скрытность': 'stealth', 'Выживание': 'survival'
+        };
 
-async function loadGameData() {
-    try {
-        const [gRes, rRes, bRes, tRes] = await Promise.all([
-            fetch('data/gestalts.json'),
-            fetch('data/races.json'),
-            fetch('data/backgrounds.json'),
-            fetch('data/traits.json')
-        ]);
-        gameData.gestalts = await gRes.json();
-        gameData.races = await rRes.json();
-        gameData.backgrounds = await bRes.json();
-        gameData.traits = await tRes.json();
-        populateSelects();
-    } catch (err) {
-        console.error('Ошибка загрузки JSON:', err);
-        alert('Ошибка загрузки данных. Проверьте папку data.');
-    }
-}
-
-function populateSelects() {
-    const raceSel = document.getElementById('charRace');
-    raceSel.innerHTML = '<option value="">— Не выбрано —</option>';
-    for (const key in gameData.races) raceSel.innerHTML += `<option value="${key}">${gameData.races[key].label}</option>`;
-    raceSel.innerHTML += '<option value="__custom__">— Своя раса —</option>';
-
-    const gestaltSel = document.getElementById('charGestaltType');
-    gestaltSel.innerHTML = '<option value="">— Не выбрано —</option>';
-    for (const key in gameData.gestalts) gestaltSel.innerHTML += `<option value="${key}">${gameData.gestalts[key].label}</option>`;
-    gestaltSel.innerHTML += '<option value="__custom__">— Свой тип —</option>';
-
-    const backSel = document.getElementById('charBackstory');
-    backSel.innerHTML = '<option value="">— Не выбрано —</option>';
-    for (const key in gameData.backgrounds) backSel.innerHTML += `<option value="${key}">${key}</option>`;
-    backSel.innerHTML += '<option value="__custom__">— Своя предыстория —</option>';
-
-    const traitSel = document.getElementById('charTrait');
-    traitSel.innerHTML = '<option value="">— Не выбрано —</option>';
-    for (const key in gameData.traits) traitSel.innerHTML += `<option value="${key}">${key}</option>`;
-    traitSel.innerHTML += '<option value="__custom__">— Своя черта —</option>';
-
-    initSkills();
-}
-
-// ============================================================
-// НАВЫКИ (Владение и Экспертиза)
-// ============================================================
-const SKILLS = [
-    { id: 'acrobatics', name: 'Акробатика', stat: 'dex' }, { id: 'animal', name: 'Обращение с животными', stat: 'wis' },
-    { id: 'arcana', name: 'Магия', stat: 'int' }, { id: 'athletics', name: 'Атлетика', stat: 'str' },
-    { id: 'deception', name: 'Обман', stat: 'cha' }, { id: 'history', name: 'История', stat: 'int' },
-    { id: 'insight', name: 'Проницательность', stat: 'wis' }, { id: 'intimidation', name: 'Запугивание', stat: 'cha' },
-    { id: 'investigation', name: 'Анализ', stat: 'int' }, { id: 'medicine', name: 'Медицина', stat: 'wis' },
-    { id: 'nature', name: 'Природа', stat: 'int' }, { id: 'perception', name: 'Восприятие', stat: 'wis' },
-    { id: 'performance', name: 'Выступление', stat: 'cha' }, { id: 'persuasion', name: 'Убеждение', stat: 'cha' },
-    { id: 'religion', name: 'Религия', stat: 'int' }, { id: 'sleight', name: 'Ловкость рук', stat: 'dex' },
-    { id: 'stealth', name: 'Скрытность', stat: 'dex' }, { id: 'survival', name: 'Выживание', stat: 'wis' }
-];
-
-function initSkills() {
-    const container = document.getElementById('skillsContainer');
-    container.innerHTML = '';
-    SKILLS.forEach(skill => {
-        container.innerHTML += `
-            <label class="skill-chip" id="skill_${skill.id}" onclick="cycleSkill(this, '${skill.id}')">
-                ${skill.name} <span class="stat-abbr">(${skill.stat.toUpperCase()})</span>
-            </label>
-        `;
-    });
-    updateSkillHint();
-}
-
-// Логика переключения состояний: Выкл -> Владение -> Экспертиза -> Выкл
-function cycleSkill(label, skillId) {
-    if (!label.classList.contains('active')) {
-        label.classList.add('active');
-        if (!selectedSkills.includes(skillId)) selectedSkills.push(skillId);
-        autoSelectedSkills = autoSelectedSkills.filter(id => id !== skillId); // Убираем из авто, если выбрали вручную
-    } else if (label.classList.contains('active') && !label.classList.contains('expertise')) {
-        label.classList.add('expertise');
-        if (!expertiseSkills.includes(skillId)) expertiseSkills.push(skillId);
-    } else {
-        label.classList.remove('active', 'expertise');
-        selectedSkills = selectedSkills.filter(id => id !== skillId);
-        expertiseSkills = expertiseSkills.filter(id => id !== skillId);
-        autoSelectedSkills = autoSelectedSkills.filter(id => id !== skillId); // Убираем из авто, если отключили
-    }
-    updateSkillHint();
-    updatePreview();
-}
-
-function updateSkillHint() {
-    const count = selectedSkills.length;
-    const expCount = expertiseSkills.length;
-    document.getElementById('skillHint').innerHTML = `Выбрано: ${count}. Экспертиз: ${expCount}.`;
-}
-
-// ============================================================
-// АВТОМАТИЧЕСКИЙ ПАРСИНГ НАВЫКОВ ИЗ ВСЕХ ПОЛЕЙ
-// ============================================================
-function applyAutoSkills() {
-    // 1. Откатываем предыдущий авто-выбор (убираем из selected, expertise и UI)
-    autoSelectedSkills.forEach(skillId => {
-        selectedSkills = selectedSkills.filter(id => id !== skillId);
-        expertiseSkills = expertiseSkills.filter(id => id !== skillId);
-        const chip = document.getElementById(`skill_${skillId}`);
-        if (chip) chip.classList.remove('active', 'expertise');
-    });
-    autoSelectedSkills = [];
-
-    // 2. Собираем текст
-    let allText = "";
-    
-    const race = document.getElementById('charRace').value;
-    if (race && gameData.races[race]) allText += " " + gameData.races[race].bonus;
-    
-    const subrace = document.getElementById('charSubrace').value;
-    if (race && subrace && gameData.races[race]?.subraces?.[subrace]) allText += " " + gameData.races[race].subraces[subrace];
-    
-    const backstory = document.getElementById('charBackstory').value;
-    if (backstory && gameData.backgrounds[backstory]) allText += " " + gameData.backgrounds[backstory];
-    
-    const gestalt = document.getElementById('charGestaltType').value;
-    const subclass = document.getElementById('charSubclass').value;
-    if (gestalt && subclass && gameData.gestalts[gestalt]?.subclasses?.[subclass]) allText += " " + gameData.gestalts[gestalt].subclasses[subclass];
-    
-    const trait = document.getElementById('charTrait').value;
-    if (trait && gameData.traits[trait]) allText += " " + gameData.traits[trait];
-
-    // 3. Ищем навыки (исправленная регулярка без \b)
-    for (const [rusName, engId] of Object.entries(skillNameMap)) {
-        const regex = new RegExp(`(?:^|[^а-яА-ЯёЁ])${rusName}(?:[^а-яА-ЯёЁ]|$)`, 'i');
-        
-        if (regex.test(allText)) {
-            if (!selectedSkills.includes(engId)) {
-                selectedSkills.push(engId);
-                autoSelectedSkills.push(engId); // Запоминаем, что это авто-выбор
-                const chip = document.getElementById(`skill_${engId}`);
-                if (chip) chip.classList.add('active');
+        async function loadGameData() {
+            try {
+                const [gRes, rRes, bRes, tRes] = await Promise.all([
+                    fetch('data/gestalts.json'),
+                    fetch('data/races.json'),
+                    fetch('data/backgrounds.json'),
+                    fetch('data/traits.json')
+                ]);
+                gameData.gestalts = await gRes.json();
+                gameData.races = await rRes.json();
+                gameData.backgrounds = await bRes.json();
+                gameData.traits = await tRes.json();
+                populateSelects();
+            } catch (err) {
+                console.error('Ошибка загрузки JSON:', err);
+                alert('Ошибка загрузки данных. Проверьте папку data.');
             }
         }
-    }
-    updateSkillHint();
-}
 
-// ============================================================
-// БОНУСЫ И ХАРАКТЕРИСТИКИ (БЕЗ ИЗМЕНЕНИЙ)
-// ============================================================
-function parseBonuses(text) {
-    const regex = /\+(\d+)\s*(?:к\s+)?(СИЛ|ЛОВ|ТЕЛ|ИНТ|МУД|ХАР|Сил|Лов|Тел|Инт|Муд|Хар)/gi;
-    let bonuses = { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0 };
-    let match;
-    while ((match = regex.exec(text)) !== null) {
-        const val = parseInt(match[1]);
-        const stat = match[2].toUpperCase().substring(0, 3);
-        if (stat === 'СИЛ') bonuses.str += val;
-        if (stat === 'ЛОВ') bonuses.dex += val;
-        if (stat === 'ТЕЛ') bonuses.con += val;
-        if (stat === 'ИНТ') bonuses.int += val;
-        if (stat === 'МУД') bonuses.wis += val;
-        if (stat === 'ХАР') bonuses.cha += val;
-    }
-    return bonuses;
-}
+        function populateSelects() {
+            const raceSel = document.getElementById('charRace');
+            raceSel.innerHTML = '<option value="">— Не выбрано —</option>';
+            for (const key in gameData.races) raceSel.innerHTML += `<option value="${key}">${gameData.races[key].label}</option>`;
+            raceSel.innerHTML += '<option value="__custom__">— Своя раса —</option>';
 
-function updateRaceBonusUI() {
-    const raceKey = document.getElementById('charRace').value;
-    const ui = document.getElementById('raceBonusUI');
-    const sel2 = document.getElementById('raceBonus2Select');
-    const sel1 = document.getElementById('raceBonus1Select');
-    
-    ui.style.display = 'none';
-    sel2.innerHTML = '<option value="">— +2 —</option>';
-    sel1.innerHTML = '<option value="">— +1 —</option>';
+            const gestaltSel = document.getElementById('charGestaltType');
+            gestaltSel.innerHTML = '<option value="">— Не выбрано —</option>';
+            for (const key in gameData.gestalts) gestaltSel.innerHTML += `<option value="${key}">${gameData.gestalts[key].label}</option>`;
+            gestaltSel.innerHTML += '<option value="__custom__">— Свой тип —</option>';
 
-    if (!raceKey || raceKey === '__custom__') return;
-    const text = gameData.races[raceKey].bonus;
+            const backSel = document.getElementById('charBackstory');
+            backSel.innerHTML = '<option value="">— Не выбрано —</option>';
+            for (const key in gameData.backgrounds) backSel.innerHTML += `<option value="${key}">${key}</option>`;
+            backSel.innerHTML += '<option value="__custom__">— Своя предыстория —</option>';
 
-    const stats = [
-        { v: 'str', l: 'СИЛ' }, { v: 'dex', l: 'ЛОВ' }, { v: 'con', l: 'ТЕЛ' },
-        { v: 'int', l: 'ИНТ' }, { v: 'wis', l: 'МУД' }, { v: 'cha', l: 'ХАР' }
-    ];
+            const traitSel = document.getElementById('charTrait');
+            traitSel.innerHTML = '<option value="">— Не выбрано —</option>';
+            for (const key in gameData.traits) traitSel.innerHTML += `<option value="${key}">${key}</option>`;
+            traitSel.innerHTML += '<option value="__custom__">— Своя черта —</option>';
 
-    let has2 = text.includes('+2');
-    let has1 = text.includes('+1');
-
-    if (has2 || has1) {
-        ui.style.display = 'block';
-        stats.forEach(s => {
-            if (has2) sel2.innerHTML += `<option value="${s.v}">${s.l}</option>`;
-            if (has1) sel1.innerHTML += `<option value="${s.v}">${s.l}</option>`;
-        });
-
-        if (has2) {
-            if (text.match(/\+2\s*(?:к\s+)?(СИЛ|Силе)/i)) sel2.value = 'str';
-            if (text.match(/\+2\s*(?:к\s+)?(ЛОВ|Ловкости)/i)) sel2.value = 'dex';
-            if (text.match(/\+2\s*(?:к\s+)?(ТЕЛ|Телосложению)/i)) sel2.value = 'con';
-            if (text.match(/\+2\s*(?:к\s+)?(ИНТ|Интеллекту)/i)) sel2.value = 'int';
-            if (text.match(/\+2\s*(?:к\s+)?(МУД|Мудрости)/i)) sel2.value = 'wis';
-            if (text.match(/\+2\s*(?:к\s+)?(ХАР|Харизме)/i)) sel2.value = 'cha';
+            initSkills();
         }
-        if (has1) {
-            if (text.match(/\+1\s*(?:к\s+)?(СИЛ|Силе)/i)) sel1.value = 'str';
-            if (text.match(/\+1\s*(?:к\s+)?(ЛОВ|Ловкости)/i)) sel1.value = 'dex';
-            if (text.match(/\+1\s*(?:к\s+)?(ТЕЛ|Телосложению)/i)) sel1.value = 'con';
-            if (text.match(/\+1\s*(?:к\s+)?(ИНТ|Интеллекту)/i)) sel1.value = 'int';
-            if (text.match(/\+1\s*(?:к\s+)?(МУД|Мудрости)/i)) sel1.value = 'wis';
-            if (text.match(/\+1\s*(?:к\s+)?(ХАР|Харизме)/i)) sel1.value = 'cha';
+
+        const SKILLS = [
+            { id: 'acrobatics', name: 'Акробатика', stat: 'dex' }, { id: 'animal', name: 'Обращение с животными', stat: 'wis' },
+            { id: 'arcana', name: 'Магия', stat: 'int' }, { id: 'athletics', name: 'Атлетика', stat: 'str' },
+            { id: 'deception', name: 'Обман', stat: 'cha' }, { id: 'history', name: 'История', stat: 'int' },
+            { id: 'insight', name: 'Проницательность', stat: 'wis' }, { id: 'intimidation', name: 'Запугивание', stat: 'cha' },
+            { id: 'investigation', name: 'Анализ', stat: 'int' }, { id: 'medicine', name: 'Медицина', stat: 'wis' },
+            { id: 'nature', name: 'Природа', stat: 'int' }, { id: 'perception', name: 'Восприятие', stat: 'wis' },
+            { id: 'performance', name: 'Выступление', stat: 'cha' }, { id: 'persuasion', name: 'Убеждение', stat: 'cha' },
+            { id: 'religion', name: 'Религия', stat: 'int' }, { id: 'sleight', name: 'Ловкость рук', stat: 'dex' },
+            { id: 'stealth', name: 'Скрытность', stat: 'dex' }, { id: 'survival', name: 'Выживание', stat: 'wis' }
+        ];
+
+        function initSkills() {
+            const container = document.getElementById('skillsContainer');
+            container.innerHTML = '';
+            SKILLS.forEach(skill => {
+                container.innerHTML += `
+                    <label class="skill-chip" id="skill_${skill.id}" onclick="cycleSkill(this, '${skill.id}')">
+                        ${skill.name} <span class="stat-abbr">(${skill.stat.toUpperCase()})</span>
+                    </label>
+                `;
+            });
+            updateSkillHint();
         }
-    }
-}
 
-function calculateTotalBonuses() {
-    let total = { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0 };
-    
-    const b2 = document.getElementById('raceBonus2Select').value;
-    const b1 = document.getElementById('raceBonus1Select').value;
-    if (b2) total[b2] += 2;
-    if (b1) total[b1] += 1;
+        function cycleSkill(label, skillId) {
+            if (!label.classList.contains('active')) {
+                label.classList.add('active');
+                if (!selectedSkills.includes(skillId)) selectedSkills.push(skillId);
+                autoSelectedSkills = autoSelectedSkills.filter(id => id !== skillId); 
+            } else if (label.classList.contains('active') && !label.classList.contains('expertise')) {
+                label.classList.add('expertise');
+                if (!expertiseSkills.includes(skillId)) expertiseSkills.push(skillId);
+            } else {
+                label.classList.remove('active', 'expertise');
+                selectedSkills = selectedSkills.filter(id => id !== skillId);
+                expertiseSkills = expertiseSkills.filter(id => id !== skillId);
+                autoSelectedSkills = autoSelectedSkills.filter(id => id !== skillId);
+            }
+            updateSkillHint();
+            updatePreview();
+        }
 
-    const raceKey = document.getElementById('charRace').value;
-    const subraceKey = document.getElementById('charSubrace').value;
-    if (raceKey && subraceKey && gameData.races[raceKey]?.subraces?.[subraceKey]) {
-        let b = parseBonuses(gameData.races[raceKey].subraces[subraceKey]);
-        for (let k in b) total[k] += b[k];
-    }
+        function updateSkillHint() {
+            const count = selectedSkills.length;
+            const expCount = expertiseSkills.length;
+            document.getElementById('skillHint').innerHTML = `Выбрано: ${count}. Экспертиз: ${expCount}.`;
+        }
 
-    const traitKey = document.getElementById('charTrait').value;
-    if (traitKey && traitKey !== '__custom__' && gameData.traits[traitKey]) {
-        let b = parseBonuses(gameData.traits[traitKey]);
-        for (let k in b) total[k] += b[k];
-    }
+        function applyAutoSkills() {
+            // 1. Откатываем предыдущий авто-выбор
+            autoSelectedSkills.forEach(skillId => {
+                selectedSkills = selectedSkills.filter(id => id !== skillId);
+                expertiseSkills = expertiseSkills.filter(id => id !== skillId);
+                const chip = document.getElementById(`skill_${skillId}`);
+                if (chip) chip.classList.remove('active', 'expertise');
+            });
+            autoSelectedSkills = [];
 
-    const backKey = document.getElementById('charBackstory').value;
-    if (backKey && backKey !== '__custom__' && gameData.backgrounds[backKey]) {
-        let b = parseBonuses(gameData.backgrounds[backKey]);
-        for (let k in b) total[k] += b[k];
-    }
-
-    document.getElementById('bonusStr').textContent = total.str !== 0 ? (total.str > 0 ? `+${total.str}` : total.str) : '';
-    document.getElementById('bonusDex').textContent = total.dex !== 0 ? (total.dex > 0 ? `+${total.dex}` : total.dex) : '';
-    document.getElementById('bonusCon').textContent = total.con !== 0 ? (total.con > 0 ? `+${total.con}` : total.con) : '';
-    document.getElementById('bonusInt').textContent = total.int !== 0 ? (total.int > 0 ? `+${total.int}` : total.int) : '';
-    document.getElementById('bonusWis').textContent = total.wis !== 0 ? (total.wis > 0 ? `+${total.wis}` : total.wis) : '';
-    document.getElementById('bonusCha').textContent = total.cha !== 0 ? (total.cha > 0 ? `+${total.cha}` : total.cha) : '';
-
-    document.getElementById('previewStr').textContent = parseInt(document.getElementById('statStr').value) + total.str;
-    document.getElementById('previewDex').textContent = parseInt(document.getElementById('statDex').value) + total.dex;
-    document.getElementById('previewCon').textContent = parseInt(document.getElementById('statCon').value) + total.con;
-    document.getElementById('previewInt').textContent = parseInt(document.getElementById('statInt').value) + total.int;
-    document.getElementById('previewWis').textContent = parseInt(document.getElementById('statWis').value) + total.wis;
-    document.getElementById('previewCha').textContent = parseInt(document.getElementById('statCha').value) + total.cha;
-}
-
-// ============================================================
-// ОБНОВЛЕНИЕ ИНТЕРФЕЙСА (БЕЗ ИЗМЕНЕНИЙ)
-// ============================================================
-function stepVal(id, delta) {
-    const input = document.getElementById(id);
-    const min = input.min ? parseInt(input.min) : 0;
-    const max = input.max ? parseInt(input.max) : 9999;
-    let val = parseInt(input.value) || 0;
-    input.value = Math.max(min, Math.min(max, val + delta));
-    updatePreview();
-}
-
-function toggleCustom(selectId, inputId) {
-    const sel = document.getElementById(selectId);
-    const inp = document.getElementById(inputId);
-    if (sel.value === '__custom__') { inp.style.display = 'block'; inp.focus(); }
-    else { inp.style.display = 'none'; inp.value = ''; }
-}
-
-function getVal(selectId, customId, fallback = '—') {
-    const sel = document.getElementById(selectId);
-    if (sel.value === '__custom__') {
-        const inp = document.getElementById(customId);
-        return inp && inp.value.trim() ? inp.value.trim() : fallback;
-    }
-    return sel.value || fallback;
-}
-
-function onRaceChange() {
-    toggleCustom('charRace', 'charRaceCustom');
-    updateSubraces();
-    updateRaceHint();
-    updateRaceBonusUI();
-    applyAutoSkills(); // Авто-навыки от расы
-    updatePreview();
-}
-
-function onSubraceChange() {
-    updateSubraceHint();
-    applyAutoSkills(); // Авто-навыки от подрасы
-    updatePreview();
-}
-
-function updateSubraces() {
-    const raceKey = document.getElementById('charRace').value;
-    const subraceSel = document.getElementById('charSubrace');
-    const subraceGroup = document.getElementById('subraceGroup');
-    const subraceHint = document.getElementById('subraceHint');
-    const subraceLabel = document.getElementById('subraceLabel');
-    
-    subraceSel.innerHTML = '<option value="">— Не выбрано —</option>';
-    subraceHint.style.display = 'none';
-
-    if (!raceKey || raceKey === '__custom__') { subraceGroup.style.display = 'none'; return; }
-
-    const raceData = gameData.races[raceKey];
-    if (subraceLabel && raceData && raceData.subraceLabel) subraceLabel.textContent = raceData.subraceLabel;
-    else if (subraceLabel) subraceLabel.textContent = 'Подраса';
-
-    if (raceData && raceData.subraces && Object.keys(raceData.subraces).length > 0) {
-        subraceGroup.style.display = 'block';
-        for (const subKey in raceData.subraces) subraceSel.innerHTML += `<option value="${subKey}">${subKey}</option>`;
-    } else { subraceGroup.style.display = 'none'; }
-    updateSubraceHint();
-}
-
-function updateRaceHint() {
-    const raceKey = document.getElementById('charRace').value;
-    const hint = document.getElementById('raceHint');
-    if (raceKey && raceKey !== '__custom__' && gameData.races[raceKey]) {
-        hint.innerHTML = `<strong>Бонус:</strong> ${gameData.races[raceKey].bonus}`;
-        hint.style.display = 'block';
-    } else { hint.style.display = 'none'; }
-}
-
-function updateSubraceHint() {
-    const raceKey = document.getElementById('charRace').value;
-    const subKey = document.getElementById('charSubrace').value;
-    const hint = document.getElementById('subraceHint');
-    if (raceKey && subKey && gameData.races[raceKey]?.subraces?.[subKey]) {
-        hint.innerHTML = `<strong>Бонус:</strong> ${gameData.races[raceKey].subraces[subKey]}`;
-        hint.style.display = 'block';
-    } else { hint.style.display = 'none'; }
-}
-
-function onGestaltTypeChange() {
-    toggleCustom('charGestaltType', 'charGestaltTypeCustom');
-    updateSubclasses();
-    applyAutoSkills();
-    updatePreview();
-}
-
-function onSubclassChange() {
-    toggleCustom('charSubclass', 'charSubclassCustom');
-    updateSubclassHint();
-    applyAutoSkills();
-    updatePreview();
-}
-
-function updateSubclasses() {
-    const typeKey = document.getElementById('charGestaltType').value;
-    const subSel = document.getElementById('charSubclass');
-    const subCustom = document.getElementById('charSubclassCustom');
-    const subGroup = document.getElementById('subclassGroup');
-    
-    subCustom.style.display = 'none';
-    subCustom.value = '';
-    document.getElementById('subclassHint').style.display = 'none';
-
-    if (!typeKey || typeKey === '__custom__') { subGroup.style.display = 'none'; return; }
-
-    const data = gameData.gestalts[typeKey];
-    if (data && data.subclasses && Object.keys(data.subclasses).length > 0) {
-        subGroup.style.display = 'block';
-        subSel.innerHTML = '<option value="">— Не выбрано —</option>';
-        for (const subKey in data.subclasses) subSel.innerHTML += `<option value="${subKey}">${subKey}</option>`;
-        subSel.innerHTML += '<option value="__custom__">— Свой подкласс —</option>';
-    } else {
-        subGroup.style.display = 'block';
-        subSel.innerHTML = '<option value="__custom__">— Введите свой подкласс —</option>';
-        subSel.value = '__custom__';
-        subCustom.style.display = 'block';
-    }
-}
-
-function updateSubclassHint() {
-    const typeKey = document.getElementById('charGestaltType').value;
-    const subKey = document.getElementById('charSubclass').value;
-    const hint = document.getElementById('subclassHint');
-    if (typeKey && typeKey !== '__custom__' && subKey && subKey !== '__custom__' && gameData.gestalts[typeKey]?.subclasses?.[subKey]) {
-        hint.innerHTML = `<strong>Описание:</strong> ${gameData.gestalts[typeKey].subclasses[subKey]}`;
-        hint.style.display = 'block';
-    } else { hint.style.display = 'none'; }
-}
-
-function onBackgroundChange() {
-    toggleCustom('charBackstory', 'charBackstoryCustom');
-    const val = document.getElementById('charBackstory').value;
-    const hint = document.getElementById('backgroundHint');
-    const text = gameData.backgrounds[val] || '';
-
-    if (val && val !== '__custom__' && text) {
-        hint.innerHTML = `<strong>Бонус:</strong> ${text}`;
-        hint.style.display = 'block';
-    } else { hint.style.display = 'none'; }
-    applyAutoSkills(); // Авто-навыки от предыстории
-    updatePreview();
-}
-
-function onTraitChange() {
-    toggleCustom('charTrait', 'charTraitCustom');
-    const val = document.getElementById('charTrait').value;
-    const hint = document.getElementById('traitHint');
-    if (val && val !== '__custom__' && gameData.traits[val]) {
-        hint.innerHTML = `<strong>Эффект:</strong> ${gameData.traits[val]}`;
-        hint.style.display = 'block';
-    } else { hint.style.display = 'none'; }
-    applyAutoSkills(); // Авто-навыки от черты
-    updatePreview();
-}
-
-function rollStats() {
-    const stats = ['statStr', 'statDex', 'statCon', 'statInt', 'statWis', 'statCha'];
-    stats.forEach(id => {
-        let rolls = [];
-        for (let i = 0; i < 4; i++) rolls.push(Math.floor(Math.random() * 6) + 1);
-        rolls.sort((a, b) => a - b);
-        rolls.shift();
-        document.getElementById(id).value = rolls.reduce((a, b) => a + b, 0);
-    });
-    updatePreview();
-}
-
-function randomizeCharacter() {
-    const names = ["Элиас", "Вейн", "Кай", "Риан", "Зара", "Нокс", "Лира", "Сет", "Орион", "Векс", "Джин", "Мор"];
-    document.getElementById('charName').value = names[Math.floor(Math.random() * names.length)] + " " + names[Math.floor(Math.random() * names.length)];
-
-    const races = Object.keys(gameData.races);
-    const r = races[Math.floor(Math.random() * races.length)];
-    document.getElementById('charRace').value = r;
-    onRaceChange();
-
-    const subraces = gameData.races[r]?.subraces ? Object.keys(gameData.races[r].subraces) : [];
-    if (subraces.length > 0) {
-        document.getElementById('charSubrace').value = subraces[Math.floor(Math.random() * subraces.length)];
-        updateSubraceHint();
-    }
-
-    const backs = Object.keys(gameData.backgrounds);
-    document.getElementById('charBackstory').value = backs[Math.floor(Math.random() * backs.length)];
-    onBackgroundChange();
-
-    const gestalts = Object.keys(gameData.gestalts);
-    const g = gestalts[Math.floor(Math.random() * gestalts.length)];
-    document.getElementById('charGestaltType').value = g;
-    onGestaltTypeChange();
-
-    const subs = gameData.gestalts[g]?.subclasses ? Object.keys(gameData.gestalts[g].subclasses) : [];
-    if (subs.length > 0) {
-        document.getElementById('charSubclass').value = subs[Math.floor(Math.random() * subs.length)];
-        updateSubclassHint();
-    }
-
-    const traits = Object.keys(gameData.traits);
-    document.getElementById('charTrait').value = traits[Math.floor(Math.random() * traits.length)];
-    onTraitChange();
-
-    rollStats();
-    updatePreview();
-}
-
-function updatePreview() {
-    document.getElementById('previewName').textContent = document.getElementById('charName').value || 'Имя Героя';
-    document.getElementById('previewRace').textContent = getVal('charRace', 'charRaceCustom', 'Раса');
-    
-    const subrace = document.getElementById('charSubrace').value;
-    const subraceText = document.getElementById('previewSubraceText');
-    if (subrace) { document.getElementById('previewSubrace').textContent = subrace; subraceText.style.display = 'inline'; }
-    else { subraceText.style.display = 'none'; }
-    
-    document.getElementById('previewClass').textContent = getVal('charBackstory', 'charBackstoryCustom', 'Предыстория');
-    
-    const typeKey = document.getElementById('charGestaltType').value;
-    let gestaltLabel = '—';
-    if (typeKey === '__custom__') gestaltLabel = document.getElementById('charGestaltTypeCustom').value || '—';
-    else if (gameData.gestalts[typeKey]) gestaltLabel = gameData.gestalts[typeKey].label;
-    document.getElementById('previewGestalt').textContent = gestaltLabel;
-    
-    const subclass = getVal('charSubclass', 'charSubclassCustom', '');
-    const subRow = document.getElementById('previewSubclassRow');
-    if (subclass && subclass !== '—') { document.getElementById('previewSubclass').textContent = subclass; subRow.style.display = 'flex'; }
-    else { subRow.style.display = 'none'; }
-    
-    document.getElementById('previewTrauma').textContent = document.getElementById('charTrauma').value || '—';
-    
-    const trait = getVal('charTrait', 'charTraitCustom', '');
-    const traitRow = document.getElementById('previewTraitRow');
-    if (trait && trait !== '—') { document.getElementById('previewTrait').textContent = trait; traitRow.style.display = 'flex'; }
-    else { traitRow.style.display = 'none'; }
-    
-    document.getElementById('previewHP').textContent = document.getElementById('charHP').value;
-    document.getElementById('previewAC').textContent = document.getElementById('charAC').value;
-    document.getElementById('previewCaps').textContent = document.getElementById('charCaps').value;
-    
-    calculateTotalBonuses();
-
-    const summaryBox = document.getElementById('charSummaryBox');
-    const summaryText = document.getElementById('summaryText');
-    const name = document.getElementById('charName').value;
-    const race = getVal('charRace', 'charRaceCustom', '');
-    const gestalt = gestaltLabel !== '—' ? gestaltLabel : '';
-
-    if (name || race || gestalt || selectedSkills.length > 0) {
-        summaryBox.style.display = 'block';
-        let text = '';
-        if (name) text += `<strong>${name}</strong> — `;
-        if (race) text += `${race}, `;
-        if (gestalt) text += `Гештальт: ${gestalt}. `;
-        
-        if (selectedSkills.length > 0) {
-            const normalSkills = selectedSkills.filter(id => !expertiseSkills.includes(id)).map(sid => SKILLS.find(s => s.id === sid).name);
-            const expertSkills = expertiseSkills.map(sid => SKILLS.find(s => s.id === sid).name);
+            // 2. Собираем текст
+            let allText = "";
+            const race = document.getElementById('charRace').value;
+            if (race && gameData.races[race]) allText += " " + gameData.races[race].bonus;
             
-            if (normalSkills.length > 0) text += `Владеет: <strong>${normalSkills.join(', ')}</strong>. `;
-            if (expertSkills.length > 0) text += `Экспертиза: <strong style="color: #fbbf24;">${expertSkills.join(', ')}</strong>.`;
-        } else {
-            text += `Навыки пока не выбраны.`;
-        }
-        summaryText.innerHTML = text;
-    } else {
-        summaryBox.style.display = 'none';
-    }
-}
+            const subrace = document.getElementById('charSubrace').value;
+            if (race && subrace && gameData.races[race]?.subraces?.[subrace]) allText += " " + gameData.races[race].subraces[subrace];
+            
+            const backstory = document.getElementById('charBackstory').value;
+            if (backstory && gameData.backgrounds[backstory]) allText += " " + gameData.backgrounds[backstory];
+            
+            const gestalt = document.getElementById('charGestaltType').value;
+            const subclass = document.getElementById('charSubclass').value;
+            if (gestalt && subclass && gameData.gestalts[gestalt]?.subclasses?.[subclass]) allText += " " + gameData.gestalts[gestalt].subclasses[subclass];
+            
+            const trait = document.getElementById('charTrait').value;
+            if (trait && gameData.traits[trait]) allText += " " + gameData.traits[trait];
 
-document.addEventListener('DOMContentLoaded', () => {
-    loadGameData();
-    document.getElementById('rollStatsBtn').addEventListener('click', rollStats);
-    document.getElementById('randomizeBtn').addEventListener('click', randomizeCharacter);
-    
-    if (!window.supabase) return;
-    const supabase = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
-    const form = document.getElementById('characterForm');
-    const saveBtn = document.getElementById('saveCharBtn');
-
-    form.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        saveBtn.disabled = true;
-        saveBtn.textContent = 'Сохранение...';
-
-        const { data: { session } } = await supabase.auth.getSession();
-        if (!session) {
-            alert('Вы не авторизованы!');
-            window.location.href = 'index.html';
-            return;
+            // 3. Ищем навыки (исправленная регулярка для кириллицы)
+            for (const [rusName, engId] of Object.entries(skillNameMap)) {
+                const regex = new RegExp(`(?:^|[^а-яА-ЯёЁ])${rusName}(?:[^а-яА-ЯёЁ]|$)`, 'i');
+                if (regex.test(allText)) {
+                    if (!selectedSkills.includes(engId)) {
+                        selectedSkills.push(engId);
+                        autoSelectedSkills.push(engId);
+                        const chip = document.getElementById(`skill_${engId}`);
+                        if (chip) chip.classList.add('active');
+                    }
+                }
+            }
+            updateSkillHint();
         }
 
-        const { count, error: countError } = await supabase
-            .from('characters')
-            .select('*', { count: 'exact', head: true })
-            .eq('user_id', session.user.id);
-
-        if (countError) {
-            alert('Ошибка проверки лимита.');
-            saveBtn.disabled = false; saveBtn.textContent = 'Сохранить персонажа';
-            return;
+        function parseBonuses(text) {
+            const regex = /\+(\d+)\s*(?:к\s+)?(СИЛ|ЛОВ|ТЕЛ|ИНТ|МУД|ХАР|Сил|Лов|Тел|Инт|Муд|Хар)/gi;
+            let bonuses = { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0 };
+            let match;
+            while ((match = regex.exec(text)) !== null) {
+                const val = parseInt(match[1]);
+                const stat = match[2].toUpperCase().substring(0, 3);
+                if (stat === 'СИЛ') bonuses.str += val;
+                if (stat === 'ЛОВ') bonuses.dex += val;
+                if (stat === 'ТЕЛ') bonuses.con += val;
+                if (stat === 'ИНТ') bonuses.int += val;
+                if (stat === 'МУД') bonuses.wis += val;
+                if (stat === 'ХАР') bonuses.cha += val;
+            }
+            return bonuses;
         }
 
-        if (count >= 20) {
-            alert('Лимит исчерпан! Вы можете иметь не более 20 персонажей. Удалите старого, чтобы создать нового.');
-            saveBtn.disabled = false; saveBtn.textContent = 'Сохранить персонажа';
-            return;
+        function updateRaceBonusUI() {
+            const raceKey = document.getElementById('charRace').value;
+            const ui = document.getElementById('raceBonusUI');
+            const sel2 = document.getElementById('raceBonus2Select');
+            const sel1 = document.getElementById('raceBonus1Select');
+            
+            ui.style.display = 'none';
+            sel2.innerHTML = '<option value="">— +2 —</option>';
+            sel1.innerHTML = '<option value="">— +1 —</option>';
+
+            if (!raceKey || raceKey === '__custom__') return;
+            const text = gameData.races[raceKey].bonus;
+
+            const stats = [
+                { v: 'str', l: 'СИЛ' }, { v: 'dex', l: 'ЛОВ' }, { v: 'con', l: 'ТЕЛ' },
+                { v: 'int', l: 'ИНТ' }, { v: 'wis', l: 'МУД' }, { v: 'cha', l: 'ХАР' }
+            ];
+
+            let has2 = text.includes('+2');
+            let has1 = text.includes('+1');
+
+            if (has2 || has1) {
+                ui.style.display = 'block';
+                stats.forEach(s => {
+                    if (has2) sel2.innerHTML += `<option value="${s.v}">${s.l}</option>`;
+                    if (has1) sel1.innerHTML += `<option value="${s.v}">${s.l}</option>`;
+                });
+
+                if (has2) {
+                    if (text.match(/\+2\s*(?:к\s+)?(СИЛ|Силе)/i)) sel2.value = 'str';
+                    if (text.match(/\+2\s*(?:к\s+)?(ЛОВ|Ловкости)/i)) sel2.value = 'dex';
+                    if (text.match(/\+2\s*(?:к\s+)?(ТЕЛ|Телосложению)/i)) sel2.value = 'con';
+                    if (text.match(/\+2\s*(?:к\s+)?(ИНТ|Интеллекту)/i)) sel2.value = 'int';
+                    if (text.match(/\+2\s*(?:к\s+)?(МУД|Мудрости)/i)) sel2.value = 'wis';
+                    if (text.match(/\+2\s*(?:к\s+)?(ХАР|Харизме)/i)) sel2.value = 'cha';
+                }
+                if (has1) {
+                    if (text.match(/\+1\s*(?:к\s+)?(СИЛ|Силе)/i)) sel1.value = 'str';
+                    if (text.match(/\+1\s*(?:к\s+)?(ЛОВ|Ловкости)/i)) sel1.value = 'dex';
+                    if (text.match(/\+1\s*(?:к\s+)?(ТЕЛ|Телосложению)/i)) sel1.value = 'con';
+                    if (text.match(/\+1\s*(?:к\s+)?(ИНТ|Интеллекту)/i)) sel1.value = 'int';
+                    if (text.match(/\+1\s*(?:к\s+)?(МУД|Мудрости)/i)) sel1.value = 'wis';
+                    if (text.match(/\+1\s*(?:к\s+)?(ХАР|Харизме)/i)) sel1.value = 'cha';
+                }
+            }
         }
 
-        const checklistData = {
-            combat: { hp: document.getElementById('charHP').value, ac: document.getElementById('charAC').value, caps: document.getElementById('charCaps').value },
-            stats: { 
-                str: document.getElementById('previewStr').textContent, 
-                dex: document.getElementById('previewDex').textContent, 
-                con: document.getElementById('previewCon').textContent, 
-                int: document.getElementById('previewInt').textContent, 
-                wis: document.getElementById('previewWis').textContent, 
-                cha: document.getElementById('previewCha').textContent 
-            },
-            base_stats: { 
-                str: document.getElementById('statStr').value, 
-                dex: document.getElementById('statDex').value, 
-                con: document.getElementById('statCon').value, 
-                int: document.getElementById('statInt').value, 
-                wis: document.getElementById('statWis').value, 
-                cha: document.getElementById('statCha').value 
-            },
-            race: getVal('charRace', 'charRaceCustom'),
-            subrace: document.getElementById('charSubrace').value || '',
-            backstory: getVal('charBackstory', 'charBackstoryCustom'),
-            gestalt: getVal('charGestaltType', 'charGestaltTypeCustom'),
-            subclass: getVal('charSubclass', 'charSubclassCustom', ''),
-            trauma: document.getElementById('charTrauma').value,
-            trait: getVal('charTrait', 'charTraitCustom', ''),
-            skills: selectedSkills,
-            expertise: expertiseSkills
-        };
+        function calculateTotalBonuses() {
+            let total = { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0 };
+            
+            const b2 = document.getElementById('raceBonus2Select').value;
+            const b1 = document.getElementById('raceBonus1Select').value;
+            if (b2) total[b2] += 2;
+            if (b1) total[b1] += 1;
 
-        const charData = {
-            user_id: session.user.id,
-            name: document.getElementById('charName').value,
-            is_public: document.getElementById('charPublic').checked,
-            checklist_data: checklistData
-        };
+            const raceKey = document.getElementById('charRace').value;
+            const subraceKey = document.getElementById('charSubrace').value;
+            if (raceKey && subraceKey && gameData.races[raceKey]?.subraces?.[subraceKey]) {
+                let b = parseBonuses(gameData.races[raceKey].subraces[subraceKey]);
+                for (let k in b) total[k] += b[k];
+            }
 
-        const { error } = await supabase.from('characters').insert([charData]);
+            const traitKey = document.getElementById('charTrait').value;
+            if (traitKey && traitKey !== '__custom__' && gameData.traits[traitKey]) {
+                let b = parseBonuses(gameData.traits[traitKey]);
+                for (let k in b) total[k] += b[k];
+            }
 
-        if (error) {
-            alert('Ошибка сохранения: ' + error.message);
-            saveBtn.disabled = false; saveBtn.textContent = 'Сохранить персонажа';
-        } else {
-            window.location.href = 'profile.html';
+            const backKey = document.getElementById('charBackstory').value;
+            if (backKey && backKey !== '__custom__' && gameData.backgrounds[backKey]) {
+                let b = parseBonuses(gameData.backgrounds[backKey]);
+                for (let k in b) total[k] += b[k];
+            }
+
+            document.getElementById('bonusStr').textContent = total.str !== 0 ? (total.str > 0 ? `+${total.str}` : total.str) : '';
+            document.getElementById('bonusDex').textContent = total.dex !== 0 ? (total.dex > 0 ? `+${total.dex}` : total.dex) : '';
+            document.getElementById('bonusCon').textContent = total.con !== 0 ? (total.con > 0 ? `+${total.con}` : total.con) : '';
+            document.getElementById('bonusInt').textContent = total.int !== 0 ? (total.int > 0 ? `+${total.int}` : total.int) : '';
+            document.getElementById('bonusWis').textContent = total.wis !== 0 ? (total.wis > 0 ? `+${total.wis}` : total.wis) : '';
+            document.getElementById('bonusCha').textContent = total.cha !== 0 ? (total.cha > 0 ? `+${total.cha}` : total.cha) : '';
+
+            document.getElementById('previewStr').textContent = parseInt(document.getElementById('statStr').value) + total.str;
+            document.getElementById('previewDex').textContent = parseInt(document.getElementById('statDex').value) + total.dex;
+            document.getElementById('previewCon').textContent = parseInt(document.getElementById('statCon').value) + total.con;
+            document.getElementById('previewInt').textContent = parseInt(document.getElementById('statInt').value) + total.int;
+            document.getElementById('previewWis').textContent = parseInt(document.getElementById('statWis').value) + total.wis;
+            document.getElementById('previewCha').textContent = parseInt(document.getElementById('statCha').value) + total.cha;
         }
-    });
-});
+
+        function stepVal(id, delta) {
+            const input = document.getElementById(id);
+            const min = input.min ? parseInt(input.min) : 0;
+            const max = input.max ? parseInt(input.max) : 9999;
+            let val = parseInt(input.value) || 0;
+            input.value = Math.max(min, Math.min(max, val + delta));
+            updatePreview();
+        }
+
+        function toggleCustom(selectId, inputId) {
+            const sel = document.getElementById(selectId);
+            const inp = document.getElementById(inputId);
+            if (sel.value === '__custom__') { inp.style.display = 'block'; inp.focus(); }
+            else { inp.style.display = 'none'; inp.value = ''; }
+        }
+
+        function getVal(selectId, customId, fallback = '—') {
+            const sel = document.getElementById(selectId);
+            if (sel.value === '__custom__') {
+                const inp = document.getElementById(customId);
+                return inp && inp.value.trim() ? inp.value.trim() : fallback;
+            }
+            return sel.value || fallback;
+        }
+
+        function onRaceChange() {
+            toggleCustom('charRace', 'charRaceCustom');
+            updateSubraces();
+            updateRaceHint();
+            updateRaceBonusUI();
+            applyAutoSkills();
+            updatePreview();
+        }
+
+        function onSubraceChange() {
+            updateSubraceHint();
+            applyAutoSkills();
+            updatePreview();
+        }
+
+        function updateSubraces() {
+            const raceKey = document.getElementById('charRace').value;
+            const subraceSel = document.getElementById('charSubrace');
+            const subraceGroup = document.getElementById('subraceGroup');
+            const subraceHint = document.getElementById('subraceHint');
+            const subraceLabel = document.getElementById('subraceLabel');
+            
+            subraceSel.innerHTML = '<option value="">— Не выбрано —</option>';
+            subraceHint.style.display = 'none';
+
+            if (!raceKey || raceKey === '__custom__') { subraceGroup.style.display = 'none'; return; }
+
+            const raceData = gameData.races[raceKey];
+            if (subraceLabel && raceData && raceData.subraceLabel) subraceLabel.textContent = raceData.subraceLabel;
+            else if (subraceLabel) subraceLabel.textContent = 'Подраса';
+
+            if (raceData && raceData.subraces && Object.keys(raceData.subraces).length > 0) {
+                subraceGroup.style.display = 'block';
+                for (const subKey in raceData.subraces) subraceSel.innerHTML += `<option value="${subKey}">${subKey}</option>`;
+            } else { subraceGroup.style.display = 'none'; }
+            updateSubraceHint();
+        }
+
+        function updateRaceHint() {
+            const raceKey = document.getElementById('charRace').value;
+            const hint = document.getElementById('raceHint');
+            if (raceKey && raceKey !== '__custom__' && gameData.races[raceKey]) {
+                hint.innerHTML = `<strong>Бонус:</strong> ${gameData.races[raceKey].bonus}`;
+                hint.style.display = 'block';
+            } else { hint.style.display = 'none'; }
+        }
+
+        function updateSubraceHint() {
+            const raceKey = document.getElementById('charRace').value;
+            const subKey = document.getElementById('charSubrace').value;
+            const hint = document.getElementById('subraceHint');
+            if (raceKey && subKey && gameData.races[raceKey]?.subraces?.[subKey]) {
+                hint.innerHTML = `<strong>Бонус:</strong> ${gameData.races[raceKey].subraces[subKey]}`;
+                hint.style.display = 'block';
+            } else { hint.style.display = 'none'; }
+        }
+
+        function onGestaltTypeChange() {
+            toggleCustom('charGestaltType', 'charGestaltTypeCustom');
+            updateSubclasses();
+            applyAutoSkills();
+            updatePreview();
+        }
+
+        function onSubclassChange() {
+            toggleCustom('charSubclass', 'charSubclassCustom');
+            updateSubclassHint();
+            applyAutoSkills();
+            updatePreview();
+        }
+
+        function updateSubclasses() {
+            const typeKey = document.getElementById('charGestaltType').value;
+            const subSel = document.getElementById('charSubclass');
+            const subCustom = document.getElementById('charSubclassCustom');
+            const subGroup = document.getElementById('subclassGroup');
+            
+            subCustom.style.display = 'none';
+            subCustom.value = '';
+            document.getElementById('subclassHint').style.display = 'none';
+
+            if (!typeKey || typeKey === '__custom__') { subGroup.style.display = 'none'; return; }
+
+            const data = gameData.gestalts[typeKey];
+            if (data && data.subclasses && Object.keys(data.subclasses).length > 0) {
+                subGroup.style.display = 'block';
+                subSel.innerHTML = '<option value="">— Не выбрано —</option>';
+                for (const subKey in data.subclasses) subSel.innerHTML += `<option value="${subKey}">${subKey}</option>`;
+                subSel.innerHTML += '<option value="__custom__">— Свой подкласс —</option>';
+            } else {
+                subGroup.style.display = 'block';
+                subSel.innerHTML = '<option value="__custom__">— Введите свой подкласс —</option>';
+                subSel.value = '__custom__';
+                subCustom.style.display = 'block';
+            }
+        }
+
+        function updateSubclassHint() {
+            const typeKey = document.getElementById('charGestaltType').value;
+            const subKey = document.getElementById('charSubclass').value;
+            const hint = document.getElementById('subclassHint');
+            if (typeKey && typeKey !== '__custom__' && subKey && subKey !== '__custom__' && gameData.gestalts[typeKey]?.subclasses?.[subKey]) {
+                hint.innerHTML = `<strong>Описание:</strong> ${gameData.gestalts[typeKey].subclasses[subKey]}`;
+                hint.style.display = 'block';
+            } else { hint.style.display = 'none'; }
+        }
+
+        function onBackgroundChange() {
+            toggleCustom('charBackstory', 'charBackstoryCustom');
+            const val = document.getElementById('charBackstory').value;
+            const hint = document.getElementById('backgroundHint');
+            const text = gameData.backgrounds[val] || '';
+
+            if (val && val !== '__custom__' && text) {
+                hint.innerHTML = `<strong>Бонус:</strong> ${text}`;
+                hint.style.display = 'block';
+            } else { hint.style.display = 'none'; }
+            applyAutoSkills();
+            updatePreview();
+        }
+
+        function onTraitChange() {
+            toggleCustom('charTrait', 'charTraitCustom');
+            const val = document.getElementById('charTrait').value;
+            const hint = document.getElementById('traitHint');
+            if (val && val !== '__custom__' && gameData.traits[val]) {
+                hint.innerHTML = `<strong>Эффект:</strong> ${gameData.traits[val]}`;
+                hint.style.display = 'block';
+            } else { hint.style.display = 'none'; }
+            applyAutoSkills();
+            updatePreview();
+        }
+
+        function rollStats() {
+            const stats = ['statStr', 'statDex', 'statCon', 'statInt', 'statWis', 'statCha'];
+            stats.forEach(id => {
+                let rolls = [];
+                for (let i = 0; i < 4; i++) rolls.push(Math.floor(Math.random() * 6) + 1);
+                rolls.sort((a, b) => a - b);
+                rolls.shift();
+                document.getElementById(id).value = rolls.reduce((a, b) => a + b, 0);
+            });
+            updatePreview();
+        }
+
+        function randomizeCharacter() {
+            const names = ["Элиас", "Вейн", "Кай", "Риан", "Зара", "Нокс", "Лира", "Сет", "Орион", "Векс", "Джин", "Мор"];
+            document.getElementById('charName').value = names[Math.floor(Math.random() * names.length)] + " " + names[Math.floor(Math.random() * names.length)];
+
+            const races = Object.keys(gameData.races);
+            const r = races[Math.floor(Math.random() * races.length)];
+            document.getElementById('charRace').value = r;
+            onRaceChange();
+
+            const subraces = gameData.races[r]?.subraces ? Object.keys(gameData.races[r].subraces) : [];
+            if (subraces.length > 0) {
+                document.getElementById('charSubrace').value = subraces[Math.floor(Math.random() * subraces.length)];
+                updateSubraceHint();
+            }
+
+            const backs = Object.keys(gameData.backgrounds);
+            document.getElementById('charBackstory').value = backs[Math.floor(Math.random() * backs.length)];
+            onBackgroundChange();
+
+            const gestalts = Object.keys(gameData.gestalts);
+            const g = gestalts[Math.floor(Math.random() * gestalts.length)];
+            document.getElementById('charGestaltType').value = g;
+            onGestaltTypeChange();
+
+            const subs = gameData.gestalts[g]?.subclasses ? Object.keys(gameData.gestalts[g].subclasses) : [];
+            if (subs.length > 0) {
+                document.getElementById('charSubclass').value = subs[Math.floor(Math.random() * subs.length)];
+                updateSubclassHint();
+            }
+
+            const traits = Object.keys(gameData.traits);
+            document.getElementById('charTrait').value = traits[Math.floor(Math.random() * traits.length)];
+            onTraitChange();
+
+            rollStats();
+            updatePreview();
+        }
+
+        function updatePreview() {
+            document.getElementById('previewName').textContent = document.getElementById('charName').value || 'Имя Героя';
+            document.getElementById('previewRace').textContent = getVal('charRace', 'charRaceCustom', 'Раса');
+            
+            const subrace = document.getElementById('charSubrace').value;
+            const subraceText = document.getElementById('previewSubraceText');
+            if (subrace) { document.getElementById('previewSubrace').textContent = subrace; subraceText.style.display = 'inline'; }
+            else { subraceText.style.display = 'none'; }
+            
+            document.getElementById('previewClass').textContent = getVal('charBackstory', 'charBackstoryCustom', 'Предыстория');
+            
+            const typeKey = document.getElementById('charGestaltType').value;
+            let gestaltLabel = '—';
+            if (typeKey === '__custom__') gestaltLabel = document.getElementById('charGestaltTypeCustom').value || '—';
+            else if (gameData.gestalts[typeKey]) gestaltLabel = gameData.gestalts[typeKey].label;
+            document.getElementById('previewGestalt').textContent = gestaltLabel;
+            
+            const subclass = getVal('charSubclass', 'charSubclassCustom', '');
+            const subRow = document.getElementById('previewSubclassRow');
+            if (subclass && subclass !== '—') { document.getElementById('previewSubclass').textContent = subclass; subRow.style.display = 'flex'; }
+            else { subRow.style.display = 'none'; }
+            
+            document.getElementById('previewTrauma').textContent = document.getElementById('charTrauma').value || '—';
+            
+            const trait = getVal('charTrait', 'charTraitCustom', '');
+            const traitRow = document.getElementById('previewTraitRow');
+            if (trait && trait !== '—') { document.getElementById('previewTrait').textContent = trait; traitRow.style.display = 'flex'; }
+            else { traitRow.style.display = 'none'; }
+            
+            document.getElementById('previewHP').textContent = document.getElementById('charHP').value;
+            document.getElementById('previewAC').textContent = document.getElementById('charAC').value;
+            document.getElementById('previewCaps').textContent = document.getElementById('charCaps').value;
+            
+            calculateTotalBonuses();
+
+            const summaryBox = document.getElementById('charSummaryBox');
+            const summaryText = document.getElementById('summaryText');
+            const name = document.getElementById('charName').value;
+            const race = getVal('charRace', 'charRaceCustom', '');
+            const gestalt = gestaltLabel !== '—' ? gestaltLabel : '';
+
+            if (name || race || gestalt || selectedSkills.length > 0) {
+                summaryBox.style.display = 'block';
+                let text = '';
+                if (name) text += `<strong>${name}</strong> — `;
+                if (race) text += `${race}, `;
+                if (gestalt) text += `Гештальт: ${gestalt}. `;
+                
+                if (selectedSkills.length > 0) {
+                    const normalSkills = selectedSkills.filter(id => !expertiseSkills.includes(id)).map(sid => SKILLS.find(s => s.id === sid).name);
+                    const expertSkills = expertiseSkills.map(sid => SKILLS.find(s => s.id === sid).name);
+                    
+                    if (normalSkills.length > 0) text += `Владеет: <strong>${normalSkills.join(', ')}</strong>. `;
+                    if (expertSkills.length > 0) text += `Экспертиза: <strong style="color: #fbbf24;">${expertSkills.join(', ')}</strong>.`;
+                } else {
+                    text += `Навыки пока не выбраны.`;
+                }
+                summaryText.innerHTML = text;
+            } else {
+                summaryBox.style.display = 'none';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadGameData();
+            document.getElementById('rollStatsBtn').addEventListener('click', rollStats);
+            document.getElementById('randomizeBtn').addEventListener('click', randomizeCharacter);
+            
+            if (!window.supabase) return;
+            const supabase = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+            const form = document.getElementById('characterForm');
+            const saveBtn = document.getElementById('saveCharBtn');
+
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                saveBtn.disabled = true;
+                saveBtn.textContent = 'Сохранение...';
+
+                const { data: { session } } = await supabase.auth.getSession();
+                if (!session) {
+                    alert('Вы не авторизованы!');
+                    window.location.href = 'index.html';
+                    return;
+                }
+
+                const { count, error: countError } = await supabase
+                    .from('characters')
+                    .select('*', { count: 'exact', head: true })
+                    .eq('user_id', session.user.id);
+
+                if (countError) {
+                    alert('Ошибка проверки лимита.');
+                    saveBtn.disabled = false; saveBtn.textContent = 'Сохранить персонажа';
+                    return;
+                }
+
+                if (count >= 20) {
+                    alert('Лимит исчерпан! Вы можете иметь не более 20 персонажей. Удалите старого, чтобы создать нового.');
+                    saveBtn.disabled = false; saveBtn.textContent = 'Сохранить персонажа';
+                    return;
+                }
+
+                const checklistData = {
+                    combat: { hp: document.getElementById('charHP').value, ac: document.getElementById('charAC').value, caps: document.getElementById('charCaps').value },
+                    stats: { 
+                        str: document.getElementById('previewStr').textContent, 
+                        dex: document.getElementById('previewDex').textContent, 
+                        con: document.getElementById('previewCon').textContent, 
+                        int: document.getElementById('previewInt').textContent, 
+                        wis: document.getElementById('previewWis').textContent, 
+                        cha: document.getElementById('previewCha').textContent 
+                    },
+                    base_stats: { 
+                        str: document.getElementById('statStr').value, 
+                        dex: document.getElementById('statDex').value, 
+                        con: document.getElementById('statCon').value, 
+                        int: document.getElementById('statInt').value, 
+                        wis: document.getElementById('statWis').value, 
+                        cha: document.getElementById('statCha').value 
+                    },
+                    race: getVal('charRace', 'charRaceCustom'),
+                    subrace: document.getElementById('charSubrace').value || '',
+                    backstory: getVal('charBackstory', 'charBackstoryCustom'),
+                    gestalt: getVal('charGestaltType', 'charGestaltTypeCustom'),
+                    subclass: getVal('charSubclass', 'charSubclassCustom', ''),
+                    trauma: document.getElementById('charTrauma').value,
+                    trait: getVal('charTrait', 'charTraitCustom', ''),
+                    skills: selectedSkills,
+                    expertise: expertiseSkills
+                };
+
+                const charData = {
+                    user_id: session.user.id,
+                    name: document.getElementById('charName').value,
+                    is_public: document.getElementById('charPublic').checked,
+                    checklist_data: checklistData
+                };
+
+                const { error } = await supabase.from('characters').insert([charData]);
+
+                if (error) {
+                    alert('Ошибка сохранения: ' + error.message);
+                    saveBtn.disabled = false; saveBtn.textContent = 'Сохранить персонажа';
+                } else {
+                    window.location.href = 'profile.html';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
