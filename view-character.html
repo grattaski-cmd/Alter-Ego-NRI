@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Лист персонажа — Альтер-Эго</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <style>
+        /* ============================================================
+           СТИЛИ ДЛЯ ЛИСТА ПЕРСОНАЖА
+           ============================================================ */
+        .char-header { text-align: center; margin-bottom: 2rem; }
+        .char-header h1 { font-family: var(--font-heading); font-size: 2.5rem; color: var(--accent); text-shadow: 0 0 15px var(--accent-glow); margin-bottom: 0.5rem; word-wrap: break-word; }
+        .char-subtitle { color: var(--text-muted); font-size: 1.1rem; letter-spacing: 0.05em; }
+        .char-subtitle span { color: var(--text); font-weight: 600; }
+
+        /* Переключатель вкладок */
+        .view-switcher {
+            display: flex;
+            background: var(--bg-nav);
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            padding: 4px;
+            max-width: 500px;
+            margin: 0 auto 2rem;
+            box-shadow: var(--shadow);
+        }
+        .view-tab {
+            flex: 1;
+            text-align: center;
+            padding: 0.6rem 1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            transition: all 0.3s;
+            border: none;
+            background: transparent;
+        }
+        .view-tab.active {
+            background: var(--accent);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(180, 138, 217, 0.4);
+        }
+
+        /* Общие карточки */
+        .info-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            backdrop-filter: blur(8px);
+            box-shadow: var(--shadow);
+        }
+
+        /* ============================================================
+           АТМОСФЕРНЫЙ РЕЖИМ (ЛОР)
+           ============================================================ */
+        .lore-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+        @media (max-width: 800px) { .lore-grid { grid-template-columns: 1fr; } }
+
+        .lore-highlight {
+            background: linear-gradient(145deg, rgba(180, 138, 217, 0.1), transparent);
+            border-left: 4px solid var(--accent);
+            padding: 1.5rem;
+            border-radius: 0 var(--radius) var(--radius) 0;
+            margin-bottom: 1.5rem;
+        }
+        .lore-highlight h3 { color: var(--accent); font-family: var(--font-heading); margin-bottom: 0.5rem; font-size: 1.3rem; }
+        .lore-highlight p { color: var(--text); font-style: italic; line-height: 1.6; font-size: 1.05rem; }
+
+        .lore-traits-list { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 1rem; }
+        .lore-trait-tag {
+            background: rgba(180, 138, 217, 0.15);
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            box-shadow: 0 0 10px rgba(180, 138, 217, 0.1);
+        }
+        .lore-trait-tag.expertise {
+            background: rgba(251, 191, 36, 0.15);
+            border-color: #fbbf24;
+            color: #fbbf24;
+        }
+
+        /* ============================================================
+           ИГРОВОЙ РЕЖИМ (МЕХАНИКА)
+           ============================================================ */
+        .mechanics-grid { display: grid; grid-template-columns: 300px 1fr; gap: 1.5rem; align-items: start; }
+        @media (max-width: 900px) { .mechanics-grid { grid-template-columns: 1fr; } }
+
+        /* Блок характеристик */
+        .stats-box {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+        .stat-card {
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+            transition: border-color 0.3s;
+        }
+        .stat-card:hover { border-color: var(--accent); }
+        .stat-card .stat-name { font-size: 0.8rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.1em; }
+        .stat-card .stat-value { font-size: 2rem; font-weight: 700; color: var(--text); line-height: 1.2; }
+        .stat-card .stat-mod { font-size: 1rem; color: var(--accent); font-weight: 600; }
+        .stat-card .stat-base { font-size: 0.75rem; color: var(--text-muted); opacity: 0.7; }
+
+        /* Таблица навыков */
+        .skills-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+        .skills-table th { text-align: left; padding: 0.8rem; border-bottom: 2px solid var(--border); color: var(--accent); font-family: var(--font-heading); }
+        .skills-table td { padding: 0.6rem 0.8rem; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .skills-table tr:hover { background: rgba(180, 138, 217, 0.05); }
+        .skill-prof { color: var(--accent); font-weight: 700; }
+        .skill-exp { color: #fbbf24; font-weight: 700; }
+        
+        /* Боевые статы */
+        .combat-stats { display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+        .combat-box {
+            flex: 1; min-width: 120px;
+            background: rgba(180, 138, 217, 0.1);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+        }
+        .combat-box .label { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; }
+        .combat-box .value { font-size: 2rem; font-weight: 700; color: #fff; text-shadow: 0 0 10px var(--accent-glow); }
+    </style>
+</head>
+<body class="has-bottom-nav">
+
+    <div id="gradient-bg"></div>
+    <div id="progressBar"></div>
+    <canvas id="particlesCanvas"></canvas>
+
+    <nav id="mainNav">
+        <a href="index.html" class="nav-logo">АЛЬТЕР-ЭГО</a>
+        <button class="nav-toggle" id="navToggle" aria-label="Меню"><span></span><span></span><span></span></button>
+        <div class="nav-links" id="navLinks">
+            <a href="index.html">Главная</a>
+            <a href="profile.html">Профиль</a>
+            <a href="profile.html" id="desktopProfileBtn" style="visibility: visible;">Назад</a>
+            <button class="auth-btn" id="authBtn">Выйти</button>
+        </div>
+    </nav>
+
+    <div class="content">
+        <div class="breadcrumbs" id="breadcrumbs"></div>
+
+        <!-- Контейнер, который заполнит скрипт -->
+        <div id="character-view-container">
+            <p style="text-align: center; color: var(--text-muted);">Загрузка листа персонажа...</p>
+        </div>
+    </div>
+
+    <script src="main.js" defer></script>
+    <script src="config.js" defer></script>
+    <script src="app.js" defer></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!window.supabase) return;
+            const supabase = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+
+            // Получаем ID персонажа из URL (например, view-character.html?id=15)
+            const urlParams = new URLSearchParams(window.location.search);
+            const charId = urlParams.get('id');
+
+            if (!charId) {
+                document.getElementById('character-view-container').innerHTML = '<p style="text-align:center; color:red;">Ошибка: ID персонажа не указан.</p>';
+                return;
+            }
+
+            // Запрашиваем персонажа из базы
+            const { data: char, error } = await supabase.from('characters').select('*').eq('id', charId).single();
+
+            if (error || !char) {
+                document.getElementById('character-view-container').innerHTML = '<p style="text-align:center; color:red;">Персонаж не найден или доступ закрыт.</p>';
+                return;
+            }
+
+            renderCharacter(char);
+        });
+
+        // ============================================================
+        // ОТРИСОВКА СТРАНИЦЫ
+        // ============================================================
+        function renderCharacter(char) {
+            const data = char.checklist_data;
+            const stats = data.stats || {}; // Итоговые
+            const baseStats = data.base_stats || stats; // Базовые
+            const skills = data.skills || [];
+            const expertise = data.expertise || [];
+            
+            // Функция для расчета модификатора
+            const getMod = (val) => {
+                const mod = Math.floor((parseInt(val) - 10) / 2);
+                return mod >= 0 ? `+${mod}` : `${mod}`;
+            };
+
+            // Функция для расчета бонуса навыка
+            const getSkillBonus = (skillId, baseStatVal) => {
+                let bonus = parseInt(getMod(baseStatVal));
+                if (expertise.includes(skillId)) bonus += 4; // Экспертиза (+2 бонус мастерства х2)
+                else if (skills.includes(skillId)) bonus += 2; // Владение (+2 бонус мастерства)
+                return bonus >= 0 ? `+${bonus}` : `${bonus}`;
+            };
+
+            // Словарь навыков
+            const SKILLS_LIST = [
+                { id: 'acrobatics', name: 'Акробатика', stat: 'dex', ruStat: 'ЛОВ' },
+                { id: 'animal', name: 'Обращение с животными', stat: 'wis', ruStat: 'МУД' },
+                { id: 'arcana', name: 'Магия', stat: 'int', ruStat: 'ИНТ' },
+                { id: 'athletics', name: 'Атлетика', stat: 'str', ruStat: 'СИЛ' },
+                { id: 'deception', name: 'Обман', stat: 'cha', ruStat: 'ХАР' },
+                { id: 'history', name: 'История', stat: 'int', ruStat: 'ИНТ' },
+                { id: 'insight', name: 'Проницательность', stat: 'wis', ruStat: 'МУД' },
+                { id: 'intimidation', name: 'Запугивание', stat: 'cha', ruStat: 'ХАР' },
+                { id: 'investigation', name: 'Анализ', stat: 'int', ruStat: 'ИНТ' },
+                { id: 'medicine', name: 'Медицина', stat: 'wis', ruStat: 'МУД' },
+                { id: 'nature', name: 'Природа', stat: 'int', ruStat: 'ИНТ' },
+                { id: 'perception', name: 'Восприятие', stat: 'wis', ruStat: 'МУД' },
+                { id: 'performance', name: 'Выступление', stat: 'cha', ruStat: 'ХАР' },
+                { id: 'persuasion', name: 'Убеждение', stat: 'cha', ruStat: 'ХАР' },
+                { id: 'religion', name: 'Религия', stat: 'int', ruStat: 'ИНТ' },
+                { id: 'sleight', name: 'Ловкость рук', stat: 'dex', ruStat: 'ЛОВ' },
+                { id: 'stealth', name: 'Скрытность', stat: 'dex', ruStat: 'ЛОВ' },
+                { id: 'survival', name: 'Выживание', stat: 'wis', ruStat: 'МУД' }
+            ];
+
+            // Формируем HTML
+            const html = `
+                <div class="char-header">
+                    <h1>${char.name}</h1>
+                    <div class="char-subtitle">
+                        <span>${data.race || 'Раса не указана'}</span> 
+                        ${data.subrace ? `(${data.subrace})` : ''} • 
+                        <span>${data.backstory || 'Без предыстории'}</span>
+                    </div>
+                </div>
+
+                <div class="view-switcher">
+                    <button class="view-tab active" onclick="switchTab('lore', this)">✨ Атмосфера</button>
+                    <button class="view-tab" onclick="switchTab('mechanics', this)">📊 Игровой лист</button>
+                </div>
+
+                <!-- ==========================================
+                     АТМОСФЕРНАЯ ЧАСТЬ (ЛОР)
+                     ========================================== -->
+                <div id="tab-lore" class="tab-content" style="display: block;">
+                    <div class="lore-grid">
+                        <!-- Левая колонка -->
+                        <div>
+                            <div class="info-card">
+                                <h3 style="color: var(--accent); margin-bottom: 1rem;">Альтер-Эго</h3>
+                                <p style="font-size: 1.1rem; margin-bottom: 0.5rem;"><strong>Тип:</strong> ${data.gestalt || '—'}</p>
+                                ${data.subclass ? `<p style="font-size: 1.1rem; margin-bottom: 0.5rem;"><strong>Путь:</strong> ${data.subclass}</p>` : ''}
+                                <div class="lore-highlight" style="margin-top: 1rem; margin-bottom: 0;">
+                                    <h3 style="font-size: 1rem;">Травма / Якорь</h3>
+                                    <p>"${data.trauma || 'Не указан'}"</p>
+                                </div>
+                            </div>
+                            
+                            ${data.trait ? `
+                            <div class="info-card">
+                                <h3 style="color: var(--accent); margin-bottom: 1rem;">Черта</h3>
+                                <div class="lore-trait-tag" style="font-size: 1rem;">${data.trait}</div>
+                            </div>
+                            ` : ''}
+                        </div>
+
+                        <!-- Правая колонка -->
+                        <div>
+                            <div class="info-card">
+                                <h3 style="color: var(--accent); margin-bottom: 1rem;">Мастерство</h3>
+                                <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">Навыки, в которых персонаж преуспел.</p>
+                                <div class="lore-traits-list">
+                                    ${skills.length > 0 || expertise.length > 0 ? 
+                                        skills.map(sid => {
+                                            const s = SKILLS_LIST.find(x => x.id === sid);
+                                            if (!s) return '';
+                                            const isExp = expertise.includes(sid);
+                                            return `<div class="lore-trait-tag ${isExp ? 'expertise' : ''}">${s.name} ${isExp ? '★' : ''}</div>`;
+                                        }).join('') 
+                                        : '<span style="color: var(--text-muted);">Нет выбранных навыков</span>'}
+                                </div>
+                            </div>
+                            
+                            <div class="info-card">
+                                <h3 style="color: var(--accent); margin-bottom: 1rem;">Боевой ресурс</h3>
+                                <div style="display: flex; justify-content: space-around; text-align: center;">
+                                    <div>
+                                        <div style="color: #ff6b6b; font-size: 1.5rem; font-weight: bold;">${data.combat?.hp || 10}</div>
+                                        <div style="font-size: 0.8rem; color: var(--text-muted);">Хиты</div>
+                                    </div>
+                                    <div>
+                                        <div style="color: #4ade80; font-size: 1.5rem; font-weight: bold;">${data.combat?.ac || 10}</div>
+                                        <div style="font-size: 0.8rem; color: var(--text-muted);">Броня</div>
+                                    </div>
+                                    <div>
+                                        <div style="color: #fbbf24; font-size: 1.5rem; font-weight: bold;">${data.combat?.caps || 0}</div>
+                                        <div style="font-size: 0.8rem; color: var(--text-muted);">Крышки</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==========================================
+                     МЕХАНИЧЕСКАЯ ЧАСТЬ (ЦИФРЫ)
+                     ========================================== -->
+                <div id="tab-mechanics" class="tab-content" style="display: none;">
+                    <div class="mechanics-grid">
+                        <!-- Характеристики -->
+                        <div>
+                            <div class="info-card" style="padding: 1rem;">
+                                <h3 style="color: var(--accent); margin-bottom: 1rem; text-align: center;">Характеристики</h3>
+                                <div class="stats-box">
+                                    <div class="stat-card">
+                                        <div class="stat-name">СИЛ</div>
+                                        <div class="stat-value">${stats.str || 10}</div>
+                                        <div class="stat-mod">${getMod(stats.str || 10)}</div>
+                                        <div class="stat-base">База: ${baseStats.str || 10}</div>
+                                    </div>
+                                    <div class="stat-card">
+                                        <div class="stat-name">ЛОВ</div>
+                                        <div class="stat-value">${stats.dex || 10}</div>
+                                        <div class="stat-mod">${getMod(stats.dex || 10)}</div>
+                                        <div class="stat-base">База: ${baseStats.dex || 10}</div>
+                                    </div>
+                                    <div class="stat-card">
+                                        <div class="stat-name">ТЕЛ</div>
+                                        <div class="stat-value">${stats.con || 10}</div>
+                                        <div class="stat-mod">${getMod(stats.con || 10)}</div>
+                                        <div class="stat-base">База: ${baseStats.con || 10}</div>
+                                    </div>
+                                    <div class="stat-card">
+                                        <div class="stat-name">ИНТ</div>
+                                        <div class="stat-value">${stats.int || 10}</div>
+                                        <div class="stat-mod">${getMod(stats.int || 10)}</div>
+                                        <div class="stat-base">База: ${baseStats.int || 10}</div>
+                                    </div>
+                                    <div class="stat-card">
+                                        <div class="stat-name">МУД</div>
+                                        <div class="stat-value">${stats.wis || 10}</div>
+                                        <div class="stat-mod">${getMod(stats.wis || 10)}</div>
+                                        <div class="stat-base">База: ${baseStats.wis || 10}</div>
+                                    </div>
+                                    <div class="stat-card">
+                                        <div class="stat-name">ХАР</div>
+                                        <div class="stat-value">${stats.cha || 10}</div>
+                                        <div class="stat-mod">${getMod(stats.cha || 10)}</div>
+                                        <div class="stat-base">База: ${baseStats.cha || 10}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Навыки и Боевые -->
+                        <div>
+                            <div class="combat-stats">
+                                <div class="combat-box">
+                                    <div class="label">Хиты (HP)</div>
+                                    <div class="value" style="color: #ff6b6b;">${data.combat?.hp || 10}</div>
+                                </div>
+                                <div class="combat-box">
+                                    <div class="label">Броня (AC)</div>
+                                    <div class="value" style="color: #4ade80;">${data.combat?.ac || 10}</div>
+                                </div>
+                                <div class="combat-box">
+                                    <div class="label">Крышки</div>
+                                    <div class="value" style="color: #fbbf24;">${data.combat?.caps || 0}</div>
+                                </div>
+                            </div>
+
+                            <div class="info-card">
+                                <h3 style="color: var(--accent); margin-bottom: 1rem;">Навыки</h3>
+                                <table class="skills-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Навык</th>
+                                            <th>Хар.</th>
+                                            <th style="text-align: right;">Бонус</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${SKILLS_LIST.map(s => {
+                                            const isExp = expertise.includes(s.id);
+                                            const isProf = skills.includes(s.id);
+                                            let rowStyle = '';
+                                            let profIcon = '';
+                                            
+                                            if (isExp) {
+                                                rowStyle = 'color: #fbbf24;';
+                                                profIcon = '<span class="skill-exp">★</span>';
+                                            } else if (isProf) {
+                                                profIcon = '<span class="skill-prof">●</span>';
+                                            }
+                                            
+                                            return `
+                                                <tr style="${rowStyle}">
+                                                    <td>${profIcon} ${s.name}</td>
+                                                    <td style="opacity: 0.6;">${s.ruStat}</td>
+                                                    <td style="text-align: right; font-weight: 600;">${getSkillBonus(s.id, stats[s.stat] || 10)}</td>
+                                                </tr>
+                                            `;
+                                        }).join('')}
+                                    </tbody>
+                                </table>
+                                <div style="margin-top: 1rem; font-size: 0.8rem; color: var(--text-muted); display: flex; gap: 1rem;">
+                                    <span><span class="skill-prof">●</span> — Владение (+2)</span>
+                                    <span><span class="skill-exp">★</span> — Экспертиза (+4)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('character-view-container').innerHTML = html;
+        }
+
+        // Функция переключения вкладок
+        function switchTab(tabName, btn) {
+            // Скрываем все
+            document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+            // Убираем активный класс
+            document.querySelectorAll('.view-tab').forEach(el => el.classList.remove('active'));
+            
+            // Показываем нужную
+            document.getElementById(`tab-${tabName}`).style.display = 'block';
+            btn.classList.add('active');
+        }
+    </script>
+</body>
+</html>
