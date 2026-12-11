@@ -9,7 +9,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     
     <style>
-        /* ... (все предыдущие стили остаются, я добавила новые для тултипов и резюме) ... */
+        /* ... (все предыдущие стили остаются, добавляю стиль для экспертизы) ... */
         .create-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start; margin-top: 1rem; }
         @media (max-width: 900px) { .create-layout { grid-template-columns: 1fr; gap: 1rem; } }
         
@@ -28,32 +28,14 @@
         .custom-input { margin-top: 0.5rem; animation: slideDown 0.3s ease; border-color: var(--accent) !important; border-style: dashed !important; }
         @keyframes slideDown { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
         
-        /* ТУЛТИПЫ */
-        .tooltip-icon {
-            display: inline-flex; align-items: center; justify-content: center;
-            width: 16px; height: 16px; border-radius: 50%;
-            background: var(--border); color: var(--text-muted);
-            font-size: 10px; font-weight: bold; margin-left: 6px;
-            cursor: help; position: relative;
-        }
-        .tooltip-icon:hover::after {
-            content: attr(data-tooltip);
-            position: absolute; bottom: 120%; left: 50%; transform: translateX(-50%);
-            background: rgba(14, 11, 22, 0.95); border: 1px solid var(--accent);
-            color: var(--text); padding: 0.6rem 0.8rem; border-radius: 8px;
-            font-size: 0.75rem; font-weight: normal; line-height: 1.4;
-            white-space: normal; width: max-content; max-width: 220px;
-            z-index: 100; pointer-events: none; box-shadow: 0 4px 15px rgba(0,0,0,0.5);
-            animation: fadeIn 0.2s ease;
-        }
+        .tooltip-icon { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; background: var(--border); color: var(--text-muted); font-size: 10px; font-weight: bold; margin-left: 6px; cursor: help; position: relative; }
+        .tooltip-icon:hover::after { content: attr(data-tooltip); position: absolute; bottom: 120%; left: 50%; transform: translateX(-50%); background: rgba(14, 11, 22, 0.95); border: 1px solid var(--accent); color: var(--text); padding: 0.6rem 0.8rem; border-radius: 8px; font-size: 0.75rem; font-weight: normal; line-height: 1.4; white-space: normal; width: max-content; max-width: 220px; z-index: 100; pointer-events: none; box-shadow: 0 4px 15px rgba(0,0,0,0.5); animation: fadeIn 0.2s ease; }
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
-        /* КНОПКИ */
         .btn-magic { background: linear-gradient(135deg, var(--accent) 0%, #9d6bb5 100%); color: #fff; border: none; padding: 0.6rem 1.2rem; border-radius: 50px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem; box-shadow: 0 4px 15px rgba(180, 138, 217, 0.3); transition: all 0.3s; font-family: var(--font-body); font-size: 0.9rem; }
         .btn-magic:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(180, 138, 217, 0.5); }
         .btn-small { padding: 0.3rem 0.8rem; font-size: 0.8rem; }
 
-        /* Характеристики */
         .stat-row { display: flex; align-items: center; gap: 0.5rem; }
         .stepper { display: flex; align-items: center; background: var(--bg-nav); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; transition: border-color 0.3s, box-shadow 0.3s; flex: 1; }
         .stepper:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
@@ -62,9 +44,6 @@
         .stepper-input { flex: 1; min-width: 0; border: none; background: transparent; color: var(--text); text-align: center; font-size: 1rem; font-weight: 700; outline: none; -moz-appearance: textfield; }
         .stepper-input::-webkit-outer-spin-button, .stepper-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
         
-        .stat-label-wrap { display: flex; flex-direction: column; }
-        .stat-desc { font-size: 0.65rem; color: var(--text-muted); opacity: 0.7; margin-top: 2px; line-height: 1.2; }
-
         .bonus-indicator { font-size: 0.85rem; font-weight: 700; color: #4ade80; min-width: 35px; text-align: left; animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
         @keyframes popIn { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
@@ -79,7 +58,6 @@
         input:checked + .slider { background-color: var(--accent); }
         input:checked + .slider:before { transform: translateX(22px); }
 
-        /* Превью */
         .preview-col { position: sticky; top: 100px; }
         @media (max-width: 900px) { .preview-col { position: static; } }
         .preview-card { background: linear-gradient(145deg, rgba(22, 18, 32, 0.95), rgba(14, 11, 22, 0.98)); border: 1px solid var(--accent-glow); border-radius: var(--radius); padding: 2rem; box-shadow: 0 0 40px rgba(180, 138, 217, 0.15); position: relative; overflow: hidden; }
@@ -94,7 +72,6 @@
         .caps-icon { width: 20px; height: 20px; vertical-align: middle; margin-right: 6px; stroke: #fbbf24; stroke-width: 2; fill: none; filter: drop-shadow(0 0 4px rgba(251, 191, 36, 0.4)); flex-shrink: 0; }
         .combat-stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 1rem; }
         
-        /* РЕЗЮМЕ ПЕРСОНАЖА */
         .char-summary { margin-top: 1.5rem; padding: 1rem; background: rgba(180, 138, 217, 0.08); border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; font-size: 0.9rem; color: var(--text); line-height: 1.6; animation: slideDown 0.3s ease; }
         .char-summary strong { color: var(--accent); }
 
@@ -104,15 +81,19 @@
         .hint-box { display: none; margin-top: 0.5rem; padding: 0.6rem 0.9rem; background: rgba(180, 138, 217, 0.08); border-left: 3px solid var(--accent); border-radius: 0 6px 6px 0; font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; animation: slideDown 0.3s ease; }
         .hint-box strong { color: var(--accent); }
 
-        /* Навыки */
         .skills-grid { display: flex; flex-wrap: wrap; gap: 0.6rem; }
-        .skill-chip { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.5rem 1rem; border-radius: 50px; background: var(--bg-nav); border: 1px solid var(--border); font-size: 0.85rem; cursor: pointer; transition: all 0.2s; color: var(--text-muted); user-select: none; }
+        .skill-chip { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.5rem 1rem; border-radius: 50px; background: var(--bg-nav); border: 1px solid var(--border); font-size: 0.85rem; cursor: pointer; transition: all 0.2s; color: var(--text-muted); user-select: none; position: relative; }
         .skill-chip:hover { border-color: var(--accent); color: var(--text); }
+        
+        /* СОСТОЯНИЕ 1: Владение */
         .skill-chip.active { background: var(--accent-glow); border-color: var(--accent); color: var(--accent); font-weight: 600; box-shadow: 0 0 10px rgba(180, 138, 217, 0.2); }
-        .skill-chip input { display: none; }
+        
+        /* СОСТОЯНИЕ 2: Экспертиза */
+        .skill-chip.expertise { background: rgba(251, 191, 36, 0.15); border-color: #fbbf24; color: #fbbf24; box-shadow: 0 0 15px rgba(251, 191, 36, 0.3); }
+        .skill-chip.expertise::after { content: '★'; position: absolute; top: -5px; right: -5px; background: #fbbf24; color: #000; border-radius: 50%; width: 16px; height: 16px; font-size: 10px; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+
         .skill-chip .stat-abbr { font-size: 0.7rem; opacity: 0.6; margin-left: 2px; }
 
-        /* Выбор бонусов */
         .bonus-choice-box { display: flex; gap: 0.5rem; margin-top: 0.5rem; animation: slideDown 0.3s; }
         .bonus-choice-box select { padding: 0.5rem; font-size: 0.85rem; }
     </style>
@@ -148,7 +129,6 @@
         <form id="characterForm">
             <div class="create-layout">
                 
-                <!-- ЛЕВАЯ КОЛОНКА -->
                 <div class="form-col">
                     
                     <div class="form-section">
@@ -172,9 +152,7 @@
                     <div class="form-section">
                         <h3>Основа</h3>
                         <div class="form-group">
-                            <label>Раса 
-                                <span class="tooltip-icon" data-tooltip="Определяет ваше происхождение, внешность и врожденные способности (например, темное зрение).">?</span>
-                            </label>
+                            <label>Раса <span class="tooltip-icon" data-tooltip="Определяет ваше происхождение, внешность и врожденные способности.">?</span></label>
                             <select id="charRace" class="form-control" onchange="onRaceChange()">
                                 <option value="">— Не выбрано —</option>
                             </select>
@@ -196,16 +174,14 @@
 
                         <div class="form-group" id="subraceGroup" style="display: none;">
                             <label id="subraceLabel">Подраса</label>
-                            <select id="charSubrace" class="form-control" onchange="updatePreview()">
+                            <select id="charSubrace" class="form-control" onchange="onSubraceChange()">
                                 <option value="">— Не выбрано —</option>
                             </select>
                             <div id="subraceHint" class="hint-box"></div>
                         </div>
 
                         <div class="form-group">
-                            <label>Предыстория 
-                                <span class="tooltip-icon" data-tooltip="Кем был ваш герой до начала приключений? Дает владение навыками и иногда бонусы.">?</span>
-                            </label>
+                            <label>Предыстория <span class="tooltip-icon" data-tooltip="Кем был ваш герой до начала приключений? Дает владение навыками.">?</span></label>
                             <select id="charBackstory" class="form-control" onchange="onBackgroundChange()">
                                 <option value="">— Не выбрано —</option>
                             </select>
@@ -217,9 +193,7 @@
                     <div class="form-section">
                         <h3>Альтер-Эго (Гештальт)</h3>
                         <div class="form-group">
-                            <label>Тип Гештальта 
-                                <span class="tooltip-icon" data-tooltip="Ваша сверхъестественная сила, рожденная из травмы. Определяет стиль игры и дает особые способности.">?</span>
-                            </label>
+                            <label>Тип Гештальта <span class="tooltip-icon" data-tooltip="Ваша сверхъестественная сила, рожденная из травмы.">?</span></label>
                             <select id="charGestaltType" class="form-control" onchange="onGestaltTypeChange()">
                                 <option value="">— Не выбрано —</option>
                             </select>
@@ -259,60 +233,32 @@
                         </button></h3>
                         <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 1rem;">4d6 означает: бросить 4 кубика, отбросить худший и сложить остальные.</p>
                         <div class="stats-grid">
-                            <div class="form-group">
-                                <label>Сила <span class="tooltip-icon" data-tooltip="Физическая мощь. Влияет на Атлетику и урон в ближнем бою.">?</span></label>
-                                <div class="stat-row"><div class="stepper"><button type="button" class="stepper-btn" onclick="stepVal('statStr', -1)">−</button><input type="number" id="statStr" class="stepper-input" value="10" min="1" max="30" oninput="updatePreview()"><button type="button" class="stepper-btn" onclick="stepVal('statStr', 1)">+</button></div><span class="bonus-indicator" id="bonusStr"></span></div>
-                            </div>
-                            <div class="form-group">
-                                <label>Ловкость <span class="tooltip-icon" data-tooltip="Скорость и координация. Влияет на Скрытность, Акробатику и КБ.">?</span></label>
-                                <div class="stat-row"><div class="stepper"><button type="button" class="stepper-btn" onclick="stepVal('statDex', -1)">−</button><input type="number" id="statDex" class="stepper-input" value="10" min="1" max="30" oninput="updatePreview()"><button type="button" class="stepper-btn" onclick="stepVal('statDex', 1)">+</button></div><span class="bonus-indicator" id="bonusDex"></span></div>
-                            </div>
-                            <div class="form-group">
-                                <label>Телосложение <span class="tooltip-icon" data-tooltip="Здоровье и выносливость. Влияет на ваши Хиты (HP).">?</span></label>
-                                <div class="stat-row"><div class="stepper"><button type="button" class="stepper-btn" onclick="stepVal('statCon', -1)">−</button><input type="number" id="statCon" class="stepper-input" value="10" min="1" max="30" oninput="updatePreview()"><button type="button" class="stepper-btn" onclick="stepVal('statCon', 1)">+</button></div><span class="bonus-indicator" id="bonusCon"></span></div>
-                            </div>
-                            <div class="form-group">
-                                <label>Интеллект <span class="tooltip-icon" data-tooltip="Ум и память. Влияет на Магию, Историю и Анализ.">?</span></label>
-                                <div class="stat-row"><div class="stepper"><button type="button" class="stepper-btn" onclick="stepVal('statInt', -1)">−</button><input type="number" id="statInt" class="stepper-input" value="10" min="1" max="30" oninput="updatePreview()"><button type="button" class="stepper-btn" onclick="stepVal('statInt', 1)">+</button></div><span class="bonus-indicator" id="bonusInt"></span></div>
-                            </div>
-                            <div class="form-group">
-                                <label>Мудрость <span class="tooltip-icon" data-tooltip="Восприятие и интуиция. Влияет на Восприятие, Проницательность и Выживание.">?</span></label>
-                                <div class="stat-row"><div class="stepper"><button type="button" class="stepper-btn" onclick="stepVal('statWis', -1)">−</button><input type="number" id="statWis" class="stepper-input" value="10" min="1" max="30" oninput="updatePreview()"><button type="button" class="stepper-btn" onclick="stepVal('statWis', 1)">+</button></div><span class="bonus-indicator" id="bonusWis"></span></div>
-                            </div>
-                            <div class="form-group">
-                                <label>Харизма <span class="tooltip-icon" data-tooltip="Сила личности. Влияет на Убеждение, Обман и Запугивание.">?</span></label>
-                                <div class="stat-row"><div class="stepper"><button type="button" class="stepper-btn" onclick="stepVal('statCha', -1)">−</button><input type="number" id="statCha" class="stepper-input" value="10" min="1" max="30" oninput="updatePreview()"><button type="button" class="stepper-btn" onclick="stepVal('statCha', 1)">+</button></div><span class="bonus-indicator" id="bonusCha"></span></div>
-                            </div>
+                            <div class="form-group"><label>Сила <span class="tooltip-icon" data-tooltip="Физическая мощь. Влияет на Атлетику и урон в ближнем бою.">?</span></label><div class="stat-row"><div class="stepper"><button type="button" class="stepper-btn" onclick="stepVal('statStr', -1)">−</button><input type="number" id="statStr" class="stepper-input" value="10" min="1" max="30" oninput="updatePreview()"><button type="button" class="stepper-btn" onclick="stepVal('statStr', 1)">+</button></div><span class="bonus-indicator" id="bonusStr"></span></div></div>
+                            <div class="form-group"><label>Ловкость <span class="tooltip-icon" data-tooltip="Скорость и координация. Влияет на Скрытность, Акробатику и КБ.">?</span></label><div class="stat-row"><div class="stepper"><button type="button" class="stepper-btn" onclick="stepVal('statDex', -1)">−</button><input type="number" id="statDex" class="stepper-input" value="10" min="1" max="30" oninput="updatePreview()"><button type="button" class="stepper-btn" onclick="stepVal('statDex', 1)">+</button></div><span class="bonus-indicator" id="bonusDex"></span></div></div>
+                            <div class="form-group"><label>Телосложение <span class="tooltip-icon" data-tooltip="Здоровье и выносливость. Влияет на ваши Хиты (HP).">?</span></label><div class="stat-row"><div class="stepper"><button type="button" class="stepper-btn" onclick="stepVal('statCon', -1)">−</button><input type="number" id="statCon" class="stepper-input" value="10" min="1" max="30" oninput="updatePreview()"><button type="button" class="stepper-btn" onclick="stepVal('statCon', 1)">+</button></div><span class="bonus-indicator" id="bonusCon"></span></div></div>
+                            <div class="form-group"><label>Интеллект <span class="tooltip-icon" data-tooltip="Ум и память. Влияет на Магию, Историю и Анализ.">?</span></label><div class="stat-row"><div class="stepper"><button type="button" class="stepper-btn" onclick="stepVal('statInt', -1)">−</button><input type="number" id="statInt" class="stepper-input" value="10" min="1" max="30" oninput="updatePreview()"><button type="button" class="stepper-btn" onclick="stepVal('statInt', 1)">+</button></div><span class="bonus-indicator" id="bonusInt"></span></div></div>
+                            <div class="form-group"><label>Мудрость <span class="tooltip-icon" data-tooltip="Восприятие и интуиция. Влияет на Восприятие, Проницательность.">?</span></label><div class="stat-row"><div class="stepper"><button type="button" class="stepper-btn" onclick="stepVal('statWis', -1)">−</button><input type="number" id="statWis" class="stepper-input" value="10" min="1" max="30" oninput="updatePreview()"><button type="button" class="stepper-btn" onclick="stepVal('statWis', 1)">+</button></div><span class="bonus-indicator" id="bonusWis"></span></div></div>
+                            <div class="form-group"><label>Харизма <span class="tooltip-icon" data-tooltip="Сила личности. Влияет на Убеждение, Обман и Запугивание.">?</span></label><div class="stat-row"><div class="stepper"><button type="button" class="stepper-btn" onclick="stepVal('statCha', -1)">−</button><input type="number" id="statCha" class="stepper-input" value="10" min="1" max="30" oninput="updatePreview()"><button type="button" class="stepper-btn" onclick="stepVal('statCha', 1)">+</button></div><span class="bonus-indicator" id="bonusCha"></span></div></div>
                         </div>
                     </div>
 
                     <div class="form-section">
-                        <h3>Навыки (мастерство)</h3>
-                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.8rem;">Выберите навыки, в которых ваш персонаж особенно хорош. В игре вы будете добавлять к ним бонус мастерства.</p>
+                        <h3>Навыки</h3>
+                        <p id="skillHint" style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.8rem;">Кликните 1 раз — Владение (фиолетовый). Кликните 2 раза — Экспертиза (золотой ★).</p>
                         <div class="skills-grid" id="skillsContainer"></div>
                     </div>
 
                     <div class="form-section">
                         <h3>Боевые показатели и Ресурсы</h3>
                         <div class="stats-grid">
-                            <div class="form-group">
-                                <label>Хиты (HP) <span class="tooltip-icon" data-tooltip="Ваше здоровье. Если опустится до 0 — персонаж падает без сознания.">?</span></label>
-                                <div class="stepper"><button type="button" class="stepper-btn" onclick="stepVal('charHP', -1)">−</button><input type="number" id="charHP" class="stepper-input" value="10" min="1" max="999" oninput="updatePreview()"><button type="button" class="stepper-btn" onclick="stepVal('charHP', 1)">+</button></div>
-                            </div>
-                            <div class="form-group">
-                                <label>Класс Брони (AC) <span class="tooltip-icon" data-tooltip="Насколько сложно по вам попасть. Чем выше, тем лучше.">?</span></label>
-                                <div class="stepper"><button type="button" class="stepper-btn" onclick="stepVal('charAC', -1)">−</button><input type="number" id="charAC" class="stepper-input" value="10" min="1" max="99" oninput="updatePreview()"><button type="button" class="stepper-btn" onclick="stepVal('charAC', 1)">+</button></div>
-                            </div>
-                            <div class="form-group">
-                                <label>Крышки <span class="tooltip-icon" data-tooltip="Местная валюта. Алюминиевые крышки, на которые можно купить снаряжение.">?</span></label>
-                                <div class="stepper"><button type="button" class="stepper-btn" onclick="stepVal('charCaps', -10)">−</button><input type="number" id="charCaps" class="stepper-input" value="0" min="0" max="99999" step="10" oninput="updatePreview()"><button type="button" class="stepper-btn" onclick="stepVal('charCaps', 10)">+</button></div>
-                            </div>
+                            <div class="form-group"><label>Хиты (HP) <span class="tooltip-icon" data-tooltip="Ваше здоровье. Если опустится до 0 — персонаж падает без сознания.">?</span></label><div class="stepper"><button type="button" class="stepper-btn" onclick="stepVal('charHP', -1)">−</button><input type="number" id="charHP" class="stepper-input" value="10" min="1" max="999" oninput="updatePreview()"><button type="button" class="stepper-btn" onclick="stepVal('charHP', 1)">+</button></div></div>
+                            <div class="form-group"><label>Класс Брони (AC) <span class="tooltip-icon" data-tooltip="Насколько сложно по вам попасть. Чем выше, тем лучше.">?</span></label><div class="stepper"><button type="button" class="stepper-btn" onclick="stepVal('charAC', -1)">−</button><input type="number" id="charAC" class="stepper-input" value="10" min="1" max="99" oninput="updatePreview()"><button type="button" class="stepper-btn" onclick="stepVal('charAC', 1)">+</button></div></div>
+                            <div class="form-group"><label>Крышки <span class="tooltip-icon" data-tooltip="Местная валюта. Алюминиевые крышки, на которые можно купить снаряжение.">?</span></label><div class="stepper"><button type="button" class="stepper-btn" onclick="stepVal('charCaps', -10)">−</button><input type="number" id="charCaps" class="stepper-input" value="0" min="0" max="99999" step="10" oninput="updatePreview()"><button type="button" class="stepper-btn" onclick="stepVal('charCaps', 10)">+</button></div></div>
                         </div>
                     </div>
 
                 </div>
 
-                <!-- ПРАВАЯ КОЛОНКА (Превью) -->
                 <div class="preview-col">
                     <div class="preview-card">
                         <div class="preview-header">
@@ -357,7 +303,6 @@
                             <span id="previewCaps">0</span> <span style="margin-left: 0.5rem; font-size: 0.9rem; color: var(--text-muted); font-weight: normal;">алюм. крышек</span>
                         </div>
 
-                        <!-- НОВОЕ: РЕЗЮМЕ ПЕРСОНАЖА -->
                         <div class="char-summary" id="charSummaryBox" style="display: none;">
                             <strong>Ваш герой:</strong> <span id="summaryText"></span>
                         </div>
@@ -380,6 +325,17 @@
     <script>
         let gameData = { gestalts: {}, races: {}, backgrounds: {}, traits: {} };
         let selectedSkills = [];
+        let expertiseSkills = []; // Навыки с двойным мастерством
+
+        // Словарь для перевода русских названий навыков в их ID
+        const skillNameMap = {
+            'Акробатика': 'acrobatics', 'Обращение с животными': 'animal', 'Магия': 'arcana',
+            'Атлетика': 'athletics', 'Обман': 'deception', 'История': 'history',
+            'Проницательность': 'insight', 'Запугивание': 'intimidation', 'Анализ': 'investigation',
+            'Медицина': 'medicine', 'Природа': 'nature', 'Восприятие': 'perception',
+            'Выступление': 'performance', 'Убеждение': 'persuasion', 'Религия': 'religion',
+            'Ловкость рук': 'sleight', 'Скрытность': 'stealth', 'Выживание': 'survival'
+        };
 
         async function loadGameData() {
             try {
@@ -425,7 +381,7 @@
         }
 
         // ============================================================
-        // НАВЫКИ
+        // НАВЫКИ (Владение и Экспертиза)
         // ============================================================
         const SKILLS = [
             { id: 'acrobatics', name: 'Акробатика', stat: 'dex' }, { id: 'animal', name: 'Обращение с животными', stat: 'wis' },
@@ -444,7 +400,7 @@
             container.innerHTML = '';
             SKILLS.forEach(skill => {
                 container.innerHTML += `
-                    <label class="skill-chip" id="skill_${skill.id}" onclick="toggleSkill(this, '${skill.id}')">
+                    <label class="skill-chip" id="skill_${skill.id}" onclick="cycleSkill(this, '${skill.id}')">
                         ${skill.name} <span class="stat-abbr">(${skill.stat.toUpperCase()})</span>
                     </label>
                 `;
@@ -452,19 +408,72 @@
             updateSkillHint();
         }
 
-        function toggleSkill(label, skillId) {
-            const isActive = label.classList.toggle('active');
-            if (isActive) {
+        // Логика переключения состояний: Выкл -> Владение -> Экспертиза -> Выкл
+        function cycleSkill(label, skillId) {
+            if (!label.classList.contains('active')) {
+                // Состояние 1: Включаем владение
+                label.classList.add('active');
                 if (!selectedSkills.includes(skillId)) selectedSkills.push(skillId);
+            } else if (label.classList.contains('active') && !label.classList.contains('expertise')) {
+                // Состояние 2: Включаем экспертизу
+                label.classList.add('expertise');
+                if (!expertiseSkills.includes(skillId)) expertiseSkills.push(skillId);
             } else {
+                // Состояние 3: Выключаем всё
+                label.classList.remove('active', 'expertise');
                 selectedSkills = selectedSkills.filter(id => id !== skillId);
+                expertiseSkills = expertiseSkills.filter(id => id !== skillId);
             }
             updateSkillHint();
-            updatePreview(); // Обновляем резюме
+            updatePreview();
         }
 
         function updateSkillHint() {
-            document.getElementById('skillHint').textContent = `Выбрано навыков: ${selectedSkills.length}`;
+            const count = selectedSkills.length;
+            const expCount = expertiseSkills.length;
+            document.getElementById('skillHint').innerHTML = `Выбрано: ${count}. Экспертиз: ${expCount}.`;
+        }
+
+        // ============================================================
+        // АВТОМАТИЧЕСКИЙ ПАРСИНГ НАВЫКОВ ИЗ ВСЕХ ПОЛЕЙ
+        // ============================================================
+        function applyAutoSkills() {
+            // Собираем весь текст из выбранных опций
+            let allText = "";
+            
+            const race = document.getElementById('charRace').value;
+            if (race && gameData.races[race]) allText += " " + gameData.races[race].bonus;
+            
+            const subrace = document.getElementById('charSubrace').value;
+            if (race && subrace && gameData.races[race]?.subraces?.[subrace]) allText += " " + gameData.races[race].subraces[subrace];
+            
+            const backstory = document.getElementById('charBackstory').value;
+            if (backstory && gameData.backgrounds[backstory]) allText += " " + gameData.backgrounds[backstory];
+            
+            const gestalt = document.getElementById('charGestaltType').value;
+            const subclass = document.getElementById('charSubclass').value;
+            if (gestalt && subclass && gameData.gestalts[gestalt]?.subclasses?.[subclass]) allText += " " + gameData.gestalts[gestalt].subclasses[subclass];
+            
+            const trait = document.getElementById('charTrait').value;
+            if (trait && gameData.traits[trait]) allText += " " + gameData.traits[trait];
+
+            // Ищем навыки в собранном тексте
+            for (const [rusName, engId] of Object.entries(skillNameMap)) {
+                const regex = new RegExp(`\\b${rusName}\\b`, 'i');
+                const chip = document.getElementById(`skill_${engId}`);
+                
+                if (regex.test(allText)) {
+                    // Если навык найден в тексте и он еще не выбран — зажигаем
+                    if (!selectedSkills.includes(engId)) {
+                        selectedSkills.push(engId);
+                        chip.classList.add('active');
+                    }
+                } else {
+                    // Если навыка нет в тексте, но он был выбран автоматически (не вручную)
+                    // Тут сложно отследить ручной выбор, поэтому оставим как есть, чтобы не ломать выбор игрока
+                }
+            }
+            updateSkillHint();
         }
 
         // ============================================================
@@ -609,6 +618,13 @@
             updateSubraces();
             updateRaceHint();
             updateRaceBonusUI();
+            applyAutoSkills(); // Авто-навыки от расы
+            updatePreview();
+        }
+
+        function onSubraceChange() {
+            updateSubraceHint();
+            applyAutoSkills(); // Авто-навыки от подрасы
             updatePreview();
         }
 
@@ -657,12 +673,14 @@
         function onGestaltTypeChange() {
             toggleCustom('charGestaltType', 'charGestaltTypeCustom');
             updateSubclasses();
+            applyAutoSkills();
             updatePreview();
         }
 
         function onSubclassChange() {
             toggleCustom('charSubclass', 'charSubclassCustom');
             updateSubclassHint();
+            applyAutoSkills();
             updatePreview();
         }
 
@@ -706,10 +724,13 @@
             toggleCustom('charBackstory', 'charBackstoryCustom');
             const val = document.getElementById('charBackstory').value;
             const hint = document.getElementById('backgroundHint');
-            if (val && val !== '__custom__' && gameData.backgrounds[val]) {
-                hint.innerHTML = `<strong>Бонус:</strong> ${gameData.backgrounds[val]}`;
+            const text = gameData.backgrounds[val] || '';
+
+            if (val && val !== '__custom__' && text) {
+                hint.innerHTML = `<strong>Бонус:</strong> ${text}`;
                 hint.style.display = 'block';
             } else { hint.style.display = 'none'; }
+            applyAutoSkills(); // Авто-навыки от предыстории
             updatePreview();
         }
 
@@ -721,6 +742,7 @@
                 hint.innerHTML = `<strong>Эффект:</strong> ${gameData.traits[val]}`;
                 hint.style.display = 'block';
             } else { hint.style.display = 'none'; }
+            applyAutoSkills(); // Авто-навыки от черты
             updatePreview();
         }
 
@@ -774,9 +796,6 @@
             updatePreview();
         }
 
-        // ============================================================
-        // ГЛАВНАЯ ФУНКЦИЯ ОБНОВЛЕНИЯ ПРЕВЬЮ И РЕЗЮМЕ
-        // ============================================================
         function updatePreview() {
             document.getElementById('previewName').textContent = document.getElementById('charName').value || 'Имя Героя';
             document.getElementById('previewRace').textContent = getVal('charRace', 'charRaceCustom', 'Раса');
@@ -812,7 +831,7 @@
             
             calculateTotalBonuses();
 
-            // ГЕНЕРАЦИЯ РЕЗЮМЕ
+            // Резюме
             const summaryBox = document.getElementById('charSummaryBox');
             const summaryText = document.getElementById('summaryText');
             const name = document.getElementById('charName').value;
@@ -825,9 +844,13 @@
                 if (name) text += `<strong>${name}</strong> — `;
                 if (race) text += `${race}, `;
                 if (gestalt) text += `Гештальт: ${gestalt}. `;
+                
                 if (selectedSkills.length > 0) {
-                    const skillNames = selectedSkills.map(sid => SKILLS.find(s => s.id === sid).name).join(', ');
-                    text += `Владеет навыками: <strong>${skillNames}</strong>.`;
+                    const normalSkills = selectedSkills.filter(id => !expertiseSkills.includes(id)).map(sid => SKILLS.find(s => s.id === sid).name);
+                    const expertSkills = expertiseSkills.map(sid => SKILLS.find(s => s.id === sid).name);
+                    
+                    if (normalSkills.length > 0) text += `Владеет: <strong>${normalSkills.join(', ')}</strong>. `;
+                    if (expertSkills.length > 0) text += `Экспертиза: <strong style="color: #fbbf24;">${expertSkills.join(', ')}</strong>.`;
                 } else {
                     text += `Навыки пока не выбраны.`;
                 }
@@ -837,9 +860,6 @@
             }
         }
 
-        // ============================================================
-        // СОХРАНЕНИЕ
-        // ============================================================
         document.addEventListener('DOMContentLoaded', () => {
             loadGameData();
             document.getElementById('rollStatsBtn').addEventListener('click', rollStats);
@@ -904,7 +924,8 @@
                     subclass: getVal('charSubclass', 'charSubclassCustom', ''),
                     trauma: document.getElementById('charTrauma').value,
                     trait: getVal('charTrait', 'charTraitCustom', ''),
-                    skills: selectedSkills
+                    skills: selectedSkills,
+                    expertise: expertiseSkills // Сохраняем экспертизу отдельно
                 };
 
                 const charData = {
