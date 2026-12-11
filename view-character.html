@@ -352,6 +352,35 @@ body.gm-mode .gm-toggle-btn { background: #e06c75; color: #fff; border-color: #e
     </div>
 </div>
 
+<!-- МОДАЛКА НАСТРОЙКИ ОРУЖИЯ -->
+<div class="modal-overlay" id="weaponConfigModal">
+    <div class="modal-content" style="max-width:420px;">
+        <button class="modal-close" onclick="closeWeaponConfig()">×</button>
+        <h2>Настройка оружия</h2>
+        <div class="modal-field"><label>Название</label><input type="text" id="wcfg-name"></div>
+        <div class="modal-field"><label>Урон (например 1d8)</label><input type="text" id="wcfg-damage"></div>
+        <div class="modal-field"><label>Тип урона</label><input type="text" id="wcfg-damageType"></div>
+        <div class="modal-field"><label>Характеристика</label>
+            <select id="wcfg-ability">
+                <option value="str">СИЛ</option>
+                <option value="dex">ЛОВ</option>
+                <option value="finesse">Фин. (лучшая из СИЛ/ЛОВ)</option>
+                <option value="cha">ХАР</option>
+                <option value="wis">МУД</option>
+                <option value="int">ИНТ</option>
+            </select>
+        </div>
+        <div class="modal-field"><label>Магический бонус</label><input type="number" id="wcfg-magic" value="0"></div>
+        <div class="modal-field"><label>Дальность</label><input type="text" id="wcfg-range"></div>
+        <div class="modal-field"><label>Бонус щита (если это щит)</label><input type="number" id="wcfg-shieldBonus" value="2"></div>
+        <div class="modal-field" style="display:flex;align-items:center;gap:0.5rem;">
+            <input type="checkbox" id="wcfg-hasShield">
+            <label style="margin:0;text-transform:none;">Это щит / даёт бонус КД</label>
+        </div>
+        <button class="modal-save" onclick="saveWeaponConfig()">Сохранить</button>
+    </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script src="main.js" defer></script>
@@ -482,7 +511,7 @@ function getLevelFromXp(xp) {
     return Math.min(20, lvl);
 }
 
-// === АВТО-РАСЧЁТ КД (D&D 5e стандарт) ===
+// === АВТО-РАСЧЁТ КД (D&D 5e) ===
 function calculateAC() {
     const d = charData.checklist_data;
     const dexMod = getModNum(d.stats.dex);
@@ -507,16 +536,18 @@ function calculateAC() {
         sources = [`${equippedArmor.name} (${type})`];
     }
 
-    const shieldItem = d.weapons.find(w => w.equipped && w.hasShield) || d.inventory.find(i => i.equipped && i.isShield);
-    if (shieldItem) {
-        const shieldBonus = parseInt(shieldItem.shieldBonus || 2);
+    // Щиты: из оружия с hasShield или предметов инвентаря с isShield
+    const shieldWeapon = d.weapons.find(w => w.equipped && w.hasShield);
+    const shieldItem = d.inventory.find(i => i.equipped && i.isShield);
+    const shield = shieldWeapon || shieldItem;
+    if (shield) {
+        const shieldBonus = parseInt(shield.shieldBonus || 2);
         ac += shieldBonus;
         sources.push(`Щит +${shieldBonus}`);
     }
 
-    // Доп. бонусы от экипированных предметов
     d.inventory.forEach(item => {
-        if (item.equipped && item.acBonus && !item.armorBase && !item.armorBonus) {
+        if (item.equipped && item.acBonus && !item.armorBase && !item.armorBonus && !item.isShield) {
             ac += parseInt(item.acBonus) || 0;
             sources.push(`${item.name} +${item.acBonus}`);
         }
@@ -640,6 +671,8 @@ function render() {
     const xpPercent = level >= 20 ? 100 : Math.min(100, Math.max(0, (xpInLevel / xpToNext) * 100));
     const initiative = getMod(stats.dex);
     const { ac: calculatedAC, sources: acSources } = calculateAC();
+    // Синхронизируем отображаемый КД с расчётом (щиты и броня работают сразу)
+    if (isOwner) charData.checklist_data.combat.ac = calculatedAC;
 
     const html = `
         <div class="sheet-container">
@@ -657,11 +690,10 @@ function render() {
                         <div class="stat-dot"></div>
                         <div class="stat-mini-label">Броня</div>
                         <div class="stat-mini-value">
-                            ${isOwner ? `<button class="stat-adj-btn" onclick="adjustCombat('ac', -1)" title="Минус">${ICONS.arrowDown}</button>` : ''}
-                            ${isOwner ? `<input type="number" value="${d.combat.ac}" onchange="setCombat('ac', this.value)" title="Ручной КД">` : d.combat.ac}
-                            ${isOwner ? `<button class="stat-adj-btn" onclick="adjustCombat('ac', 1)" title="Плюс">${ICONS.arrowUp}</button>` : ''}
+                            ${calculatedAC}
+                            ${isOwner ? `<button class="stat-adj-btn" onclick="adjustCombat('ac', -1)" title="Ручная поправка" style="margin-left:4px;">${ICONS.arrowDown}</button><button class="stat-adj-btn" onclick="adjustCombat('ac', 1)">${ICONS.arrowUp}</button>` : ''}
                         </div>
-                        ${acSources.length > 0 ? `<div class="ac-source" title="${acSources.join(', ')}">(${calculatedAC})</div>` : ''}
+                        ${acSources.length > 0 ? `<div class="ac-source" title="${acSources.join(', ')}">${acSources.join(' · ')}</div>` : ''}
                     </div>
                     <div class="stat-mini-box init">
                         <div class="stat-dot"></div>
@@ -709,7 +741,11 @@ function render() {
                     </div>
                     ${isOwner ? `<div class="hp-buttons">
                         <button onclick="damageHp()" title="Получить урон">${ICONS.minus}</button>
+                        <button onclick="quickDamage(1)" title="-1">1</button>
+                        <button onclick="quickDamage(5)" title="-5">5</button>
                         <button onclick="healHp()" title="Исцелиться">${ICONS.plus}</button>
+                        <button onclick="quickHeal(1)" title="+1">+1</button>
+                        <button onclick="quickHeal(5)" title="+5">+5</button>
                     </div>` : ''}
                 </div>
                 <div class="inspiration-row">
@@ -861,13 +897,10 @@ function render() {
                                                <div class="inv-props-input" contenteditable="true" data-weapon-idx="${i}" data-field="properties" onblur="updateWeaponFieldDiv(this)">${escapeHtml(item.properties)}</div>`
                                             : `<div style="font-size:0.85rem; font-weight:500;">${item.name}</div><div style="font-size:0.7rem; color:var(--text-muted); font-style:italic;">${item.properties}</div>`}
                                         <div class="weapon-stats">
-                                            <div class="weapon-stat"><div class="weapon-stat-label">Урон</div><div class="weapon-stat-value">${isOwner ? `<input type="text" value="${item.damage || '1d6'}" onchange="updateWeaponStat(${i}, 'damage', this.value)">` : (item.damage || '1d6')}</div></div>
-                                            <div class="weapon-stat"><div class="weapon-stat-label">Тип</div><div class="weapon-stat-value">${isOwner ? `<input type="text" value="${item.damageType || 'рубящий'}" onchange="updateWeaponStat(${i}, 'damageType', this.value)">` : (item.damageType || 'рубящий')}</div></div>
-                                            <div class="weapon-stat"><div class="weapon-stat-label">Хар-ка</div><div class="weapon-stat-value">${isOwner ? `<select onchange="updateWeaponStat(${i}, 'ability', this.value)" style="background:transparent;border:none;color:inherit;font-size:inherit;"><option value="str" ${(item.ability||'str')==='str'?'selected':''}>СИЛ</option><option value="dex" ${item.ability==='dex'?'selected':''}>ЛОВ</option><option value="finesse" ${item.ability==='finesse'?'selected':''}>Фин.</option></select>` : (item.ability || 'СИЛ')}</div></div>
-                                            <div class="weapon-stat"><div class="weapon-stat-label">Маг.</div><div class="weapon-stat-value">${isOwner ? `<input type="number" value="${item.magicBonus || 0}" onchange="updateWeaponStat(${i}, 'magicBonus', this.value)" style="width:30px;">` : (item.magicBonus || 0)}</div></div>
+                                            <div class="weapon-stat"><div class="weapon-stat-label">Урон</div><div class="weapon-stat-value">${item.damage || '1d6'}</div></div>
                                             <div class="weapon-stat"><div class="weapon-stat-label">Атака</div><div class="weapon-stat-value" id="w-atk-${i}">—</div></div>
-                                            <div class="weapon-stat"><div class="weapon-stat-label">Дальн.</div><div class="weapon-stat-value">${isOwner ? `<input type="text" value="${item.range || '5 фт.'}" onchange="updateWeaponStat(${i}, 'range', this.value)">` : (item.range || '5 фт.')}</div></div>
-                                            <div class="weapon-stat"><div class="weapon-stat-label">Щит</div><div class="weapon-stat-value">${isOwner ? `<input type="number" value="${item.shieldBonus || 2}" onchange="updateWeaponStat(${i}, 'shieldBonus', this.value)" style="width: 30px;">` : (item.shieldBonus || 2)}</div></div>
+                                            <div class="weapon-stat"><div class="weapon-stat-label">Хар-ка</div><div class="weapon-stat-value">${(item.ability || 'str').toUpperCase()}</div></div>
+                                            ${isOwner ? `<div class="weapon-stat"><div class="weapon-stat-label"></div><div class="weapon-stat-value"><button class="chip-btn" style="font-size:0.65rem;padding:0.15rem 0.4rem;" onclick="openWeaponConfig(${i})">Настроить</button></div></div>` : ''}
                                         </div>
                                         <div class="weapon-formula" style="font-size:0.65rem; color:var(--text-muted); margin-top:0.3rem;" id="w-formula-${i}"></div>
                                         ${item.hasShield ? `<div style="margin-top: 0.3rem;"><span class="shield-btn active">🛡️ Щит +${item.shieldBonus || 2} к КД</span></div>` : ''}
@@ -1156,19 +1189,7 @@ function damageHp() {
         d.combat.hp = Math.max(0, d.combat.hp - remaining);
         saveToDb();
         render();
-        setTimeout(updateHpBarVisual, 30);
     });
-}
-function updateHpBarVisual() {
-    const d = charData.checklist_data;
-    const fill = document.querySelector('.hp-bar-fill');
-    if (!fill || !d.maxHp) return;
-    const percent = Math.min(100, Math.max(0, (d.combat.hp / d.maxHp) * 100));
-    fill.style.width = percent + '%';
-    fill.classList.remove('hp-fill-high', 'hp-fill-mid', 'hp-fill-low');
-    if (percent < 25) fill.classList.add('hp-fill-low');
-    else if (percent < 50) fill.classList.add('hp-fill-mid');
-    else fill.classList.add('hp-fill-high');
 }
 function healHp() {
     showConfirmModal('Лечение', 'Сколько HP восстановить?', '1', (val) => {
@@ -1176,7 +1197,8 @@ function healHp() {
         if (!amount || amount <= 0) return;
         const d = charData.checklist_data;
         d.combat.hp = Math.min(d.maxHp, d.combat.hp + amount);
-        saveToDb(); render();
+        saveToDb();
+        render();
     });
 }
 function setHpDirect() {
@@ -1185,8 +1207,27 @@ function setHpDirect() {
         if (isNaN(v)) return;
         const d = charData.checklist_data;
         d.combat.hp = Math.max(0, Math.min(d.maxHp, v));
-        saveToDb(); render();
+        saveToDb();
+        render();
     });
+}
+function quickDamage(amount) {
+    const d = charData.checklist_data;
+    let remaining = amount;
+    if (d.combat.tempHp > 0) {
+        const tempDamage = Math.min(d.combat.tempHp, remaining);
+        d.combat.tempHp -= tempDamage;
+        remaining -= tempDamage;
+    }
+    d.combat.hp = Math.max(0, d.combat.hp - remaining);
+    saveToDb();
+    render();
+}
+function quickHeal(amount) {
+    const d = charData.checklist_data;
+    d.combat.hp = Math.min(d.maxHp, d.combat.hp + amount);
+    saveToDb();
+    render();
 }
 
 function updateStat(key, value) { charData.checklist_data.stats[key] = parseInt(value) || 10; saveToDb(); render(); }
@@ -1240,7 +1281,41 @@ function adjustWeaponQty(idx, delta) { charData.checklist_data.weapons[idx].qty 
 function setWeaponQty(idx, value) { charData.checklist_data.weapons[idx].qty = Math.max(0, parseInt(value) || 0); saveToDb(); render(); }
 function toggleWeaponEquip(idx) { charData.checklist_data.weapons[idx].equipped = !charData.checklist_data.weapons[idx].equipped; saveToDb(); render(); }
 function toggleWeaponShield(idx) { charData.checklist_data.weapons[idx].hasShield = !charData.checklist_data.weapons[idx].hasShield; saveToDb(); render(); }
-function updateWeaponStat(idx, field, value) { charData.checklist_data.weapons[idx][field] = value; saveToDb(); }
+let currentWeaponIdx = null;
+
+function openWeaponConfig(idx) {
+    const w = charData.checklist_data.weapons[idx];
+    if (!w) return;
+    currentWeaponIdx = idx;
+    document.getElementById('wcfg-name').value = w.name || '';
+    document.getElementById('wcfg-damage').value = w.damage || '1d6';
+    document.getElementById('wcfg-damageType').value = w.damageType || 'рубящий';
+    document.getElementById('wcfg-ability').value = w.ability || 'str';
+    document.getElementById('wcfg-magic').value = w.magicBonus || 0;
+    document.getElementById('wcfg-range').value = w.range || '5 фт.';
+    document.getElementById('wcfg-shieldBonus').value = w.shieldBonus || 2;
+    document.getElementById('wcfg-hasShield').checked = !!w.hasShield;
+    document.getElementById('weaponConfigModal').classList.add('active');
+}
+function closeWeaponConfig() {
+    document.getElementById('weaponConfigModal').classList.remove('active');
+    currentWeaponIdx = null;
+}
+function saveWeaponConfig() {
+    if (currentWeaponIdx === null) return;
+    const w = charData.checklist_data.weapons[currentWeaponIdx];
+    w.name = document.getElementById('wcfg-name').value.trim() || w.name;
+    w.damage = document.getElementById('wcfg-damage').value.trim() || '1d6';
+    w.damageType = document.getElementById('wcfg-damageType').value.trim() || 'рубящий';
+    w.ability = document.getElementById('wcfg-ability').value;
+    w.magicBonus = parseInt(document.getElementById('wcfg-magic').value) || 0;
+    w.range = document.getElementById('wcfg-range').value.trim() || '5 фт.';
+    w.shieldBonus = parseInt(document.getElementById('wcfg-shieldBonus').value) || 2;
+    w.hasShield = document.getElementById('wcfg-hasShield').checked;
+    saveToDb();
+    closeWeaponConfig();
+    render();
+}
 function updateWeaponFieldDiv(el) {
     const idx = parseInt(el.dataset.weaponIdx);
     const field = el.dataset.field;
@@ -1380,22 +1455,34 @@ async function changeXp(sign) {
             msg += `<small>Не забудьте добавить хиты и способности</small>`;
         }
         showToast(msg);
-        showLevelUpOverlay(newLevel);
+        showLevelOverlay(newLevel, true);
     } else if (newLevel < oldLevel) {
-        showToast(`⚠️ Уровень понижен до ${newLevel}<small>Опыт был уменьшен</small>`);
+        showToast(`Уровень понижен до ${newLevel}`);
+        showLevelOverlay(newLevel, false);
     }
 }
-function showLevelUpOverlay(level) {
+function showLevelOverlay(level, isUp) {
     const existing = document.getElementById('levelup-overlay');
     if (existing) existing.remove();
     const overlay = document.createElement('div');
     overlay.id = 'levelup-overlay';
     overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.82);z-index:10002;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);';
+    const avatarHtml = `
+        <div style="width:140px;height:140px;border-radius:50%;margin:0 auto;background:linear-gradient(135deg, rgba(180,138,217,0.25), rgba(180,138,217,0.05));border:3px solid var(--accent);box-shadow:0 0 30px var(--accent-glow);display:flex;align-items:center;justify-content:center;">
+            <svg viewBox="0 0 24 24" style="width:64px;height:64px;stroke:var(--accent);fill:none;stroke-width:1.5;">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+            </svg>
+        </div>
+    `;
+    const symbol = isUp ? '' : '<div style="font-size:2.2rem;color:#c44d2a;margin-top:0.5rem;">↓</div>';
+    const title = isUp ? `Уровень ${level}!` : `Уровень ${level}`;
+    const subtitle = isUp ? `Бонус мастерства: +${getProficiencyBonus(level)}` : 'Опыт был уменьшен';
     overlay.innerHTML = `
         <div style="text-align:center;color:var(--text);max-width:320px;padding:1.5rem;">
-            <img src="levelup-badge.jpg" alt="Level Up" style="width:160px;height:160px;border-radius:50%;border:3px solid var(--accent);box-shadow:0 0 40px var(--accent-glow);object-fit:cover;">
-            <h2 style="font-family:var(--font-heading);color:var(--accent);margin:1rem 0 0.4rem;font-size:1.6rem;">Уровень ${level}!</h2>
-            <p style="color:var(--text-muted);font-size:0.9rem;">Бонус мастерства: +${getProficiencyBonus(level)}</p>
+            ${avatarHtml}
+            ${symbol}
+            <h2 style="font-family:var(--font-heading);color:${isUp ? 'var(--accent)' : '#c44d2a'};margin:1rem 0 0.4rem;font-size:1.6rem;">${title}</h2>
+            <p style="color:var(--text-muted);font-size:0.9rem;">${subtitle}</p>
             <button onclick="document.getElementById('levelup-overlay').remove()" style="margin-top:1.2rem;background:var(--accent);color:#fff;border:none;padding:0.55rem 1.4rem;border-radius:8px;cursor:pointer;font-weight:600;">Продолжить</button>
         </div>
     `;
