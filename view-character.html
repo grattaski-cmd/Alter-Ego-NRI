@@ -380,6 +380,19 @@ body.edit-mode .edit-only { display: flex !important; }
 .sort-item button { background: transparent; border: 1px solid var(--border); color: var(--text-muted); width: 24px; height: 24px; border-radius: 4px; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; }
 .sort-item button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
 .sort-item button:disabled { opacity: 0.3; cursor: not-allowed; }
+
+/* ═══ PRINT ═══ */
+@media print {
+    body, html { background: #fff !important; color: #000 !important; }
+    #gradient-bg, #progressBar, #particlesCanvas, #mainNav, .dice-fab, .toast, .modal-overlay, .nav-toggle { display: none !important; }
+    .sheet-container { max-width: 100%; padding: 0; }
+    .char-top-bar, .block { break-inside: avoid; border: 1px solid #ccc; }
+    .tabs-wrapper, .header-actions, .block-actions, .add-item-row, .inv-reorder, .inv-del { display: none !important; }
+    .tab-content { display: block !important; }
+    a { color: #000; text-decoration: none; }
+}
+.avatar-small img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+
 </style>
 </head>
 <body class="has-bottom-nav">
@@ -429,7 +442,7 @@ body.edit-mode .edit-only { display: flex !important; }
 <div class="modal-field"><label>Подкласс</label><input type="text" id="set-subclass"></div>
 <div class="modal-field"><label>Якорь / Травма</label><textarea id="set-trauma"></textarea></div>
 <div class="modal-field"><label>Размер</label><select id="set-size"><option value="Крошечный">Крошечный</option><option value="Маленький">Маленький</option><option value="Средний">Средний</option><option value="Большой">Большой</option><option value="Огромный">Огромный</option></select></div>
-<div class="modal-field"><label>🔒 Приватность</label>
+<div class="modal-field"><label>Приватность</label>
 <div class="privacy-group" id="privacyGroup">
 <div class="privacy-option" data-privacy="public" onclick="selectPrivacy('public')"><input type="radio" name="privacy" value="public"><div class="privacy-option-text"><span class="privacy-option-title">Публичный</span><span class="privacy-option-desc">Виден всем по ссылке</span></div></div>
 <div class="privacy-option" data-privacy="private" onclick="selectPrivacy('private')"><input type="radio" name="privacy" value="private"><div class="privacy-option-text"><span class="privacy-option-title">Приватный</span><span class="privacy-option-desc">Виден только вам</span></div></div>
@@ -437,7 +450,7 @@ body.edit-mode .edit-only { display: flex !important; }
 </div>
 </div>
 <div class="modal-field" id="gmEmailsField" style="display:none;"><label>Email мастеров (через запятую)</label><input type="text" id="set-gm-emails" placeholder="master@example.com, co@master.com"></div>
-<div class="modal-field" style="display:flex;align-items:center;gap:0.5rem;"><input type="checkbox" id="set-locked" style="width:auto;"><label style="margin:0;text-transform:none;font-size:0.85rem;">🔒 Заблокировать лист (запрет редактирования даже в режиме редактора)</label></div>
+<div class="modal-field" style="display:flex;align-items:center;gap:0.5rem;"><input type="checkbox" id="set-locked" style="width:auto;"><label style="margin:0;text-transform:none;font-size:0.85rem;">Заблокировать лист (запрет редактирования даже в режиме редактора)</label></div>
 <div class="modal-row" style="margin-top:0.8rem;">
 <button class="modal-save secondary" onclick="exportCharacter()">📥 Экспорт JSON</button>
 <button class="modal-save secondary" onclick="document.getElementById('importFile').click()">📤 Импорт JSON</button>
@@ -537,6 +550,7 @@ body.edit-mode .edit-only { display: flex !important; }
 </div>
 
 <!-- ═══ КНОПКА КУБИКА ═══ -->
+${isOwner ? `<button class="dice-fab" id="editToggleBtn" onclick="toggleEditMode()" title="Режим редактора" style="bottom:calc(11rem + env(safe-area-inset-bottom, 0px)); background:linear-gradient(135deg,#6a5a8a,#4a3a6a);">${ICONS.edit}</button>` : ''}
 <button class="dice-fab" onclick="openDiceOverlay()" title="Кубики">
 <svg viewBox="0 0 24 24"><path d="M12 2 L21 7 L21 17 L12 22 L3 17 L3 7 Z"/><path d="M12 7 L16.5 13.5 L7.5 13.5 Z"/><path d="M12 2 L12 7"/><path d="M21 7 L16.5 13.5"/><path d="M21 17 L16.5 13.5"/><path d="M3 7 L7.5 13.5"/><path d="M3 17 L7.5 13.5"/><path d="M12 22 L12 13.5"/></svg>
 </button>
@@ -583,11 +597,16 @@ let diceHistory = [];
 
 const ARMOR_TYPES = ['Лёгкая', 'Средняя', 'Тяжёлая'];
 const BASE_LANGUAGES = ['Общий', 'Древний', 'Иномирный', 'Машинный', 'Шёпот Пустошей'];
-const CONDITIONS = ['Отравлен', 'Ослеплён', 'Оглушён', 'Испуган', 'Парализован', 'Окаменел', 'Схвачен', 'Невидим', 'Без сознания'];
+const CONDITIONS = [
+    'Отравлен', 'Ослеплён', 'Оглушён', 'Испуган', 'Парализован', 'Окаменел', 'Схвачен', 'Невидим', 'Без сознания',
+    'Пепел', 'Эхо', 'Срыв Гештальта', 'Поглощение', 'Остекленение', 'Фрустрация', 'Диссоциация', 'Риск Альтера'
+];
 const XP_THRESHOLDS = [0, 300, 900, 2700, 6500, 14000, 23000, 34000, 48000, 64000, 85000, 100000, 120000, 140000, 165000, 195000, 225000, 265000, 305000, 355000];
 
 const TAB_META = {
     sheet: { label: 'Лист', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>' },
+    journal: { label: 'Журнал', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>' },
+    initiative: { label: 'Инициатива', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/></svg>' },
     inventory: { label: 'Инвентарь', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>' },
     personality: { label: 'Личность', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M6.168 18.849A4 4 0 0 1 10 16h4a4 4 0 0 1 3.834 2.855"/></svg>' },
     abilities: { label: 'Приёмы', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>' },
@@ -595,7 +614,7 @@ const TAB_META = {
     lore: { label: 'Лор', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>' },
     gestalt: { label: 'Гештальт', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>' }
 };
-const DEFAULT_TAB_ORDER = ['sheet', 'inventory', 'personality', 'abilities', 'notes', 'lore', 'gestalt'];
+const DEFAULT_TAB_ORDER = ['sheet', 'inventory', 'personality', 'abilities', 'notes', 'journal', 'initiative', 'lore', 'gestalt'];
 
 const DEFAULT_BLOCK_ORDER = {
     sheet: ['abilities', 'armor', 'lang', 'tools', 'skills'],
@@ -726,6 +745,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         d.abilities = Array.isArray(d.abilities) ? d.abilities : [];
         d.conditions = Array.isArray(d.conditions) ? d.conditions : [];
         d.deathSaves = d.deathSaves || { successes: 0, failures: 0 };
+    d.deathCause = d.deathCause || '';
+    d.portraitUrl = d.portraitUrl || '';
+    d.sessionLog = Array.isArray(d.sessionLog) ? d.sessionLog : [];
+    d.initiative = Array.isArray(d.initiative) ? d.initiative : [];
+    d.initiativeIndex = typeof d.initiativeIndex === 'number' ? d.initiativeIndex : 0;
         d.inspiration = d.inspiration || false;
         d.riskPoints = d.riskPoints || 0;
         d.resourceCurrent = d.resourceCurrent || 0;
@@ -971,9 +995,13 @@ function toggleEditMode() {
     if (!isOwner) return;
     const d = charData.checklist_data;
     if (d.locked && !editMode) {
-        showToast(`🔒 Лист заблокирован<small>Разблокируйте в настройках</small>`);
+        showToast(`Лист заблокирован<small>Разблокируйте в настройках</small>`);
         return;
     }
+    // Сохраняем все открытые редакторы перед сменой режима
+    document.querySelectorAll('.rich-content').forEach(el => {
+        if (el.id) onRichBlur(el.id);
+    });
     editMode = !editMode;
     document.body.classList.toggle('edit-mode', editMode);
     localStorage.setItem('alterEgo_editMode_' + charData.id, editMode);
@@ -1012,19 +1040,21 @@ function render() {
     const isEdit = editMode && isOwner;
     const canGame = isOwner; // игровые действия (HP, XP, броски) доступны всегда владельцу
     const radarSvg = generateMiniRadar();
-    const privacyBadge = d.privacy === 'private' ? '🔒' : (d.privacy === 'gm' ? '👁' : '');
+    const privacyBadge = d.privacy === 'private' ? '•' : (d.privacy === 'gm' ? '•' : '');
     
     const html = `<div class="sheet-container">
         <div class="char-top-bar">
             <div class="char-profile-row">
-                <div class="avatar-small"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+                <div class="avatar-small" onclick="${isOwner ? 'document.getElementById(\'portraitInput\').click()' : ''}" title="${isOwner ? 'Загрузить портрет' : ''}">
+    ${d.portraitUrl ? `<img src="${escapeHtml(d.portraitUrl)}" alt="portrait">` : '<svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>'}
+</div>
+<input type="file" id="portraitInput" accept="image/*" style="display:none;" onchange="uploadPortrait(event)">
                 <div class="radar-mini" onclick="event.stopPropagation(); openRadarModal()">${radarSvg}</div>
                 <div class="name-block">
                     <h2>${escapeHtml(charData.name)} <span class="level-badge">Ур. ${level}</span> ${isGmViewer ? '<span class="level-badge" style="background:#8ba8d4;">GM</span>' : ''} ${privacyBadge ? `<span style="font-size:0.8rem; opacity:0.6;">${privacyBadge}</span>` : ''}</h2>
                     <span>${d.race || '—'}${d.subrace ? ` · ${d.subrace}` : ''}${d.backstory ? ` · ${d.backstory}` : ''}</span>
                 </div>
                 <div class="header-actions">
-                    ${isOwner ? `<button class="icon-btn" id="editToggleBtn" onclick="toggleEditMode()" title="Режим редактора">${ICONS.edit}</button>` : ''}
                     ${isOwner ? `<button class="icon-btn" onclick="openSettings()" title="Настройки персонажа"><svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>` : ''}
                     ${isOwner ? `<button class="icon-btn" onclick="openSortModal()" title="Порядок вкладок">${ICONS.sort}</button>` : ''}
                 </div>
@@ -1081,6 +1111,11 @@ function render() {
                         ${[1,2,3].map(i => `<button class="death-save-circle fail ${d.deathSaves.failures >= i ? 'filled' : ''}" onclick="${canGame ? `setDeathSave('failures', ${i})` : ''}"></button>`).join('')}
                     </div>
                 </div>
+                ${d.deathSaves.failures >= 3 ? `<div style="margin-top:0.6rem;padding:0.5rem;background:rgba(224,108,117,0.08);border-radius:6px;border:1px solid rgba(224,108,117,0.3);">
+                    <div style="font-size:0.75rem;color:#e06c75;font-weight:600;margin-bottom:0.3rem;">Персонаж мёртв</div>
+                    <div style="font-size:0.7rem;color:var(--text-muted);margin-bottom:0.3rem;">Причина смерти (для атмосферы, можно стереть):</div>
+                    ${isEdit ? `<input type="text" value="${escapeHtml(d.deathCause || '')}" onchange="setDeathCause(this.value)" placeholder="Как это произошло..." style="width:100%;background:var(--bg-nav);border:1px solid var(--border);color:var(--text);border-radius:4px;padding:0.3rem 0.5rem;font-size:0.8rem;">` : `<div style="font-size:0.85rem;color:var(--text);font-style:italic;">${escapeHtml(d.deathCause || 'Причина не указана')}</div>`}
+                </div>` : ''}
             </div>` : ''}
             
             <div class="passive-row">
@@ -1132,6 +1167,8 @@ function render() {
             if (tabId === 'abilities') return `<div id="tab-abilities" class="tab-content ${currentTab === 'abilities' ? 'active' : ''}">${renderAbilitiesTab()}</div>`;
             if (tabId === 'notes') return `<div id="tab-notes" class="tab-content ${currentTab === 'notes' ? 'active' : ''}">${renderNotesTab()}</div>`;
             if (tabId === 'lore') return `<div id="tab-lore" class="tab-content ${currentTab === 'lore' ? 'active' : ''}">${renderLoreTab()}</div>`;
+            if (tabId === 'journal') return `<div id="tab-journal" class="tab-content ${currentTab === 'journal' ? 'active' : ''}">${renderJournalTab()}</div>`;
+            if (tabId === 'initiative') return `<div id="tab-initiative" class="tab-content ${currentTab === 'initiative' ? 'active' : ''}">${renderInitiativeTab()}</div>`;
             if (tabId === 'gestalt') return `<div id="tab-gestalt" class="tab-content ${currentTab === 'gestalt' ? 'active' : ''}">${renderGestaltTab()}</div>`;
             return '';
         }).join('')}
@@ -1484,7 +1521,7 @@ function renderNotesTab() {
     const isEdit = editMode && isOwner;
     return `<div class="notes-grid">
         ${isEdit ? `<div class="note-block" style="grid-column:1/-1;border:1px solid rgba(224,108,117,0.3);border-radius:var(--radius);padding:0.8rem;background:rgba(224,108,117,0.05);">
-            <input type="text" class="note-title" value="🔒 Заметки Мастера" style="color:#e06c75;border-bottom-color:rgba(224,108,117,0.3);" readonly>
+            <input type="text" class="note-title" value="Заметки Мастера" style="color:#e06c75;border-bottom-color:rgba(224,108,117,0.3);" readonly>
             ${renderRichEditor('gm-notes', d.gmNotes, 'Истинные мотивы NPC, скрытые зацепки...')}
         </div>` : ''}
         ${d.notes.map((note, i) => `<div class="note-block">
@@ -1496,18 +1533,21 @@ function renderNotesTab() {
 
 function renderLoreTab() {
     const d = charData.checklist_data;
-    let html = '';
-    if (loreData.race) {
-        html += `<div class="lore-assistant-card"><h4>${escapeHtml(loreData.race.title || d.race)}</h4><p>${loreData.race.description || ''}</p>${d.subrace && loreData.race.subraces?.[d.subrace] ? `<div class="lore-sub"><strong>${escapeHtml(d.subrace)}</strong><span>${loreData.race.subraces[d.subrace]}</span></div>` : ''}</div>`;
-    } else if (d.race) {
-        html += `<div class="lore-assistant-card"><h4>${escapeHtml(d.race)}${d.subrace ? ' · ' + escapeHtml(d.subrace) : ''}</h4><p>${gameData.races?.[d.race]?.bonus || ''}</p></div>`;
+    let html = '<p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:1rem;">Походный архив: только то, что относится к этому персонажу.</p>';
+    if (d.race) {
+        const raceInfo = gameData.races?.[d.race] || {};
+        html += `<div class="lore-assistant-card"><h4>${escapeHtml(d.race)}${d.subrace ? ' · ' + escapeHtml(d.subrace) : ''}</h4><p>${raceInfo.bonus || raceInfo.description || 'Данные расы подтягиваются из справочника.'}</p>${d.subrace ? `<div class="lore-sub"><strong>Подраса / вариант</strong><span>${escapeHtml(d.subrace)}</span></div>` : ''}<div style="margin-top:0.5rem;"><a href="races.html" style="color:var(--accent);font-size:0.75rem;">Открыть справочник рас →</a></div></div>`;
+    }
+    if (d.backstory) {
+        html += `<div class="lore-assistant-card"><h4>Предыстория: ${escapeHtml(d.backstory)}</h4><p>${gameData.backgrounds?.[d.backstory] || 'Описание подтягивается из справочника.'}</p><div style="margin-top:0.5rem;"><a href="Backstories.html" style="color:var(--accent);font-size:0.75rem;">Открыть предыстории →</a></div></div>`;
+    }
+    if (d.trait) {
+        html += `<div class="lore-assistant-card"><h4>Черта: ${escapeHtml(d.trait)}</h4><p>${gameData.traits?.[d.trait] || ''}</p><div style="margin-top:0.5rem;"><a href="traits.html" style="color:var(--accent);font-size:0.75rem;">Открыть черты →</a></div></div>`;
     }
     if (d.gestalt) {
-        html += `<div class="lore-assistant-card"><h4>А. Гештальт ${escapeHtml((d.gestalt || '').toUpperCase())}${d.subclass ? ' · ' + escapeHtml(d.subclass) : ''}</h4><p>Искусственный дух на данных души. Сила из незакрытого цикла.</p></div>`;
+        html += `<div class="lore-assistant-card"><h4>А. Гештальт ${escapeHtml((d.gestalt || '').toUpperCase())}${d.subclass ? ' · ' + escapeHtml(d.subclass) : ''}</h4><p>Искусственный дух на данных души. Сила из незакрытого цикла / травмы.</p><div style="margin-top:0.5rem;"><a href="alt-gestalt.html" style="color:var(--accent);font-size:0.75rem;">Открыть А. Гештальт →</a></div></div>`;
     }
-    if (d.backstory) html += `<div class="lore-assistant-card"><h4>Предыстория: ${escapeHtml(d.backstory)}</h4><p>${gameData.backgrounds?.[d.backstory] || ''}</p></div>`;
-    if (d.trait) html += `<div class="lore-assistant-card"><h4>Черта: ${escapeHtml(d.trait)}</h4><p>${gameData.traits?.[d.trait] || ''}</p></div>`;
-    if (!html) html = '<p style="text-align:center;color:var(--text-muted);padding:2rem;">Заполните расу и Гештальт в настройках.</p>';
+    if (!d.race && !d.backstory && !d.gestalt) html += '<p style="text-align:center;color:var(--text-muted);padding:2rem;">Заполните расу, предысторию и Гештальт в настройках — здесь появится ваш архив.</p>';
     return html;
 }
 
@@ -1569,6 +1609,9 @@ const GESTALT_ABILITIES = {
         { level: 11, name: 'Тень Прошлого', desc: 'Переключение Тени бонусным действием.' },
         { level: 15, name: 'Пережитое', desc: '1/длинный: реакцией отменить урон.' },
         { level: 20, name: 'Апофеоз', desc: '+3 макс. Воспоминаний.' }
+    ],
+    'FB': [
+        { level: 1, name: 'Стиль FB (пример)', desc: 'Способности подкласса FB подтягиваются сюда по уровню.' }
     ]
 };
 function getGestaltAbilities(g, subclass, level) {
@@ -1736,7 +1779,11 @@ function setDeathSave(key, value) {
     else d.deathSaves[key] = value;
     saveToDb(); render();
 }
-function setCaps(val) { charData.checklist_data.combat.caps = Math.max(0, parseInt(val) || 0); saveToDb(); render(); }
+function setDeathCause(val) {
+    charData.checklist_data.deathCause = val;
+    saveToDb();
+}
+function setCaps(val) { const old = charData.checklist_data.combat.caps; const n = Math.max(0, parseInt(val) || 0); charData.checklist_data.combat.caps = n; if (n !== old) addLog('Крышки: ' + old + ' → ' + n); saveToDb(); render(); }
 
 // ═══════════════════════════════════════════════════════════════════
 // ОТДЫХ
@@ -2159,6 +2206,7 @@ async function changeXp(sign) {
     d.level = newLevel;
     d.resourceMax = getProficiencyBonus(newLevel) + 1;
     if (d.resourceCurrent > d.resourceMax) d.resourceCurrent = d.resourceMax;
+    addLog((sign > 0 ? '+' : '−') + amount + ' XP');
     await saveToDb();
     closeXpModal();
     render();
@@ -2307,6 +2355,128 @@ function toggleInspiration() {
     d.inspiration = !d.inspiration;
     saveToDb();
     render();
+}
+function toggleCondition(name) {
+    if (!isOwner) return;
+    const d = charData.checklist_data;
+    if (!Array.isArray(d.conditions)) d.conditions = [];
+    if (d.conditions.includes(name)) d.conditions = d.conditions.filter(c => c !== name);
+    else d.conditions.push(name);
+    saveToDb();
+    render();
+}
+
+
+// ═══════════════════════════════════════════════════════════════════
+// ПОРТРЕТ
+// ═══════════════════════════════════════════════════════════════════
+async function uploadPortrait(event) {
+    const file = event.target.files[0];
+    if (!file || !supabaseClient || !charData) return;
+    const ext = file.name.split('.').pop();
+    const path = `${charData.id}.${ext}`;
+    const { error } = await supabaseClient.storage.from('portraits').upload(path, file, { upsert: true });
+    if (error) { showToast('Ошибка загрузки портрета'); console.error(error); return; }
+    const { data } = supabaseClient.storage.from('portraits').getPublicUrl(path);
+    charData.checklist_data.portraitUrl = data.publicUrl;
+    addLog(`Обновлён портрет`);
+    await saveToDb();
+    render();
+    showToast('Портрет обновлён');
+    event.target.value = '';
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// ЖУРНАЛ СЕССИЙ
+// ═══════════════════════════════════════════════════════════════════
+function addLog(text) {
+    const d = charData.checklist_data;
+    if (!Array.isArray(d.sessionLog)) d.sessionLog = [];
+    d.sessionLog.unshift({ time: new Date().toISOString(), text });
+    if (d.sessionLog.length > 200) d.sessionLog.length = 200;
+}
+function renderJournalTab() {
+    const d = charData.checklist_data;
+    const isEdit = editMode && isOwner;
+    const logs = d.sessionLog || [];
+    return `<div class="block">
+        <div class="block-title"><span class="block-title-text">Журнал сессии</span></div>
+        <div style="margin-bottom:0.8rem;">
+            <div style="display:flex;gap:0.4rem;">
+                <input type="text" id="log-input" placeholder="Запись... (получил 300 XP, потратил 5 крышек)" style="flex:1;padding:0.4rem 0.6rem;border-radius:5px;border:1px solid var(--border);background:var(--bg-nav);color:var(--text);">
+                <button class="chip-btn" onclick="addManualLog()">Добавить</button>
+            </div>
+        </div>
+        <div style="max-height:400px;overflow-y:auto;">
+            ${logs.length ? logs.map(l => `<div style="padding:0.4rem 0;border-bottom:1px solid var(--border);font-size:0.8rem;">
+                <span style="color:var(--text-muted);font-size:0.7rem;">${new Date(l.time).toLocaleString('ru-RU')}</span><br>
+                ${escapeHtml(l.text)}
+            </div>`).join('') : '<p style="color:var(--text-muted);text-align:center;">Журнал пуст</p>'}
+        </div>
+    </div>`;
+}
+function addManualLog() {
+    const input = document.getElementById('log-input');
+    if (!input || !input.value.trim()) return;
+    addLog(input.value.trim());
+    input.value = '';
+    saveToDb();
+    render();
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// ТРЕКЕР ИНИЦИАТИВЫ
+// ═══════════════════════════════════════════════════════════════════
+function renderInitiativeTab() {
+    const d = charData.checklist_data;
+    const list = [...(d.initiative || [])].sort((a, b) => (b.init || 0) - (a.init || 0));
+    const idx = d.initiativeIndex || 0;
+    return `<div class="block">
+        <div class="block-title"><span class="block-title-text">Инициатива</span></div>
+        <div style="display:flex;gap:0.4rem;margin-bottom:0.8rem;flex-wrap:wrap;">
+            <input type="text" id="init-name" placeholder="Имя" style="flex:1;min-width:100px;padding:0.4rem;border-radius:5px;border:1px solid var(--border);background:var(--bg-nav);color:var(--text);">
+            <input type="number" id="init-val" placeholder="Иниц" style="width:70px;padding:0.4rem;border-radius:5px;border:1px solid var(--border);background:var(--bg-nav);color:var(--text);">
+            <button class="chip-btn" onclick="addInitiative()">+</button>
+            <button class="chip-btn" onclick="nextInitiative()">Следующий</button>
+            <button class="chip-btn" onclick="clearInitiative()">Очистить</button>
+        </div>
+        <div>
+            ${list.length ? list.map((c, i) => `<div style="display:flex;align-items:center;gap:0.5rem;padding:0.4rem;border-radius:6px;background:${i === idx ? 'var(--accent-glow)' : 'rgba(0,0,0,0.15)'};margin-bottom:0.3rem;">
+                <span style="font-weight:700;min-width:30px;color:var(--accent);">${c.init}</span>
+                <span style="flex:1;">${escapeHtml(c.name)}</span>
+                <button class="chip-btn" onclick="removeInitiative(${i})" style="padding:0.1rem 0.4rem;">×</button>
+            </div>`).join('') : '<p style="color:var(--text-muted);text-align:center;">Нет участников</p>'}
+        </div>
+    </div>`;
+}
+function addInitiative() {
+    const name = document.getElementById('init-name').value.trim();
+    const init = parseInt(document.getElementById('init-val').value) || 0;
+    if (!name) return;
+    const d = charData.checklist_data;
+    if (!Array.isArray(d.initiative)) d.initiative = [];
+    d.initiative.push({ name, init });
+    addLog(`Инициатива: ${name} (${init})`);
+    saveToDb(); render();
+}
+function removeInitiative(i) {
+    const d = charData.checklist_data;
+    const sorted = [...d.initiative].sort((a, b) => (b.init || 0) - (a.init || 0));
+    const item = sorted[i];
+    d.initiative = d.initiative.filter(x => x !== item);
+    saveToDb(); render();
+}
+function nextInitiative() {
+    const d = charData.checklist_data;
+    const len = (d.initiative || []).length;
+    if (!len) return;
+    d.initiativeIndex = ((d.initiativeIndex || 0) + 1) % len;
+    saveToDb(); render();
+}
+function clearInitiative() {
+    charData.checklist_data.initiative = [];
+    charData.checklist_data.initiativeIndex = 0;
+    saveToDb(); render();
 }
 
 // ═══════════════════════════════════════════════════════════════════
