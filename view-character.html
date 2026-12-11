@@ -7,14 +7,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 body, html { overflow-x: hidden; width: 100%; }
 *, *::before, *::after { box-sizing: border-box; }
-
 .sheet-container { max-width: 1000px; margin: 0 auto; padding-bottom: 3rem; width: 100%; }
 
-/* ШАПКА */
 .char-top-bar { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.8rem 1rem; margin-bottom: 1rem; display: flex; flex-direction: column; gap: 0.6rem; }
 .char-profile-row { display: flex; align-items: center; gap: 0.8rem; cursor: pointer; transition: opacity 0.2s; }
 .char-profile-row:hover { opacity: 0.8; }
@@ -25,7 +22,6 @@ body, html { overflow-x: hidden; width: 100%; }
 .level-badge { font-size: 0.62rem; font-weight: 600; padding: 0.1rem 0.4rem; background: var(--accent); color: #fff; border-radius: 8px; letter-spacing: 0.03em; text-transform: uppercase; }
 .name-block span { font-size: 0.7rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
 
-/* БОЕВАЯ ПАНЕЛЬ */
 .combat-stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.3rem; padding-top: 0.6rem; border-top: 1px solid var(--border); }
 .stat-mini-box { display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(0,0,0,0.2); border-radius: 8px; padding: 0.35rem 0.15rem; position: relative; overflow: hidden; min-width: 0; }
 .stat-mini-label { font-size: 0.5rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); margin-bottom: 0.1rem; z-index: 1; white-space: nowrap; }
@@ -39,20 +35,9 @@ body, html { overflow-x: hidden; width: 100%; }
 .stat-mini-box.spd .stat-dot { background: #88c0c9; }
 .stat-mini-box.caps .stat-dot { background: #d4c095; }
 
-/* HP-БАР */
 .hp-row { display: flex; align-items: center; gap: 0.5rem; padding: 0.45rem 0.6rem; background: rgba(0,0,0,0.15); border-radius: 8px; margin-top: 0.5rem; }
 .hp-badge { font-family: var(--font-heading); font-size: 0.75rem; color: var(--accent); font-weight: 700; min-width: 34px; text-align: center; background: var(--accent-glow); padding: 0.15rem 0.3rem; border-radius: 4px; flex-shrink: 0; letter-spacing: 0.05em; }
 .hp-bar-wrapper { flex-grow: 1; min-width: 0; }
-.hp-bar-bg { height: 8px; background: rgba(0, 0, 0, 0.3); border-radius: 4px; overflow: visible; position: relative; box-shadow: inset 0 1px 3px rgba(0,0,0,0.4); margin-bottom: 2px; }
-body.light .hp-bar-bg { background: rgba(0, 0, 0, 0.08); }
-.hp-bar-fill { height: 100%; border-radius: 4px; transition: width 0.6s cubic-bezier(0.25, 1, 0.5, 1), background 0.5s ease, box-shadow 0.5s ease; position: relative; overflow: visible; background-image: linear-gradient(90deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0.1) 100%), url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.3'/%3E%3C/svg%3E"); background-blend-mode: screen; filter: url(#ash-edge); }
-.hp-fill-high { background-color: var(--accent); box-shadow: 0 0 8px var(--accent-glow), inset 0 0 5px rgba(255,255,255,0.3); }
-.hp-fill-mid { background-color: #8b6bb0; box-shadow: 0 0 6px rgba(139, 107, 176, 0.4); }
-.hp-fill-low { background-color: #c44d2a; background-image: linear-gradient(90deg, rgba(90, 42, 26, 0.8), rgba(196, 77, 42, 0.9)); box-shadow: 0 0 10px rgba(196, 77, 42, 0.6), inset 0 0 8px rgba(255, 100, 50, 0.4); animation: smolder 2s ease-in-out infinite alternate; }
-@keyframes smolder { 0% { filter: url(#ash-edge) brightness(1) drop-shadow(0 0 2px rgba(255,100,50,0.4)); } 100% { filter: url(#ash-edge) brightness(1.2) drop-shadow(0 0 6px rgba(255,100,50,0.8)); } }
-.ash-particle { position: absolute; background: rgba(255, 255, 255, 0.8); border-radius: 50%; pointer-events: none; animation: float-ash 3s infinite linear; }
-.hp-fill-low .ash-particle { background: rgba(255, 150, 100, 0.9); box-shadow: 0 0 4px rgba(255, 100, 50, 0.8); }
-@keyframes float-ash { 0% { transform: translateY(0) translateX(0) scale(0.5); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-15px) translateX(8px) scale(1); opacity: 0; } }
 .hp-text { font-size: 0.6rem; color: var(--text-muted); display: flex; justify-content: space-between; }
 .hp-text .hp-current { color: var(--text); font-weight: 600; }
 .hp-text .hp-max { opacity: 0.6; }
@@ -63,18 +48,14 @@ body.light .hp-bar-bg { background: rgba(0, 0, 0, 0.08); }
 .hp-numbers-trigger { cursor: pointer; display: inline-flex; align-items: center; gap: 0.15rem; padding: 0.05rem 0.2rem; border-radius: 3px; transition: background 0.2s; }
 .hp-numbers-trigger:hover { background: rgba(180, 138, 217, 0.15); }
 
-/* XP-БАР */
 .xp-row { display: flex; align-items: center; gap: 0.5rem; padding: 0.45rem 0.6rem; background: rgba(0,0,0,0.15); border-radius: 8px; }
 .xp-level-badge { font-family: var(--font-heading); font-size: 0.85rem; color: var(--accent); font-weight: 700; min-width: 34px; text-align: center; background: var(--accent-glow); padding: 0.15rem 0.3rem; border-radius: 4px; flex-shrink: 0; }
 .xp-bar-wrapper { flex-grow: 1; min-width: 0; }
-.xp-bar-bg { height: 6px; background: rgba(180, 138, 217, 0.15); border-radius: 3px; overflow: hidden; margin-bottom: 2px; position: relative; }
-.xp-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), #d4a5f0); border-radius: 3px; transition: width 0.5s ease; box-shadow: 0 0 8px rgba(180, 138, 217, 0.5); position: relative; overflow: hidden; }
 .xp-text { font-size: 0.6rem; color: var(--text-muted); display: flex; justify-content: space-between; }
 .xp-text .prof-bonus { color: var(--accent); }
 .xp-add-btn { background: var(--accent); color: #fff; border: none; padding: 0.25rem 0.55rem; border-radius: 6px; cursor: pointer; font-size: 0.7rem; font-weight: 600; flex-shrink: 0; transition: all 0.2s; font-family: var(--font-body); }
 .xp-add-btn:hover { background: #9d6bb5; }
 
-/* ВКЛАДКИ */
 .tabs-wrapper { width: 100%; overflow-x: auto; margin-bottom: 1rem; border-bottom: 1px solid var(--border); -ms-overflow-style: none; scrollbar-width: none; }
 .tabs-wrapper::-webkit-scrollbar { display: none; }
 .tabs { display: flex; gap: 0.2rem; min-width: max-content; padding-bottom: 1px; align-items: center; }
@@ -85,7 +66,6 @@ body.light .hp-bar-bg { background: rgba(0, 0, 0, 0.08); }
 .tab-content.active { display: block; }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-/* БЛОКИ */
 .block { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; margin-bottom: 1rem; width: 100%; }
 .block-title { font-family: var(--font-heading); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); margin-bottom: 0.8rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
 .sheet-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: start; width: 100%; }
@@ -98,7 +78,6 @@ body.light .hp-bar-bg { background: rgba(0, 0, 0, 0.08); }
 .ability-card .mod { font-size: 0.7rem; color: var(--accent); font-weight: 500; }
 .ability-card input { width: 100%; text-align: center; font-size: 1.2rem; font-weight: 600; background: transparent; border: none; color: var(--text); font-family: inherit; padding: 0; }
 
-/* НАВЫКИ + ТУЛТИПЫ */
 .skills-list { display: flex; flex-direction: column; gap: 1px; }
 .skill-row { display: grid; grid-template-columns: 12px 1fr auto auto; gap: 0.4rem; align-items: center; padding: 0.3rem; font-size: 0.8rem; border-radius: 4px; cursor: pointer; position: relative; }
 .skill-row:hover { background: rgba(180, 138, 217, 0.06); }
@@ -113,26 +92,6 @@ body.light .hp-bar-bg { background: rgba(0, 0, 0, 0.08); }
 .skill-row.prof .bonus { color: var(--accent); }
 .skill-row.expertise .bonus { color: #e5c07b; }
 
-.skill-row::after { content: attr(data-formula); position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%) translateY(5px); background: var(--bg-card); border: 1px solid var(--accent); color: var(--text); padding: 4px 10px; border-radius: 8px; font-size: 0.7rem; font-family: var(--font-body); white-space: nowrap; opacity: 0; pointer-events: none; transition: all 0.2s ease; z-index: 100; box-shadow: 0 4px 12px rgba(0,0,0,0.5); backdrop-filter: blur(8px); }
-.skill-row:hover::after { opacity: 1; transform: translateX(-50%) translateY(-5px); }
-
-/* РЕЖИМ МАСТЕРА */
-.gm-only { display: none !important; }
-body.gm-mode .gm-only { display: block !important; }
-body.gm-mode .skill-row::after { position: static; transform: none; opacity: 1; background: transparent; border: none; box-shadow: none; color: var(--text-muted); font-size: 0.65rem; padding: 0; margin-top: 2px; white-space: normal; text-align: right; display: block; backdrop-filter: none; grid-column: 1 / -1; }
-body.gm-mode .skill-row:hover::after { transform: none; }
-body.gm-mode .skill-row { grid-template-columns: 12px 1fr auto auto; }
-
-.gm-toggle-btn { background: rgba(224, 108, 117, 0.1); border: 1px solid rgba(224, 108, 117, 0.3); color: #e06c75; margin-left: auto; }
-.gm-toggle-btn:hover { background: rgba(224, 108, 117, 0.2); }
-body.gm-mode .gm-toggle-btn { background: #e06c75; color: #fff; border-color: #e06c75; box-shadow: 0 0 15px rgba(224, 108, 117, 0.3); }
-
-/* ТРАВМА */
-.trauma-block { background: linear-gradient(135deg, rgba(180, 138, 217, 0.08) 0%, rgba(0,0,0,0.2) 100%); border: 1px solid rgba(180, 138, 217, 0.3); position: relative; overflow: hidden; }
-.trauma-block::before { content: ''; position: absolute; top: 0; left: 0; width: 3px; height: 100%; background: var(--accent); box-shadow: 0 0 8px var(--accent-glow); }
-.trauma-block .block-title { color: var(--accent); border-bottom-color: rgba(180, 138, 217, 0.3); }
-
-/* ЧИПЫ */
 .chip-group { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; }
 .chip-btn { background: var(--bg-nav); border: 1px solid var(--border); color: var(--text-muted); padding: 0.3rem 0.6rem; border-radius: 15px; font-size: 0.75rem; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 0.2rem; }
 .chip-btn:hover { border-color: var(--accent); color: var(--text); }
@@ -140,7 +99,6 @@ body.gm-mode .gm-toggle-btn { background: #e06c75; color: #fff; border-color: #e
 .chip-btn.add-btn { border-style: dashed; padding: 0.3rem 0.5rem; font-size: 0.7rem; }
 .chip-btn .remove-x { margin-left: 0.1rem; opacity: 0.4; font-size: 0.8rem; }
 
-/* ИНВЕНТАРЬ */
 .inv-stats { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.8rem; padding: 0.4rem 0.6rem; background: rgba(0,0,0,0.15); border-radius: 5px; }
 .inv-stats .val { color: var(--accent); font-weight: 500; }
 .inv-stats .overload { color: #e06c75 !important; }
@@ -175,7 +133,6 @@ body.gm-mode .gm-toggle-btn { background: #e06c75; color: #fff; border-color: #e
 .add-item-row input[type="number"] { flex: 0 1 60px; }
 .add-item-row button { flex: 0 0 auto; background: var(--accent); color: #fff; border: none; padding: 0 1rem; border-radius: 5px; cursor: pointer; font-weight: 500; font-size: 1.2rem; }
 
-/* РЕДАКТОР */
 .rich-editor { background: var(--bg-nav); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 0.8rem; overflow: hidden; width: 100%; }
 .rich-toolbar { display: flex; gap: 0.2rem; padding: 0.3rem 0.5rem; border-bottom: 1px solid var(--border); background: rgba(0,0,0,0.15); }
 .rich-toolbar button { background: transparent; border: none; color: var(--text-muted); width: 24px; height: 24px; border-radius: 4px; cursor: pointer; font-size: 0.8rem; }
@@ -189,12 +146,10 @@ body.gm-mode .gm-toggle-btn { background: #e06c75; color: #fff; border-color: #e
 .note-title { background: transparent; border: none; border-bottom: 1px solid var(--border); color: var(--accent); font-family: var(--font-heading); font-size: 0.9rem; padding: 0.3rem 0; font-weight: 600; width: 100%; }
 .note-title:focus { outline: none; border-bottom-color: var(--accent); }
 
-/* ЛОР */
 .lore-assistant-card { background: rgba(180, 138, 217, 0.04); border: 1px solid rgba(180, 138, 217, 0.15); border-radius: 8px; padding: 1rem; margin-bottom: 0.8rem; }
 .lore-assistant-card h4 { color: var(--accent); font-family: var(--font-heading); margin-bottom: 0.5rem; font-size: 0.95rem; }
 .lore-assistant-card p { color: var(--text); font-size: 0.85rem; line-height: 1.5; margin: 0; }
 
-/* МОДАЛКИ */
 .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(5px); display: none; align-items: flex-start; justify-content: center; z-index: 9999; padding: 1rem; overflow-y: auto; }
 .modal-overlay.active { display: flex; }
 .modal-content { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); max-width: 400px; width: 100%; padding: 1.2rem; position: relative; box-shadow: 0 10px 40px rgba(0,0,0,0.8); margin-top: 1rem; margin-bottom: 2rem; }
@@ -210,7 +165,6 @@ body.gm-mode .gm-toggle-btn { background: #e06c75; color: #fff; border-color: #e
 .xp-buttons { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
 .xp-buttons .modal-save { margin-top: 0; }
 
-/* УВЕДОМЛЕНИЕ */
 .toast { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px); background: linear-gradient(135deg, var(--accent), #9d6bb5); color: #fff; padding: 0.8rem 1.5rem; border-radius: 12px; box-shadow: 0 10px 40px rgba(180, 138, 217, 0.5); font-weight: 600; z-index: 10000; opacity: 0; transition: opacity 0.3s, transform 0.3s; text-align: center; max-width: 90%; pointer-events: none; }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 .toast small { display: block; font-weight: 400; font-size: 0.75rem; opacity: 0.85; margin-top: 0.2rem; }
@@ -240,7 +194,6 @@ body.gm-mode .gm-toggle-btn { background: #e06c75; color: #fff; border-color: #e
     </div>
 </div>
 
-<!-- МОДАЛКА НАСТРОЕК -->
 <div class="modal-overlay" id="settingsModal">
     <div class="modal-content">
         <button class="modal-close" onclick="closeSettings()">×</button>
@@ -267,7 +220,6 @@ body.gm-mode .gm-toggle-btn { background: #e06c75; color: #fff; border-color: #e
     </div>
 </div>
 
-<!-- МОДАЛКА ОПЫТА -->
 <div class="modal-overlay" id="xpModal">
     <div class="modal-content" style="max-width: 340px;">
         <button class="modal-close" onclick="closeXpModal()">×</button>
@@ -360,7 +312,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     await loadLore();
     render();
 
-    // Восстановление режима мастера
     if (localStorage.getItem('alterEgo_gmMode') === 'true') {
         document.body.classList.add('gm-mode');
         setTimeout(() => {
@@ -662,4 +613,184 @@ function renderLore() {
     else if (d.gestalt && gameData.gestalts[d.gestalt]) html += `<div class="lore-assistant-card"><h4>${gameData.gestalts[d.gestalt].label}</h4><p>Нет подробного описания.</p></div>`;
     if (d.backstory && gameData.backgrounds[d.backstory]) html += `<div class="lore-assistant-card"><h4>Предыстория: ${d.backstory}</h4><p>${gameData.backgrounds[d.backstory]}</p></div>`;
     if (d.trait && gameData.traits[d.trait]) html += `<div class="lore-assistant-card"><h4>Черта: ${d.trait}</h4><p>${gameData.traits[d.trait]}</p></div>`;
-    return html || '<p style="text-align:center; color:var(--text
+    return html || '<p style="text-align:center; color:var(--text-muted); padding:2rem;">Нет данных.</p>';
+}
+
+async function saveToDb() { if (isOwner) await supabaseClient.from('characters').update({ checklist_data: charData.checklist_data, name: charData.name }).eq('id', charData.id); }
+
+function adjustCombat(key, delta) { charData.checklist_data.combat[key] = Math.max(0, (parseInt(charData.checklist_data.combat[key]) || 0) + delta); saveToDb(); render(); }
+function setCombat(key, value) { charData.checklist_data.combat[key] = Math.max(0, parseInt(value) || 0); saveToDb(); }
+function adjustSpeed(delta) { charData.checklist_data.speed = Math.max(0, (parseInt(charData.checklist_data.speed) || 0) + delta); saveToDb(); render(); }
+function setSpeed(value) { charData.checklist_data.speed = Math.max(0, parseInt(value) || 0); saveToDb(); }
+
+function damageHp() {
+    const amount = parseInt(prompt('Сколько урона?', '1'));
+    if (!amount || amount <= 0) return;
+    charData.checklist_data.combat.hp = Math.max(0, charData.checklist_data.combat.hp - amount);
+    saveToDb(); render();
+}
+function healHp() {
+    const amount = parseInt(prompt('Сколько лечения?', '1'));
+    if (!amount || amount <= 0) return;
+    const d = charData.checklist_data;
+    d.combat.hp = Math.min(d.maxHp, d.combat.hp + amount);
+    saveToDb(); render();
+}
+function setHpDirect() {
+    const val = parseInt(prompt('Текущее HP:', charData.checklist_data.combat.hp));
+    if (isNaN(val)) return;
+    const d = charData.checklist_data;
+    d.combat.hp = Math.max(0, Math.min(d.maxHp, val));
+    saveToDb(); render();
+}
+
+function updateStat(key, value) { charData.checklist_data.stats[key] = parseInt(value) || 10; saveToDb(); render(); }
+function cycleSkill(skillId) { const d = charData.checklist_data; const isExp = d.expertise.includes(skillId); const isProf = d.skills.includes(skillId); if (!isProf && !isExp) d.skills.push(skillId); else if (isProf && !isExp) { d.skills = d.skills.filter(id => id !== skillId); d.expertise.push(skillId); } else d.expertise = d.expertise.filter(id => id !== skillId); saveToDb(); render(); }
+function toggleArmorProf(type) { let arr = charData.checklist_data.armorProfs; if (arr.includes(type)) arr = arr.filter(t => t !== type); else arr.push(type); charData.checklist_data.armorProfs = arr; saveToDb(); render(); }
+function setArmorName(name) { charData.checklist_data.armorName = name; saveToDb(); }
+function toggleLanguage(lang) { let arr = charData.checklist_data.languages; if (arr.includes(lang)) arr = arr.filter(l => l !== lang); else arr.push(lang); charData.checklist_data.languages = arr; saveToDb(); render(); }
+function addLanguage() { const lang = prompt('Язык:'); if (lang && lang.trim() && !charData.checklist_data.languages.includes(lang.trim())) { charData.checklist_data.languages.push(lang.trim()); saveToDb(); render(); } }
+function removeLanguage(lang) { if (confirm(`Удалить "${lang}"?`)) { charData.checklist_data.languages = charData.checklist_data.languages.filter(l => l !== lang); saveToDb(); render(); } }
+function addItem() { const name = document.getElementById('new-item-name').value.trim(); const weight = parseFloat(document.getElementById('new-item-weight').value) || 0; const qty = parseInt(document.getElementById('new-item-qty').value) || 1; if (name) { charData.checklist_data.inventory.push({ name, qty, weight, equipped: false, properties: '' }); saveToDb(); render(); } }
+function adjustQty(idx, delta) { charData.checklist_data.inventory[idx].qty = Math.max(0, charData.checklist_data.inventory[idx].qty + delta); saveToDb(); render(); }
+function setQty(idx, value) { charData.checklist_data.inventory[idx].qty = Math.max(0, parseInt(value) || 0); saveToDb(); }
+function toggleEquip(idx) { charData.checklist_data.inventory[idx].equipped = !charData.checklist_data.inventory[idx].equipped; saveToDb(); render(); }
+
+function updateItemFieldDiv(el) {
+    const idx = parseInt(el.dataset.idx);
+    const field = el.dataset.field;
+    const value = el.innerText.replace(/\n$/, '');
+    charData.checklist_data.inventory[idx][field] = value;
+    saveToDb();
+}
+
+function removeItem(idx) { if (confirm('Удалить?')) { charData.checklist_data.inventory.splice(idx, 1); saveToDb(); render(); } }
+function updateNoteTitle(idx, value) { charData.checklist_data.notes[idx].title = value; saveToDb(); }
+function fmt(id, command) { document.getElementById(id).focus(); document.execCommand(command, false, null); }
+
+function onRichBlur(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const html = el.innerHTML;
+    if (id.startsWith('note-')) charData.checklist_data.notes[parseInt(id.replace('note-', ''))].content = html;
+    else if (id.startsWith('personality-')) charData.checklist_data.personality[id.replace('personality-', '')] = html;
+    else if (id === 'inventory-notes') charData.checklist_data.inventoryNotes = html;
+    else if (id === 'gm-notes') charData.checklist_data.gmNotes = html;
+    saveToDb();
+}
+
+function openXpModal() {
+    document.getElementById('xp-amount').value = '';
+    document.getElementById('xpModal').classList.add('active');
+    setTimeout(() => document.getElementById('xp-amount').focus(), 100);
+}
+function closeXpModal() { document.getElementById('xpModal').classList.remove('active'); }
+
+async function changeXp(sign) {
+    const amount = parseInt(document.getElementById('xp-amount').value);
+    if (!amount || amount <= 0) { closeXpModal(); return; }
+    const d = charData.checklist_data;
+    const oldLevel = d.level;
+    d.xp = Math.max(0, (d.xp || 0) + sign * amount);
+    let newLevel = getLevelFromXp(d.xp);
+    if (newLevel > 20) newLevel = 20;
+    d.level = newLevel;
+    await saveToDb();
+    closeXpModal();
+    render();
+    if (newLevel > oldLevel) {
+        let msg = `🎉 Повышение до ${newLevel} уровня!`;
+        if (newLevel === 5 || newLevel === 9 || newLevel === 13 || newLevel === 17) {
+            msg += `<small>Бонус мастерства увеличен до +${getProficiencyBonus(newLevel)}</small>`;
+        } else {
+            msg += `<small>Не забудьте добавить хиты и способности</small>`;
+        }
+        showToast(msg);
+    } else if (newLevel < oldLevel) {
+        showToast(`⚠️ Уровень понижен до ${newLevel}<small>Опыт был уменьшен</small>`);
+    }
+}
+
+function showToast(html) {
+    const toast = document.getElementById('toast');
+    toast.innerHTML = html;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3500);
+}
+
+function openSettings() {
+    if (!isOwner) return;
+    const d = charData.checklist_data;
+    document.getElementById('set-name').value = charData.name;
+    document.getElementById('set-maxhp').value = d.maxHp;
+    document.getElementById('set-race').value = d.race;
+    document.getElementById('set-subrace').value = d.subrace;
+    document.getElementById('set-backstory').value = d.backstory;
+    document.getElementById('set-gestalt').value = d.gestalt;
+    document.getElementById('set-subclass').value = d.subclass;
+    document.getElementById('set-trauma').value = d.trauma;
+    document.getElementById('set-size').value = d.size || 'Средний';
+    document.getElementById('settingsModal').classList.add('active');
+}
+function closeSettings() { document.getElementById('settingsModal').classList.remove('active'); }
+async function saveSettings() {
+    charData.name = document.getElementById('set-name').value;
+    const d = charData.checklist_data;
+    d.maxHp = Math.max(1, parseInt(document.getElementById('set-maxhp').value) || 10);
+    if (d.combat.hp > d.maxHp) d.combat.hp = d.maxHp;
+    d.race = document.getElementById('set-race').value;
+    d.subrace = document.getElementById('set-subrace').value;
+    d.backstory = document.getElementById('set-backstory').value;
+    d.gestalt = document.getElementById('set-gestalt').value;
+    d.subclass = document.getElementById('set-subclass').value;
+    d.trauma = document.getElementById('set-trauma').value;
+    d.size = document.getElementById('set-size').value;
+    await loadLore();
+    await saveToDb();
+    closeSettings();
+    render();
+}
+function switchTab(tab) { currentTab = tab; document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active')); document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active')); document.getElementById('tab-' + tab).classList.add('active'); document.querySelector(`.tab-btn[data-tab="${tab}"]`).classList.add('active'); }
+
+function toggleGMMode() {
+    document.body.classList.toggle('gm-mode');
+    const isGM = document.body.classList.contains('gm-mode');
+    localStorage.setItem('alterEgo_gmMode', isGM);
+    const btn = document.getElementById('gmToggleBtn');
+    if (btn) btn.innerHTML = isGM ? '👁️ Обычный режим' : '🔍 Режим Мастера';
+}
+
+function spawnAshParticles() {
+    const hpFill = document.querySelector('.hp-bar-fill');
+    if (!hpFill) return;
+    hpFill.querySelectorAll('.ash-particle').forEach(p => p.remove());
+    const particleCount = 6;
+    for (let i = 0; i < particleCount; i++) {
+        const particle = document.createElement('div');
+        particle.classList.add('ash-particle');
+        const size = Math.random() * 3 + 1;
+        const left = Math.random() * 100;
+        const delay = Math.random() * 3;
+        const duration = Math.random() * 2 + 2;
+        particle.style.width = `${size}px`;
+        particle.style.height = `${size}px`;
+        particle.style.left = `${left}%`;
+        particle.style.bottom = '0';
+        particle.style.animationDelay = `${delay}s`;
+        particle.style.animationDuration = `${duration}s`;
+        hpFill.appendChild(particle);
+    }
+}
+</script>
+
+<svg width="0" height="0" style="position: absolute;">
+    <defs>
+        <filter id="ash-edge" x="-5%" y="-20%" width="110%" height="150%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.05 0.15" numOctaves="3" result="noise" />
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="4" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+    </defs>
+</svg>
+
+</body>
+</html>
