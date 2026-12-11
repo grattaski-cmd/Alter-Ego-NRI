@@ -13,7 +13,16 @@ body, html { overflow-x: hidden; width: 100%; }
 .sheet-container { max-width: 1000px; margin: 0 auto; padding-bottom: 3rem; width: 100%; }
 
 /* === ШАПКА === */
-.char-top-bar { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.8rem 1rem; margin-bottom: 1rem; display: flex; flex-direction: column; gap: 0.6rem; }
+.char-top-bar { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.5rem 0.7rem; margin-bottom: 0.7rem; display: flex; flex-direction: column; gap: 0.4rem; }
+.char-profile-row { display: flex; align-items: center; gap: 0.6rem; cursor: pointer; }
+.avatar-small { width: 36px; height: 36px; }
+.combat-stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.25rem; padding-top: 0.4rem; border-top: 1px solid var(--border); }
+.stat-mini-box { padding: 0.25rem 0.1rem; }
+.stat-mini-label { font-size: 0.45rem; }
+.stat-mini-value { font-size: 0.75rem; }
+.hp-row { padding: 0.3rem 0.4rem; margin-top: 0.3rem; gap: 0.4rem; }
+.hp-bar-bg { height: 8px; }
+.hp-buttons button { width: 22px; height: 22px; }
 .char-profile-row { display: flex; align-items: center; gap: 0.8rem; cursor: pointer; transition: opacity 0.2s; }
 .char-profile-row:hover { opacity: 0.8; }
 .avatar-small { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, rgba(180, 138, 217, 0.2), rgba(180, 138, 217, 0.05)); border: 2px solid var(--accent); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
@@ -686,65 +695,44 @@ function render() {
                     <div style="flex-shrink:0; color: var(--text-muted);">${ICONS.chevron}</div>
                 </div>
                 <div class="combat-stats-row">
-                    <div class="stat-mini-box ac">
+                    <div class="stat-mini-box ac" title="${acSources.join(' · ')}">
                         <div class="stat-dot"></div>
-                        <div class="stat-mini-label">Броня</div>
-                        <div class="stat-mini-value">
-                            ${calculatedAC}
-                            ${isOwner ? `<button class="stat-adj-btn" onclick="adjustCombat('ac', -1)" title="Ручная поправка" style="margin-left:4px;">${ICONS.arrowDown}</button><button class="stat-adj-btn" onclick="adjustCombat('ac', 1)">${ICONS.arrowUp}</button>` : ''}
-                        </div>
-                        ${acSources.length > 0 ? `<div class="ac-source" title="${acSources.join(', ')}">${acSources.join(' · ')}</div>` : ''}
+                        <div class="stat-mini-label">КД</div>
+                        <div class="stat-mini-value">${calculatedAC}</div>
                     </div>
                     <div class="stat-mini-box init">
                         <div class="stat-dot"></div>
-                        <div class="stat-mini-label">Иниц.</div>
+                        <div class="stat-mini-label">Иниц</div>
                         <div class="stat-mini-value">${initiative}</div>
                     </div>
                     <div class="stat-mini-box spd">
                         <div class="stat-dot"></div>
-                        <div class="stat-mini-label">Скорость</div>
-                        <div class="stat-mini-value">
-                            ${isOwner ? `<button class="stat-adj-btn" onclick="adjustSpeed(-5)">${ICONS.arrowDown}</button>` : ''}
-                            ${isOwner ? `<input type="number" value="${d.speed}" onchange="setSpeed(this.value)">` : d.speed}
-                            ${isOwner ? `<button class="stat-adj-btn" onclick="adjustSpeed(5)">${ICONS.arrowUp}</button>` : ''}
-                        </div>
+                        <div class="stat-mini-label">Скор</div>
+                        <div class="stat-mini-value">${d.speed}</div>
                     </div>
                     <div class="stat-mini-box caps">
                         <div class="stat-dot"></div>
                         <div class="stat-mini-label">Крышки</div>
-                        <div class="stat-mini-value">
-                            ${isOwner ? `<button class="stat-adj-btn" onclick="adjustCombat('caps', -10)">${ICONS.arrowDown}</button>` : ''}
-                            ${isOwner ? `<input type="number" value="${d.combat.caps}" onchange="setCombat('caps', this.value)">` : d.combat.caps}
-                            ${isOwner ? `<button class="stat-adj-btn" onclick="adjustCombat('caps', 10)">${ICONS.arrowUp}</button>` : ''}
-                        </div>
+                        <div class="stat-mini-value">${d.combat.caps}</div>
                     </div>
                 </div>
                 <div class="hp-row">
                     <div class="hp-badge">HP</div>
                     <div class="hp-bar-wrapper">
-                        <div class="hp-bar-bg"><div class="hp-bar-fill ${hpClass}" style="width: ${hpPercent}%"></div></div>
+                        <div class="hp-bar-bg"><div class="hp-bar-fill ${hpClass}" style="width:${hpPercent}%;"></div></div>
                         <div class="hp-text">
                             <span class="hp-numbers-trigger" onclick="${isOwner ? 'setHpDirect()' : ''}">
                                 <span class="hp-current">${d.combat.hp}</span>
-                                <span class="hp-max">/ ${d.maxHp}</span>
+                                <span class="hp-max">/${d.maxHp}</span>
                                 ${d.combat.tempHp > 0 ? `<span class="temp-hp-badge">+${d.combat.tempHp}</span>` : ''}
                             </span>
-                            <span class="hp-label">${hpPercent < 25 ? '⚠ Критично' : (hpPercent < 50 ? 'Ранен' : 'Здоровье')}</span>
+                            <span class="hp-label">${hpPercent < 25 ? 'Крит' : (hpPercent < 50 ? 'Ранен' : '')}</span>
                         </div>
-                        ${isOwner ? `
-                        <div class="temp-hp-row">
-                            <span>Врем. HP:</span>
-                            <button class="stat-adj-btn" onclick="adjustTempHp(-1)">${ICONS.arrowDown}</button>
-                            <input type="number" value="${d.combat.tempHp}" onchange="setTempHp(this.value)" style="width: 40px; text-align: center; background: transparent; border: 1px solid var(--border); border-radius: 3px; color: var(--text); font-size: 0.7rem; padding: 2px;">
-                            <button class="stat-adj-btn" onclick="adjustTempHp(1)">${ICONS.arrowUp}</button>
-                        </div>` : ''}
                     </div>
                     ${isOwner ? `<div class="hp-buttons">
-                        <button onclick="damageHp()" title="Получить урон">${ICONS.minus}</button>
-                        <button onclick="quickDamage(1)" title="-1">1</button>
+                        <button onclick="quickDamage(1)" title="-1">−</button>
                         <button onclick="quickDamage(5)" title="-5">5</button>
-                        <button onclick="healHp()" title="Исцелиться">${ICONS.plus}</button>
-                        <button onclick="quickHeal(1)" title="+1">+1</button>
+                        <button onclick="quickHeal(1)" title="+1">+</button>
                         <button onclick="quickHeal(5)" title="+5">+5</button>
                     </div>` : ''}
                 </div>
@@ -769,15 +757,15 @@ function render() {
             </div>
 
             <div class="tabs-wrapper">
-                <div class="tabs">
-                    <button class="tab-btn ${currentTab === 'sheet' ? 'active' : ''}" data-tab="sheet" onclick="switchTab('sheet')">Лист</button>
-                    <button class="tab-btn ${currentTab === 'inventory' ? 'active' : ''}" data-tab="inventory" onclick="switchTab('inventory')">Инвентарь</button>
-                    <button class="tab-btn ${currentTab === 'personality' ? 'active' : ''}" data-tab="personality" onclick="switchTab('personality')">Личность</button>
-                    <button class="tab-btn ${currentTab === 'abilities' ? 'active' : ''}" data-tab="abilities" onclick="switchTab('abilities')">Приёмы</button>
-                    <button class="tab-btn ${currentTab === 'notes' ? 'active' : ''}" data-tab="notes" onclick="switchTab('notes')">Заметки</button>
-                    <button class="tab-btn ${currentTab === 'lore' ? 'active' : ''}" data-tab="lore" onclick="switchTab('lore')">Лор</button>
-                    <button class="tab-btn ${currentTab === 'gestalt' ? 'active' : ''}" data-tab="gestalt" onclick="switchTab('gestalt')">Гештальт</button>
-                    ${isOwner ? `<button class="chip-btn gm-toggle-btn" id="gmToggleBtn" onclick="toggleGMMode()">🔍 Режим Мастера</button>` : ''}
+                <div class="tabs" id="tabsContainer">
+                    <button class="tab-btn ${currentTab === 'sheet' ? 'active' : ''}" data-tab="sheet" draggable="true" onclick="switchTab('sheet')">Лист</button>
+                    <button class="tab-btn ${currentTab === 'inventory' ? 'active' : ''}" data-tab="inventory" draggable="true" onclick="switchTab('inventory')">Инвентарь</button>
+                    <button class="tab-btn ${currentTab === 'personality' ? 'active' : ''}" data-tab="personality" draggable="true" onclick="switchTab('personality')">Личность</button>
+                    <button class="tab-btn ${currentTab === 'abilities' ? 'active' : ''}" data-tab="abilities" draggable="true" onclick="switchTab('abilities')">Приёмы</button>
+                    <button class="tab-btn ${currentTab === 'notes' ? 'active' : ''}" data-tab="notes" draggable="true" onclick="switchTab('notes')">Заметки</button>
+                    <button class="tab-btn ${currentTab === 'lore' ? 'active' : ''}" data-tab="lore" draggable="true" onclick="switchTab('lore')">Лор</button>
+                    <button class="tab-btn ${currentTab === 'gestalt' ? 'active' : ''}" data-tab="gestalt" draggable="true" onclick="switchTab('gestalt')">Гештальт</button>
+                    ${isOwner ? `<button class="chip-btn gm-toggle-btn" id="gmToggleBtn" onclick="toggleGMMode()">🔍</button>` : ''}
                 </div>
             </div>
 
@@ -1064,7 +1052,31 @@ function renderRichEditor(id, content, placeholder) {
 }
 
 
-function renderGestaltRisk() {
+const GESTALT_ABILITIES = {
+    'F': [
+        { level: 1, name: 'Проявление Воспоминания', desc: 'Бонусным действием потрать 1 Воспоминание, чтобы проявить Гештальт на 1 мин. Внутренний: +10 фт, +1d4 урона, Отход бонусным. Внешний: проекция (КД 13+Лов, хиты = половина макс., атаки).' },
+        { level: 2, name: 'След Прошлого', desc: 'После перемещения ≥15 фт и атаки — доп. 1d6. Преимущество на Скрытность, если проявлял Гештальт.' },
+        { level: 5, name: 'Дополнительная атака', desc: 'Атакуешь дважды, когда используешь действие Атака.' },
+        { level: 7, name: 'Живое Воспоминание', desc: 'Усиление режимов (+1d6 урона / +15 фт). Сброс 1 Отзвука бонусным действием.' },
+        { level: 9, name: 'Углубление Отзвука', desc: 'Сильнее эффекты Отзвука. Критический удар по тебе даёт 1 Отзвук.' },
+        { level: 11, name: 'Тень Прошлого', desc: 'Переключение Тени бонусным. Метка Воспоминания (2 Восп., +1d8, нет провоц.).' },
+        { level: 15, name: 'Пережитое', desc: '1/длинный: реакцией полностью отменить урон, получить 2 Отзвука и невидимость.' },
+        { level: 20, name: 'Апофеоз Воспоминания', desc: '+3 макс. Воспоминаний. Мощный режим без штрафов Отзвука.' }
+    ],
+    'FB': [
+        { level: 4, name: 'Нож в Доверии', desc: 'Метка Близости: из скрытности/доверия +1d8. Преимущество на Обман/Убеждение. Тень Предателя: прятаться в лёгком укрытии.' },
+        { level: 7, name: 'Холодный Расчёт', desc: 'Пока есть Метка — доп. урон до 1d12, нет провоц., при попадании из доверия помеха на атаки цели.' },
+        { level: 11, name: 'Перепутье', desc: 'Можно сменить путь. Доп. урон Метки 1d12 постоянно. Парный эффект с Преданным.' },
+        { level: 15, name: 'Идеальный Удар', desc: '1/длинный: Метка без затраты, +2d8, первая атака из доверия — автокрит.' }
+    ]
+    // Добавь другие классы/подклассы по аналогии
+};
+
+function getGestaltAbilities(gestalt, subclass, level) {
+    const main = GESTALT_ABILITIES[gestalt] || [];
+    const sub = subclass ? (GESTALT_ABILITIES[subclass] || []) : [];
+    return [...main, ...sub].filter(a => a.level <= level).sort((a, b) => a.level - b.level);
+}
     const d = charData.checklist_data;
     const g = (d.gestalt || '').toUpperCase();
     const subclass = d.subclass || '';
@@ -1121,6 +1133,20 @@ function renderGestaltRisk() {
         </ul>
         ${g ? `<div style="margin-top:1rem;"><a href="class-geshtalt-${g.toLowerCase()}.html" target="_blank" style="color:var(--accent); font-size:0.85rem;">→ Полное описание класса ${g}</a></div>` : ''}
     </div>`;
+
+    // Карточки способностей по уровню
+    const abs = getGestaltAbilities(g, subclass, level);
+    if (abs.length) {
+        html += `<div class="block"><div class="block-title">Способности (${abs.length})</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0.6rem;">`;
+        abs.forEach(ab => {
+            html += `<div class="ability-card-full" style="margin:0;padding:0.7rem;">
+                <div class="ability-name" style="font-size:0.85rem;">${ab.name}</div>
+                <div class="ability-source">Ур. ${ab.level}${ab.level > 1 && subclass && GESTALT_ABILITIES[subclass]?.some(s => s.name === ab.name) ? ' · ' + subclass : ''}</div>
+                <div class="ability-desc" style="font-size:0.75rem;">${ab.desc}</div>
+            </div>`;
+        });
+        html += `</div></div>`;
+    }
 
     if (d.trauma) {
         html += `<div class="block"><div class="block-title">Якорь / Травма</div><p style="font-style:italic; margin:0;">"${d.trauma}"</p></div>`;
@@ -1530,6 +1556,57 @@ async function saveSettings() {
     render();
 }
 function switchTab(tab) { currentTab = tab; document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active')); document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active')); document.getElementById('tab-' + tab).classList.add('active'); document.querySelector(`.tab-btn[data-tab="${tab}"]`).classList.add('active'); }
+
+// === ПЕРЕТАСКИВАНИЕ ВКЛАДОК ===
+function initTabDrag() {
+    const container = document.getElementById('tabsContainer');
+    if (!container) return;
+    let dragged = null;
+    container.addEventListener('dragstart', e => {
+        if (e.target.classList.contains('tab-btn')) {
+            dragged = e.target;
+            e.target.style.opacity = '0.5';
+        }
+    });
+    container.addEventListener('dragend', e => {
+        if (e.target.classList.contains('tab-btn')) e.target.style.opacity = '';
+    });
+    container.addEventListener('dragover', e => e.preventDefault());
+    container.addEventListener('drop', e => {
+        e.preventDefault();
+        if (!dragged) return;
+        const target = e.target.closest('.tab-btn');
+        if (target && target !== dragged) {
+            const rect = target.getBoundingClientRect();
+            const after = e.clientX > rect.left + rect.width / 2;
+            if (after) target.after(dragged); else target.before(dragged);
+            saveTabOrder();
+        }
+    });
+    // restore order
+    const saved = localStorage.getItem('alterEgo_tabOrder');
+    if (saved) {
+        try {
+            const order = JSON.parse(saved);
+            order.forEach(id => {
+                const btn = container.querySelector(`[data-tab="${id}"]`);
+                if (btn) container.appendChild(btn);
+            });
+        } catch {}
+    }
+}
+function saveTabOrder() {
+    const container = document.getElementById('tabsContainer');
+    const order = [...container.querySelectorAll('.tab-btn')].map(b => b.dataset.tab);
+    localStorage.setItem('alterEgo_tabOrder', JSON.stringify(order));
+}
+
+// Call after render
+const origRender = render;
+render = function() {
+    origRender();
+    setTimeout(initTabDrag, 50);
+};
 
 function toggleGMMode() {
     document.body.classList.toggle('gm-mode');
