@@ -22,6 +22,10 @@ body, html { overflow-x: hidden; width: 100%; }
 .level-badge { font-size: 0.62rem; font-weight: 600; padding: 0.1rem 0.4rem; background: var(--accent); color: #fff; border-radius: 8px; letter-spacing: 0.03em; text-transform: uppercase; }
 .name-block span { font-size: 0.7rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
 
+.radar-mini { width: 80px; height: 80px; flex-shrink: 0; cursor: pointer; transition: transform 0.2s; }
+.radar-mini:hover { transform: scale(1.1); }
+.radar-mini svg { width: 100%; height: 100%; filter: drop-shadow(0 0 6px var(--accent-glow)); }
+
 .combat-stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.3rem; padding-top: 0.6rem; border-top: 1px solid var(--border); }
 .stat-mini-box { display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(0,0,0,0.2); border-radius: 8px; padding: 0.35rem 0.15rem; position: relative; overflow: hidden; min-width: 0; }
 .stat-mini-label { font-size: 0.5rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); margin-bottom: 0.1rem; z-index: 1; white-space: nowrap; }
@@ -102,11 +106,15 @@ body, html { overflow-x: hidden; width: 100%; }
 @media (max-width: 800px) { .sheet-grid-2 { grid-template-columns: 1fr; } }
 
 .abilities-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; }
-.ability-card { background: rgba(0,0,0,0.15); border: 1px solid var(--border); border-radius: 6px; padding: 0.4rem; text-align: center; }
+.ability-card { background: rgba(0,0,0,0.15); border: 1px solid var(--border); border-radius: 6px; padding: 0.4rem; text-align: center; cursor: pointer; transition: all 0.2s; position: relative; }
+.ability-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(180, 138, 217, 0.3); }
+.ability-card:active { transform: scale(0.95); }
 .ability-card .abbr { font-size: 0.55rem; text-transform: uppercase; color: var(--text-muted); }
 .ability-card .score { font-size: 1.2rem; font-weight: 600; color: var(--text); line-height: 1.1; }
 .ability-card .mod { font-size: 0.7rem; color: var(--accent); font-weight: 500; }
 .ability-card input { width: 100%; text-align: center; font-size: 1.2rem; font-weight: 600; background: transparent; border: none; color: var(--text); font-family: inherit; padding: 0; }
+.ability-card .dice-hint { position: absolute; top: 2px; right: 4px; font-size: 0.6rem; opacity: 0; transition: opacity 0.2s; }
+.ability-card:hover .dice-hint { opacity: 0.6; }
 
 .skills-list { display: flex; flex-direction: column; gap: 1px; }
 .skill-row { display: grid; grid-template-columns: 12px 1fr auto auto; gap: 0.4rem; align-items: center; padding: 0.3rem; font-size: 0.8rem; border-radius: 4px; cursor: pointer; position: relative; }
@@ -163,7 +171,9 @@ body, html { overflow-x: hidden; width: 100%; }
 .add-item-row input[type="number"] { flex: 0 1 60px; }
 .add-item-row button { flex: 0 0 auto; background: var(--accent); color: #fff; border: none; padding: 0 1rem; border-radius: 5px; cursor: pointer; font-weight: 500; font-size: 1.2rem; }
 
-.weapon-item { border-left: 2px solid #e5c07b; }
+.weapon-item { border-left: 2px solid #e5c07b; cursor: pointer; transition: all 0.2s; }
+.weapon-item:hover { background: rgba(229, 192, 123, 0.08); }
+.weapon-item:active { transform: scale(0.99); }
 .weapon-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); gap: 0.3rem; margin-top: 0.4rem; font-size: 0.7rem; }
 .weapon-stat { background: rgba(0,0,0,0.2); padding: 0.2rem 0.4rem; border-radius: 3px; }
 .weapon-stat-label { color: var(--text-muted); font-size: 0.6rem; }
@@ -242,36 +252,60 @@ body.gm-mode .gm-toggle-btn { background: #e06c75; color: #fff; border-color: #e
 .dice-fab { position: fixed; bottom: calc(7rem + env(safe-area-inset-bottom, 0px)); right: 1rem; width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), #9d6bb5); border: 2px solid var(--accent); box-shadow: 0 0 20px var(--accent-glow); cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 998; transition: all 0.3s; animation: diceFloat 3s ease-in-out infinite; -webkit-tap-highlight-color: transparent; }
 .dice-fab:hover { transform: scale(1.1) rotate(15deg); box-shadow: 0 0 30px var(--accent-glow); }
 .dice-fab:active { transform: scale(0.95); }
-.dice-fab svg { width: 28px; height: 28px; stroke: #fff; fill: none; stroke-width: 2; }
+.dice-fab svg { width: 28px; height: 28px; stroke: #fff; fill: none; stroke-width: 2; filter: url(#ash-edge); }
 @keyframes diceFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
 .dice-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 10001; display: none; align-items: flex-end; justify-content: center; padding: 0; }
 .dice-overlay.active { display: flex; animation: fadeIn 0.3s ease; }
-.dice-panel { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius) var(--radius) 0 0; width: 100%; max-width: 500px; max-height: 85vh; overflow-y: auto; padding: 1.5rem 1rem 2rem; box-shadow: 0 -10px 40px rgba(0,0,0,0.8); position: relative; animation: slideUp 0.3s ease; }
+.dice-panel { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius) var(--radius) 0 0; width: 100%; max-width: 500px; max-height: 85vh; overflow-y: auto; padding: 1.5rem 1rem 2rem; box-shadow: 0 -10px 40px rgba(0,0,0,0.8); position: relative; animation: slideUp 0.3s ease; touch-action: none; }
 @media (min-width: 700px) { .dice-overlay { align-items: center; padding: 1rem; } .dice-panel { border-radius: var(--radius); max-height: 80vh; } }
-.dice-panel h3 { font-family: var(--font-heading); color: var(--accent); margin-bottom: 1rem; font-size: 1.2rem; text-align: center; }
+.dice-panel.dragging { cursor: grabbing; }
+.dice-drag-handle { position: absolute; top: 0.5rem; left: 50%; transform: translateX(-50%); width: 40px; height: 4px; background: var(--border); border-radius: 2px; cursor: grab; }
+.dice-drag-handle:active { cursor: grabbing; background: var(--accent); }
+.dice-panel h3 { font-family: var(--font-heading); color: var(--accent); margin-bottom: 1rem; font-size: 1.2rem; text-align: center; margin-top: 0.5rem; }
 .dice-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.6rem; margin-bottom: 1.5rem; }
-.dice-btn { background: rgba(180, 138, 217, 0.1); border: 2px solid var(--border); border-radius: 12px; padding: 0.8rem 0.3rem; cursor: pointer; transition: all 0.2s; display: flex; flex-direction: column; align-items: center; gap: 0.3rem; min-height: 70px; -webkit-tap-highlight-color: transparent; user-select: none; }
-.dice-btn:hover { border-color: var(--accent); background: rgba(180, 138, 217, 0.2); transform: translateY(-2px); box-shadow: 0 5px 15px rgba(180, 138, 217, 0.3); }
-.dice-btn:active { transform: scale(0.95); background: rgba(180, 138, 217, 0.3); }
-.dice-btn svg { width: 28px; height: 28px; stroke: var(--accent); fill: none; stroke-width: 1.5; }
-.dice-btn .dice-label { font-size: 0.7rem; color: var(--text-muted); font-weight: 600; }
-.dice-result { background: rgba(0,0,0,0.3); border-radius: 12px; padding: 1rem; margin-bottom: 1rem; text-align: center; min-height: 80px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.dice-result-value { font-size: 2.5rem; font-weight: 700; color: var(--accent); font-family: var(--font-heading); animation: diceRoll 0.5s ease; }
+.dice-btn { background: rgba(180, 138, 217, 0.08); border: 2px solid var(--border); border-radius: 12px; padding: 0.8rem 0.3rem; cursor: pointer; transition: all 0.3s; display: flex; flex-direction: column; align-items: center; gap: 0.3rem; min-height: 70px; -webkit-tap-highlight-color: transparent; user-select: none; position: relative; overflow: hidden; }
+.dice-btn::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.15'/%3E%3C/svg%3E"); opacity: 0; transition: opacity 0.3s; pointer-events: none; }
+.dice-btn:hover::before { opacity: 1; }
+.dice-btn:hover { border-color: var(--accent); background: rgba(180, 138, 217, 0.15); transform: translateY(-3px) rotate(5deg); box-shadow: 0 8px 20px rgba(180, 138, 217, 0.4); }
+.dice-btn:active { transform: scale(0.92) rotate(-3deg); }
+.dice-btn.rolling { animation: diceShake 0.5s ease; }
+@keyframes diceShake { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-15deg) scale(1.1); } 75% { transform: rotate(15deg) scale(1.1); } }
+.dice-btn svg { width: 32px; height: 32px; stroke: var(--accent); fill: none; stroke-width: 1.5; filter: url(#ash-edge); transition: all 0.3s; }
+.dice-btn:hover svg { stroke: #fff; filter: url(#ash-edge) drop-shadow(0 0 8px var(--accent)); }
+.dice-btn .dice-label { font-size: 0.7rem; color: var(--text-muted); font-weight: 600; font-family: var(--font-heading); }
+.dice-result { background: rgba(0,0,0,0.3); border-radius: 12px; padding: 1rem; margin-bottom: 1rem; text-align: center; min-height: 80px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid var(--border); }
+.dice-result-value { font-size: 3rem; font-weight: 700; color: var(--accent); font-family: var(--font-heading); animation: diceRoll 0.5s ease; text-shadow: 0 0 20px var(--accent-glow); }
 .dice-result-formula { font-size: 0.85rem; color: var(--text-muted); margin-top: 0.3rem; }
-@keyframes diceRoll { 0% { transform: scale(0.5) rotate(-180deg); opacity: 0; } 50% { transform: scale(1.2) rotate(10deg); } 100% { transform: scale(1) rotate(0); opacity: 1; } }
+@keyframes diceRoll { 0% { transform: scale(0.3) rotate(-180deg); opacity: 0; } 50% { transform: scale(1.3) rotate(10deg); } 100% { transform: scale(1) rotate(0); opacity: 1; } }
+.dice-result.critical { animation: criticalFlash 0.6s ease; }
+@keyframes criticalFlash { 0%, 100% { background: rgba(0,0,0,0.3); } 50% { background: rgba(180, 138, 217, 0.3); box-shadow: 0 0 30px var(--accent); } }
 .dice-modifier { display: flex; gap: 0.5rem; align-items: center; margin-bottom: 1rem; }
 .dice-modifier input { flex: 1; background: var(--bg-nav); border: 1px solid var(--border); border-radius: 6px; padding: 0.6rem; color: var(--text); font-size: 1rem; font-family: var(--font-body); }
 .dice-modifier input:focus { outline: none; border-color: var(--accent); }
-.dice-modifier button { background: var(--accent); color: #fff; border: none; padding: 0.6rem 1rem; border-radius: 6px; cursor: pointer; font-weight: 600; min-width: 80px; }
+.dice-modifier button { background: var(--accent); color: #fff; border: none; padding: 0.6rem 1rem; border-radius: 6px; cursor: pointer; font-weight: 600; min-width: 80px; transition: all 0.2s; }
+.dice-modifier button:hover { background: #9d6bb5; transform: translateY(-1px); }
 .dice-modifier button:active { transform: scale(0.95); }
 .dice-history { max-height: 120px; overflow-y: auto; border-top: 1px solid var(--border); padding-top: 1rem; }
 .dice-history-item { display: flex; justify-content: space-between; align-items: center; padding: 0.4rem 0; border-bottom: 1px solid rgba(180, 138, 217, 0.1); font-size: 0.85rem; }
 .dice-history-item:last-child { border-bottom: none; }
 .dice-history-formula { color: var(--text-muted); }
 .dice-history-result { color: var(--accent); font-weight: 600; }
-.skill-row.long-press-hint::after, .weapon-item.long-press-hint::after { content: '🎲'; position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font-size: 0.9rem; opacity: 0.5; }
+
+.skill-row.long-press-hint::after, .weapon-item.long-press-hint::after, .ability-card.long-press-hint::after { content: '🎲'; position: absolute; right: 4px; top: 4px; font-size: 0.7rem; opacity: 0; transition: opacity 0.2s; }
+.skill-row.long-press-hint:hover::after, .weapon-item.long-press-hint:hover::after, .ability-card.long-press-hint:hover::after { opacity: 0.6; }
+
 @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
 @keyframes levelUpFade { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+
+/* Radar Chart Modal */
+.radar-modal .modal-content { max-width: 500px; }
+.radar-chart-container { width: 100%; aspect-ratio: 1; max-width: 400px; margin: 0 auto; position: relative; }
+.radar-chart-container svg { width: 100%; height: 100%; filter: drop-shadow(0 0 10px var(--accent-glow)); }
+.radar-tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; justify-content: center; flex-wrap: wrap; }
+.radar-tab { background: var(--bg-nav); border: 1px solid var(--border); color: var(--text-muted); padding: 0.4rem 0.8rem; border-radius: 20px; cursor: pointer; font-size: 0.75rem; transition: all 0.2s; }
+.radar-tab:hover { border-color: var(--accent); color: var(--text); }
+.radar-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 </style>
 </head>
 <body class="has-bottom-nav">
@@ -292,7 +326,6 @@ body.gm-mode .gm-toggle-btn { background: #e06c75; color: #fff; border-color: #e
 <div class="breadcrumbs" id="breadcrumbs"></div>
 <div id="character-view-container"><p style="text-align: center; color: var(--text-muted); padding: 3rem;">Загрузка...</p></div>
 </div>
-
 <div class="modal-overlay" id="settingsModal">
 <div class="modal-content">
 <button class="modal-close" onclick="closeSettings()">×</button>
@@ -350,12 +383,25 @@ body.gm-mode .gm-toggle-btn { background: #e06c75; color: #fff; border-color: #e
 <button class="modal-save" onclick="saveWeaponConfig()">Сохранить</button>
 </div>
 </div>
+<div class="modal-overlay radar-modal" id="radarModal">
+<div class="modal-content">
+<button class="modal-close" onclick="closeRadarModal()">×</button>
+<h2>📊 Развитие персонажа</h2>
+<div class="radar-tabs">
+<button class="radar-tab active" onclick="switchRadarTab('stats')">Характеристики</button>
+<button class="radar-tab" onclick="switchRadarTab('saves')">Спасброски</button>
+<button class="radar-tab" onclick="switchRadarTab('skills')">Навыки</button>
+</div>
+<div class="radar-chart-container" id="radarChartContainer"></div>
+</div>
+</div>
 <button class="dice-fab" onclick="openDiceOverlay()" title="Бросить кубик" aria-label="Кубики"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="1.5" fill="currentColor"/><circle cx="16" cy="8" r="1.5" fill="currentColor"/><circle cx="8" cy="16" r="1.5" fill="currentColor"/><circle cx="16" cy="16" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></button>
 <div class="dice-overlay" id="diceOverlay" onclick="if(event.target === this) closeDiceOverlay()">
-<div class="dice-panel">
+<div class="dice-panel" id="dicePanel">
+<div class="dice-drag-handle" id="diceDragHandle"></div>
 <button class="modal-close" onclick="closeDiceOverlay()" style="position: absolute; top: 0.5rem; right: 0.8rem;">×</button>
 <h3>🎲 Бросок кубиков</h3>
-<div class="dice-result"><div class="dice-result-value" id="diceResultValue">—</div><div class="dice-result-formula" id="diceResultFormula">Нажми на кубик</div></div>
+<div class="dice-result" id="diceResult"><div class="dice-result-value" id="diceResultValue">—</div><div class="dice-result-formula" id="diceResultFormula">Нажми на кубик</div></div>
 <div class="dice-modifier"><input type="text" id="diceModifier" placeholder="Модификатор (+4, 1d20+4)" inputmode="text"><button onclick="rollCustom()">Бросить</button></div>
 <div class="dice-grid">
 <button class="dice-btn" onclick="rollDice(4)"><svg viewBox="0 0 24 24"><path d="M12 2L2 22h20L12 2z"/></svg><span class="dice-label">d4</span></button>
@@ -400,420 +446,86 @@ document.addEventListener('DOMContentLoaded', async () => {
     supabaseClient = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
     const urlParams = new URLSearchParams(window.location.search);
     const charId = urlParams.get('id');
-    if (!charId) {
-        document.getElementById('character-view-container').innerHTML = '<p style="text-align:center; color: #e06c75; padding: 3rem;">ID не указан.</p>';
-        return;
-    }
+    if (!charId) { document.getElementById('character-view-container').innerHTML = '<p style="text-align:center; color: #e06c75; padding: 3rem;">ID не указан.</p>'; return; }
     try {
-        const [rRes, gRes, bRes, tRes] = await Promise.all([
-            fetch('data/races.json'), fetch('data/gestalts.json'), fetch('data/backgrounds.json'), fetch('data/traits.json')
-        ]);
-        gameData.races = await rRes.json(); gameData.gestalts = await gRes.json();
-        gameData.backgrounds = await bRes.json(); gameData.traits = await tRes.json();
+        const [rRes, gRes, bRes, tRes] = await Promise.all([fetch('data/races.json'), fetch('data/gestalts.json'), fetch('data/backgrounds.json'), fetch('data/traits.json')]);
+        gameData.races = await rRes.json(); gameData.gestalts = await gRes.json(); gameData.backgrounds = await bRes.json(); gameData.traits = await tRes.json();
     } catch (err) { console.warn('JSON не загружен'); }
-
     const { data: char, error } = await supabaseClient.from('characters').select('*').eq('id', charId).single();
-    if (error || !char) {
-        document.getElementById('character-view-container').innerHTML = '<p style="text-align:center; color: #e06c75; padding: 3rem;">Не найден.</p>';
-        return;
-    }
-
+    if (error || !char) { document.getElementById('character-view-container').innerHTML = '<p style="text-align:center; color: #e06c75; padding: 3rem;">Не найден.</p>'; return; }
     charData = char;
     const d = charData.checklist_data || {};
-    d.gmNotes = d.gmNotes || '';
-    d.combat = d.combat || { hp: 10, ac: 10, caps: 0, tempHp: 0 };
-    d.maxHp = d.maxHp || d.combat.hp || 10;
-    if (d.combat.hp > d.maxHp) d.combat.hp = d.maxHp;
+    d.gmNotes = d.gmNotes || ''; d.combat = d.combat || { hp: 10, ac: 10, caps: 0, tempHp: 0 };
+    d.maxHp = d.maxHp || d.combat.hp || 10; if (d.combat.hp > d.maxHp) d.combat.hp = d.maxHp;
     d.stats = d.stats || { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 };
-    d.saves = Array.isArray(d.saves) ? d.saves : [];
-    d.skillFormulas = d.skillFormulas || {};
-    d.saveFormulas = d.saveFormulas || {};
-    d.expertise = d.expertise || [];
-    d.languages = Array.isArray(d.languages) ? d.languages : [];
-    d.toolProfs = Array.isArray(d.toolProfs) ? d.toolProfs : [];
-    d.armorProfs = Array.isArray(d.armorProfs) ? d.armorProfs : [];
-    d.armorName = d.armorName || '';
-    d.speed = d.speed || 30;
-    d.size = d.size || 'Средний';
-    d.inventoryNotes = d.inventoryNotes || '';
-    d.personality = d.personality || { traits: '', ideals: '', bonds: '', flaws: '' };
-    d.inventory = Array.isArray(d.inventory) ? d.inventory : [];
-    d.weapons = Array.isArray(d.weapons) ? d.weapons : [];
-    d.components = Array.isArray(d.components) ? d.components : [];
-    d.abilities = Array.isArray(d.abilities) ? d.abilities : [];
-    d.conditions = Array.isArray(d.conditions) ? d.conditions : [];
-    d.inspiration = d.inspiration || false;
-    d.riskPoints = d.riskPoints || 0;
-    d.resourceCurrent = d.resourceCurrent || 0;
-    d.resourceMax = d.resourceMax || 0;
-    if (typeof d.xp !== 'number') d.xp = 0;
-    if (typeof d.level !== 'number') d.level = 1;
+    d.saves = Array.isArray(d.saves) ? d.saves : []; d.skillFormulas = d.skillFormulas || {}; d.saveFormulas = d.saveFormulas || {};
+    d.expertise = d.expertise || []; d.languages = Array.isArray(d.languages) ? d.languages : [];
+    d.toolProfs = Array.isArray(d.toolProfs) ? d.toolProfs : []; d.armorProfs = Array.isArray(d.armorProfs) ? d.armorProfs : [];
+    d.armorName = d.armorName || ''; d.speed = d.speed || 30; d.size = d.size || 'Средний';
+    d.inventoryNotes = d.inventoryNotes || ''; d.personality = d.personality || { traits: '', ideals: '', bonds: '', flaws: '' };
+    d.inventory = Array.isArray(d.inventory) ? d.inventory : []; d.weapons = Array.isArray(d.weapons) ? d.weapons : [];
+    d.components = Array.isArray(d.components) ? d.components : []; d.abilities = Array.isArray(d.abilities) ? d.abilities : [];
+    d.conditions = Array.isArray(d.conditions) ? d.conditions : []; d.inspiration = d.inspiration || false;
+    d.riskPoints = d.riskPoints || 0; d.resourceCurrent = d.resourceCurrent || 0; d.resourceMax = d.resourceMax || 0;
+    if (typeof d.xp !== 'number') d.xp = 0; if (typeof d.level !== 'number') d.level = 1;
     if (typeof d.notes === 'string') d.notes = [{ title: 'Заметки', content: d.notes }];
     if (!Array.isArray(d.notes)) d.notes = [];
     while (d.notes.length < 4) d.notes.push({ title: 'Заметка ' + (d.notes.length + 1), content: '' });
     charData.checklist_data = d;
-
     const { data: { session } } = await supabaseClient.auth.getSession();
     isOwner = session && session.user.id === char.user_id;
-
-    await loadLore();
-    render();
-
-    if (localStorage.getItem('alterEgo_gmMode') === 'true') {
-        document.body.classList.add('gm-mode');
-        setTimeout(() => { const btn = document.getElementById('gmToggleBtn'); if (btn) btn.innerHTML = '👁️ Обычный режим'; }, 50);
-    }
+    await loadLore(); render();
+    if (localStorage.getItem('alterEgo_gmMode') === 'true') { document.body.classList.add('gm-mode'); setTimeout(() => { const btn = document.getElementById('gmToggleBtn'); if (btn) btn.innerHTML = '👁️ Обычный режим'; }, 50); }
 });
 
-async function loadLore() {
-    const d = charData.checklist_data;
-    if (d.race && gameData.races[d.race]) { try { const res = await fetch(`data/lore/races/${encodeURIComponent(d.race)}.json`); loreData.race = res.ok ? await res.json() : null; } catch { loreData.race = null; } }
-    if (d.gestalt && gameData.gestalts[d.gestalt]) { try { const res = await fetch(`data/lore/gestalts/${encodeURIComponent(d.gestalt)}.json`); loreData.gestalt = res.ok ? await res.json() : null; } catch { loreData.gestalt = null; } }
-}
-
+async function loadLore() { const d = charData.checklist_data; if (d.race && gameData.races[d.race]) { try { const res = await fetch(`data/lore/races/${encodeURIComponent(d.race)}.json`); loreData.race = res.ok ? await res.json() : null; } catch { loreData.race = null; } } if (d.gestalt && gameData.gestalts[d.gestalt]) { try { const res = await fetch(`data/lore/gestalts/${encodeURIComponent(d.gestalt)}.json`); loreData.gestalt = res.ok ? await res.json() : null; } catch { loreData.gestalt = null; } } }
 function getMod(val) { const mod = Math.floor((parseInt(val || 10) - 10) / 2); return mod >= 0 ? `+${mod}` : `${mod}`; }
 function getModNum(val) { return Math.floor((parseInt(val || 10) - 10) / 2); }
 function getProficiencyBonus(level) { return Math.floor((level - 1) / 4) + 2; }
 function getLevelFromXp(xp) { let lvl = 1; for (let i = 0; i < XP_THRESHOLDS.length; i++) { if (xp >= XP_THRESHOLDS[i]) lvl = i + 1; else break; } return Math.min(20, lvl); }
 
-function calculateAC() {
-    const d = charData.checklist_data;
-    const dexMod = getModNum(d.stats.dex);
-    let ac = 10 + dexMod;
-    let sources = ['10 + ЛОВ'];
-    const equippedArmor = d.inventory.find(i => i.equipped && (i.armorBase || i.armorBonus || i.armorType));
-    if (equippedArmor) {
-        const base = parseInt(equippedArmor.armorBase || equippedArmor.armorBonus) || 10;
-        const type = (equippedArmor.armorType || 'light').toLowerCase();
-        let armorAC = base;
-        if (type === 'light' || type === 'лёгкая' || type === 'легкая') armorAC = base + dexMod;
-        else if (type === 'medium' || type === 'средняя') armorAC = base + Math.min(dexMod, 2);
-        else if (type === 'heavy' || type === 'тяжёлая' || type === 'тяжелая') armorAC = base;
-        else armorAC = base + dexMod;
-        ac = armorAC;
-        sources = [`${equippedArmor.name} (${type})`];
-    }
-    const shieldWeapon = d.weapons.find(w => w.equipped && w.hasShield);
-    const shieldItem = d.inventory.find(i => i.equipped && i.isShield);
-    const shield = shieldWeapon || shieldItem;
-    if (shield) { const shieldBonus = parseInt(shield.shieldBonus || 2); ac += shieldBonus; sources.push(`Щит +${shieldBonus}`); }
-    d.inventory.forEach(item => { if (item.equipped && item.acBonus && !item.armorBase && !item.armorBonus && !item.isShield) { ac += parseInt(item.acBonus) || 0; sources.push(`${item.name} +${item.acBonus}`); } });
-    return { ac, sources };
-}
-
-function getSkillBonus(skillId, statVal, isProf, isExp) {
-    const prof = getProficiencyBonus(charData.checklist_data.level || 1);
-    let b = getModNum(statVal);
-    if (isExp) b += prof * 2; else if (isProf) b += prof;
-    return b >= 0 ? `+${b}` : `${b}`;
-}
-function getSkillFormula(skillId, statVal, isProf, isExp) {
-    const prof = getProficiencyBonus(charData.checklist_data.level || 1);
-    const statMod = getModNum(statVal);
-    const skillName = SKILLS_LIST.find(s => s.id === skillId)?.ruStat || 'ХАР';
-    let parts = [`${statMod >= 0 ? '+' : ''}${statMod}(${skillName})`];
-    if (isExp) parts.push(`+${prof * 2}(эксп)`); else if (isProf) parts.push(`+${prof}(маст)`);
-    return parts.join(' ');
-}
+function calculateAC() { const d = charData.checklist_data; const dexMod = getModNum(d.stats.dex); let ac = 10 + dexMod; let sources = ['10 + ЛОВ']; const equippedArmor = d.inventory.find(i => i.equipped && (i.armorBase || i.armorBonus || i.armorType)); if (equippedArmor) { const base = parseInt(equippedArmor.armorBase || equippedArmor.armorBonus) || 10; const type = (equippedArmor.armorType || 'light').toLowerCase(); let armorAC = base; if (type === 'light' || type === 'лёгкая' || type === 'легкая') armorAC = base + dexMod; else if (type === 'medium' || type === 'средняя') armorAC = base + Math.min(dexMod, 2); else if (type === 'heavy' || type === 'тяжёлая' || type === 'тяжелая') armorAC = base; else armorAC = base + dexMod; ac = armorAC; sources = [`${equippedArmor.name} (${type})`]; } const shieldWeapon = d.weapons.find(w => w.equipped && w.hasShield); const shieldItem = d.inventory.find(i => i.equipped && i.isShield); const shield = shieldWeapon || shieldItem; if (shield) { const shieldBonus = parseInt(shield.shieldBonus || 2); ac += shieldBonus; sources.push(`Щит +${shieldBonus}`); } d.inventory.forEach(item => { if (item.equipped && item.acBonus && !item.armorBase && !item.armorBonus && !item.isShield) { ac += parseInt(item.acBonus) || 0; sources.push(`${item.name} +${item.acBonus}`); } }); return { ac, sources }; }
+function getSkillBonus(skillId, statVal, isProf, isExp) { const prof = getProficiencyBonus(charData.checklist_data.level || 1); let b = getModNum(statVal); if (isExp) b += prof * 2; else if (isProf) b += prof; return b >= 0 ? `+${b}` : `${b}`; }
+function getSkillFormula(skillId, statVal, isProf, isExp) { const prof = getProficiencyBonus(charData.checklist_data.level || 1); const statMod = getModNum(statVal); const skillName = SKILLS_LIST.find(s => s.id === skillId)?.ruStat || 'ХАР'; let parts = [`${statMod >= 0 ? '+' : ''}${statMod}(${skillName})`]; if (isExp) parts.push(`+${prof * 2}(эксп)`); else if (isProf) parts.push(`+${prof}(маст)`); return parts.join(' '); }
 function getCarryingCapacity() { return parseInt(charData.checklist_data.stats.str || 10) * 15; }
-function getTotalWeight() {
-    const d = charData.checklist_data;
-    let w = d.inventory.reduce((sum, item) => sum + ((item.weight || 0) * (item.qty || 0)), 0);
-    w += d.weapons.reduce((sum, item) => sum + ((item.weight || 0) * (item.qty || 0)), 0);
-    w += d.components.reduce((sum, item) => sum + ((item.weight || 0) * (item.qty || 0)), 0);
-    return w;
-}
+function getTotalWeight() { const d = charData.checklist_data; let w = d.inventory.reduce((sum, item) => sum + ((item.weight || 0) * (item.qty || 0)), 0); w += d.weapons.reduce((sum, item) => sum + ((item.weight || 0) * (item.qty || 0)), 0); w += d.components.reduce((sum, item) => sum + ((item.weight || 0) * (item.qty || 0)), 0); return w; }
 
-const SKILLS_LIST = [
-    { id: 'acrobatics', name: 'Акробатика', stat: 'dex', ruStat: 'ЛОВ' }, { id: 'animal', name: 'Обращение с животными', stat: 'wis', ruStat: 'МУД' },
-    { id: 'arcana', name: 'Магия', stat: 'int', ruStat: 'ИНТ' }, { id: 'athletics', name: 'Атлетика', stat: 'str', ruStat: 'СИЛ' },
-    { id: 'deception', name: 'Обман', stat: 'cha', ruStat: 'ХАР' }, { id: 'history', name: 'История', stat: 'int', ruStat: 'ИНТ' },
-    { id: 'insight', name: 'Проницательность', stat: 'wis', ruStat: 'МУД' }, { id: 'intimidation', name: 'Запугивание', stat: 'cha', ruStat: 'ХАР' },
-    { id: 'investigation', name: 'Анализ', stat: 'int', ruStat: 'ИНТ' }, { id: 'medicine', name: 'Медицина', stat: 'wis', ruStat: 'МУД' },
-    { id: 'nature', name: 'Природа', stat: 'int', ruStat: 'ИНТ' }, { id: 'perception', name: 'Восприятие', stat: 'wis', ruStat: 'МУД' },
-    { id: 'performance', name: 'Выступление', stat: 'cha', ruStat: 'ХАР' }, { id: 'persuasion', name: 'Убеждение', stat: 'cha', ruStat: 'ХАР' },
-    { id: 'religion', name: 'Религия', stat: 'int', ruStat: 'ИНТ' }, { id: 'sleight', name: 'Ловкость рук', stat: 'dex', ruStat: 'ЛОВ' },
-    { id: 'stealth', name: 'Скрытность', stat: 'dex', ruStat: 'ЛОВ' }, { id: 'survival', name: 'Выживание', stat: 'wis', ruStat: 'МУД' }
-];
+const SKILLS_LIST = [{ id: 'acrobatics', name: 'Акробатика', stat: 'dex', ruStat: 'ЛОВ' }, { id: 'animal', name: 'Обращение с животными', stat: 'wis', ruStat: 'МУД' }, { id: 'arcana', name: 'Магия', stat: 'int', ruStat: 'ИНТ' }, { id: 'athletics', name: 'Атлетика', stat: 'str', ruStat: 'СИЛ' }, { id: 'deception', name: 'Обман', stat: 'cha', ruStat: 'ХАР' }, { id: 'history', name: 'История', stat: 'int', ruStat: 'ИНТ' }, { id: 'insight', name: 'Проницательность', stat: 'wis', ruStat: 'МУД' }, { id: 'intimidation', name: 'Запугивание', stat: 'cha', ruStat: 'ХАР' }, { id: 'investigation', name: 'Анализ', stat: 'int', ruStat: 'ИНТ' }, { id: 'medicine', name: 'Медицина', stat: 'wis', ruStat: 'МУД' }, { id: 'nature', name: 'Природа', stat: 'int', ruStat: 'ИНТ' }, { id: 'perception', name: 'Восприятие', stat: 'wis', ruStat: 'МУД' }, { id: 'performance', name: 'Выступление', stat: 'cha', ruStat: 'ХАР' }, { id: 'persuasion', name: 'Убеждение', stat: 'cha', ruStat: 'ХАР' }, { id: 'religion', name: 'Религия', stat: 'int', ruStat: 'ИНТ' }, { id: 'sleight', name: 'Ловкость рук', stat: 'dex', ruStat: 'ЛОВ' }, { id: 'stealth', name: 'Скрытность', stat: 'dex', ruStat: 'ЛОВ' }, { id: 'survival', name: 'Выживание', stat: 'wis', ruStat: 'МУД' }];
 const ABILITIES = [{ key: 'str', abbr: 'СИЛ' }, { key: 'dex', abbr: 'ЛОВ' }, { key: 'con', abbr: 'ТЕЛ' }, { key: 'int', abbr: 'ИНТ' }, { key: 'wis', abbr: 'МУД' }, { key: 'cha', abbr: 'ХАР' }];
 
-function toggleBlockCollapse(blockId) {
-    const content = document.getElementById(blockId);
-    if (!content) return;
-    const btn = content.previousElementSibling?.querySelector('.block-collapse-btn');
-    if (content.classList.contains('collapsed')) { content.classList.remove('collapsed'); content.style.maxHeight = content.scrollHeight + 'px'; if (btn) btn.classList.remove('collapsed'); } 
-    else { content.style.maxHeight = content.scrollHeight + 'px'; setTimeout(() => { content.classList.add('collapsed'); }, 10); if (btn) btn.classList.add('collapsed'); }
-}
-
-function showConfirmModal(title, message, defaultValue, callback) {
-    document.getElementById('confirmTitle').textContent = title;
-    document.getElementById('confirmMessage').textContent = message;
-    const input = document.getElementById('confirmInput');
-    input.value = defaultValue !== undefined ? defaultValue : '';
-    input.style.display = '';
-    document.getElementById('confirmModal').classList.add('active');
-    setTimeout(() => input.focus(), 100);
-    confirmCallback = callback;
-    input.onkeypress = (e) => { if (e.key === 'Enter') submitConfirm(); };
-    const okBtn = document.getElementById('confirmOkBtn'); okBtn.textContent = 'OK'; okBtn.className = 'primary'; okBtn.onclick = submitConfirm;
-}
+function toggleBlockCollapse(blockId) { const content = document.getElementById(blockId); if (!content) return; const btn = content.previousElementSibling?.querySelector('.block-collapse-btn'); if (content.classList.contains('collapsed')) { content.classList.remove('collapsed'); content.style.maxHeight = content.scrollHeight + 'px'; if (btn) btn.classList.remove('collapsed'); } else { content.style.maxHeight = content.scrollHeight + 'px'; setTimeout(() => { content.classList.add('collapsed'); }, 10); if (btn) btn.classList.add('collapsed'); } }
+function showConfirmModal(title, message, defaultValue, callback) { document.getElementById('confirmTitle').textContent = title; document.getElementById('confirmMessage').textContent = message; const input = document.getElementById('confirmInput'); input.value = defaultValue !== undefined ? defaultValue : ''; input.style.display = ''; document.getElementById('confirmModal').classList.add('active'); setTimeout(() => input.focus(), 100); confirmCallback = callback; input.onkeypress = (e) => { if (e.key === 'Enter') submitConfirm(); }; const okBtn = document.getElementById('confirmOkBtn'); okBtn.textContent = 'OK'; okBtn.className = 'primary'; okBtn.onclick = submitConfirm; }
 function submitConfirm() { const value = document.getElementById('confirmInput').value; closeConfirmModal(); if (confirmCallback) confirmCallback(value); }
 function closeConfirmModal() { document.getElementById('confirmModal').classList.remove('active'); confirmCallback = null; }
-function showActionConfirm(message, onYes) {
-    document.getElementById('confirmTitle').textContent = 'Подтверждение';
-    document.getElementById('confirmMessage').textContent = message;
-    document.getElementById('confirmInput').style.display = 'none';
-    const okBtn = document.getElementById('confirmOkBtn'); okBtn.textContent = 'Да'; okBtn.className = 'danger';
-    document.getElementById('confirmModal').classList.add('active');
-    okBtn.onclick = () => { if (onYes) onYes(); closeConfirmModal(); };
-}
+function showActionConfirm(message, onYes) { document.getElementById('confirmTitle').textContent = 'Подтверждение'; document.getElementById('confirmMessage').textContent = message; document.getElementById('confirmInput').style.display = 'none'; const okBtn = document.getElementById('confirmOkBtn'); okBtn.textContent = 'Да'; okBtn.className = 'danger'; document.getElementById('confirmModal').classList.add('active'); okBtn.onclick = () => { if (onYes) onYes(); closeConfirmModal(); }; }
 
 function render() {
-    const d = charData.checklist_data;
-    const stats = d.stats;
-    const totalWeight = getTotalWeight();
-    const capacity = getCarryingCapacity();
-    const overload = totalWeight > capacity;
+    const d = charData.checklist_data; const stats = d.stats; const totalWeight = getTotalWeight(); const capacity = getCarryingCapacity(); const overload = totalWeight > capacity;
     const allLanguages = Array.from(new Set([...BASE_LANGUAGES, ...d.languages]));
-    const hpPercent = Math.min(100, Math.max(0, (d.combat.hp / d.maxHp) * 100));
-    const hpClass = hpPercent < 25 ? 'hp-fill-low' : (hpPercent < 50 ? 'hp-fill-mid' : 'hp-fill-high');
-    const level = d.level;
-    const xp = d.xp;
-    const profBonus = getProficiencyBonus(level);
-    const currentThreshold = XP_THRESHOLDS[level - 1];
-    const nextThreshold = level < 20 ? XP_THRESHOLDS[level] : currentThreshold;
-    const xpInLevel = xp - currentThreshold;
-    const xpToNext = nextThreshold - currentThreshold;
-    const xpPercent = level >= 20 ? 100 : Math.min(100, Math.max(0, (xpInLevel / xpToNext) * 100));
-    const initiative = getMod(stats.dex);
-    const { ac: calculatedAC, sources: acSources } = calculateAC();
+    const hpPercent = Math.min(100, Math.max(0, (d.combat.hp / d.maxHp) * 100)); const hpClass = hpPercent < 25 ? 'hp-fill-low' : (hpPercent < 50 ? 'hp-fill-mid' : 'hp-fill-high');
+    const level = d.level; const xp = d.xp; const profBonus = getProficiencyBonus(level);
+    const currentThreshold = XP_THRESHOLDS[level - 1]; const nextThreshold = level < 20 ? XP_THRESHOLDS[level] : currentThreshold;
+    const xpInLevel = xp - currentThreshold; const xpToNext = nextThreshold - currentThreshold; const xpPercent = level >= 20 ? 100 : Math.min(100, Math.max(0, (xpInLevel / xpToNext) * 100));
+    const initiative = getMod(stats.dex); const { ac: calculatedAC, sources: acSources } = calculateAC();
     if (isOwner) charData.checklist_data.combat.ac = calculatedAC;
-
-    const html = `
-        <div class="sheet-container">
-            <div class="char-top-bar">
-                <div class="char-profile-row" onclick="openSettings()">
-                    <div class="avatar-small"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
-                    <div class="name-block"><h2>${charData.name} <span class="level-badge">Ур. ${level}</span></h2><span>${d.race || '—'}${d.subrace ? ` · ${d.subrace}` : ''}${d.backstory ? ` · ${d.backstory}` : ''}</span></div>
-                    <div style="flex-shrink:0; color: var(--text-muted);">${ICONS.chevron}</div>
-                </div>
-                <div class="combat-stats-row">
-                    <div class="stat-mini-box ac" title="${acSources.join(' · ')}"><div class="stat-dot"></div><div class="stat-mini-label">КД</div><div class="stat-mini-value">${calculatedAC}</div></div>
-                    <div class="stat-mini-box init"><div class="stat-dot"></div><div class="stat-mini-label">Иниц</div><div class="stat-mini-value">${initiative}</div></div>
-                    <div class="stat-mini-box spd"><div class="stat-dot"></div><div class="stat-mini-label">Скор</div><div class="stat-mini-value">${d.speed}</div></div>
-                    <div class="stat-mini-box caps"><div class="stat-dot"></div><div class="stat-mini-label">Крышки</div><div class="stat-mini-value">${d.combat.caps}</div></div>
-                </div>
-                <div class="hp-row">
-                    <div class="hp-badge">HP</div>
-                    <div class="hp-bar-wrapper">
-                        <div class="hp-bar-bg"><div class="hp-bar-fill ${hpClass}" style="width:${hpPercent}%;"></div></div>
-                        <div class="hp-text">
-                            <span class="hp-numbers-trigger" onclick="${isOwner ? 'setHpDirect()' : ''}"><span class="hp-current">${d.combat.hp}</span><span class="hp-max">/${d.maxHp}</span>${d.combat.tempHp > 0 ? `<span class="temp-hp-badge">+${d.combat.tempHp}</span>` : ''}</span>
-                            <span class="hp-label">${hpPercent < 25 ? 'Крит' : (hpPercent < 50 ? 'Ранен' : '')}</span>
-                        </div>
-                    </div>
-                    ${isOwner ? `<div class="hp-buttons"><button onclick="quickDamage(1)" title="-1">${ICONS.minus}</button><button onclick="quickDamage(5)" title="-5">5</button><button onclick="quickHeal(1)" title="+1">${ICONS.plus}</button><button onclick="quickHeal(5)" title="+5">+5</button></div>` : ''}
-                </div>
-                <div class="inspiration-row"><button class="inspiration-btn ${d.inspiration ? 'active' : ''}" onclick="toggleInspiration()">✦</button><span class="inspiration-label">Вдохновение</span></div>
-                <div class="conditions-row">${CONDITIONS.map(c => `<button class="condition-btn ${d.conditions.includes(c) ? 'active' : ''}" onclick="toggleCondition('${c}')">${c}</button>`).join('')}</div>
-                <div class="xp-row">
-                    <div class="xp-level-badge">${level}</div>
-                    <div class="xp-bar-wrapper"><div class="xp-bar-bg"><div class="xp-bar-fill" style="width: ${xpPercent}%"></div></div><div class="xp-text"><span>${level >= 20 ? 'Максимум' : `${xp.toLocaleString('ru-RU')} / ${nextThreshold.toLocaleString('ru-RU')} XP`}</span><span class="prof-bonus">+${profBonus} мастерство</span></div></div>
-                    ${isOwner ? `<button class="xp-add-btn" onclick="openXpModal()">XP</button>` : ''}
-                </div>
-            </div>
-            <div class="tabs-wrapper"><div class="tabs" id="tabsContainer">
-                <button class="tab-btn ${currentTab === 'sheet' ? 'active' : ''}" data-tab="sheet" draggable="true" onclick="switchTab('sheet')">Лист</button>
-                <button class="tab-btn ${currentTab === 'inventory' ? 'active' : ''}" data-tab="inventory" draggable="true" onclick="switchTab('inventory')">Инвентарь</button>
-                <button class="tab-btn ${currentTab === 'personality' ? 'active' : ''}" data-tab="personality" draggable="true" onclick="switchTab('personality')">Личность</button>
-                <button class="tab-btn ${currentTab === 'abilities' ? 'active' : ''}" data-tab="abilities" draggable="true" onclick="switchTab('abilities')">Приёмы</button>
-                <button class="tab-btn ${currentTab === 'notes' ? 'active' : ''}" data-tab="notes" draggable="true" onclick="switchTab('notes')">Заметки</button>
-                <button class="tab-btn ${currentTab === 'lore' ? 'active' : ''}" data-tab="lore" draggable="true" onclick="switchTab('lore')">Лор</button>
-                <button class="tab-btn ${currentTab === 'gestalt' ? 'active' : ''}" data-tab="gestalt" draggable="true" onclick="switchTab('gestalt')">Гештальт</button>
-                ${isOwner ? `<button class="chip-btn gm-toggle-btn" id="gmToggleBtn" onclick="toggleGMMode()">🔍</button>` : ''}
-            </div></div>
-            <div id="tab-sheet" class="tab-content ${currentTab === 'sheet' ? 'active' : ''}">
-                <div class="sheet-grid-2">
-                    <div>
-                        <div class="block"><div class="block-title">Характеристики <button class="block-collapse-btn" onclick="toggleBlockCollapse('abilities-content')">${ICONS.chevronDown}</button></div><div class="block-content" id="abilities-content" style="max-height: 500px;">
-                            <div class="abilities-grid">${ABILITIES.map(a => `<div class="ability-card"><div class="abbr">${a.abbr}</div><div class="score">${isOwner ? `<input type="number" value="${stats[a.key]}" onchange="updateStat('${a.key}', this.value)">` : stats[a.key]}</div><div class="mod">${getMod(stats[a.key])}</div></div>`).join('')}</div>
-                            <div class="block-title" style="margin-top:0.8rem; font-size:0.75rem;">Спасброски</div>
-                            <div class="skills-list" style="margin-top:0.3rem;">${ABILITIES.map(a => {
-                                const isProf = (d.saves || []).includes(a.key);
-                                const mod = getModNum(stats[a.key]);
-                                const prof = getProficiencyBonus(d.level || 1);
-                                const bonus = mod + (isProf ? prof : 0);
-                                const bonusStr = (bonus >= 0 ? '+' : '') + bonus;
-                                const custom = (d.saveFormulas || {})[a.key];
-                                const display = custom ? (evalFormula(custom) ?? bonusStr) : bonusStr;
-                                return `<div class="skill-row ${isProf ? 'prof' : ''}" data-skill-id="save_${a.key}"><span class="skill-dot" onclick="${isOwner ? `toggleSave('${a.key}')` : ''}"></span><span class="name" onclick="${isOwner ? `toggleSave('${a.key}')` : ''}">${a.abbr}</span><span class="stat">${a.key.toUpperCase()}</span><span class="bonus">${display}</span></div>`;
-                            }).join('')}</div>
-                        </div></div>
-                        <div class="block"><div class="block-title">Владение бронёй <button class="block-collapse-btn" onclick="toggleBlockCollapse('armor-content')">${ICONS.chevronDown}</button></div><div class="block-content" id="armor-content" style="max-height: 500px;">
-                            <div class="chip-group">${ARMOR_TYPES.map(t => `<button class="chip-btn ${d.armorProfs.includes(t) ? 'active' : ''}" onclick="${isOwner ? `toggleArmorProf('${t}')` : ''}">${t}</button>`).join('')}</div>
-                            ${isOwner ? `<input class="chip-btn" style="margin-top:0.6rem; width:100%; text-align:left; padding:0.4rem 0.7rem;" type="text" value="${d.armorName}" placeholder="Носимая броня..." onchange="setArmorName(this.value)">` : (d.armorName ? `<div style="margin-top:0.5rem; color:var(--text-muted); font-size:0.8rem;">Носит: ${d.armorName}</div>` : '')}
-                        </div></div>
-                        <div class="block"><div class="block-title">Языки <button class="block-collapse-btn" onclick="toggleBlockCollapse('lang-content')">${ICONS.chevronDown}</button></div><div class="block-content" id="lang-content" style="max-height: 500px;">
-                            <div class="chip-group">${allLanguages.map(l => `<button class="chip-btn ${d.languages.includes(l) ? 'active' : ''}" onclick="${isOwner ? `toggleLanguage('${l}')` : ''}">${l}${isOwner && !BASE_LANGUAGES.includes(l) ? `<span class="remove-x" onclick="event.stopPropagation(); removeLanguage('${l}')">×</span>` : ''}</button>`).join('')}</div>
-                        </div></div>
-                        <div class="block"><div class="block-title">Доп. владения <button class="block-collapse-btn" onclick="toggleBlockCollapse('tool-content')">${ICONS.chevronDown}</button></div><div class="block-content" id="tool-content" style="max-height: 500px;">
-                            <div class="chip-group">${d.toolProfs.map(t => `<button class="chip-btn active">${t}${isOwner ? `<span class="remove-x" onclick="event.stopPropagation(); removeToolProf('${t}')">×</span>` : ''}</button>`).join('')}</div>
-                            ${isOwner ? `<input class="chip-btn add-btn" style="margin-top:0.6rem; width:100%; text-align:left; padding:0.4rem 0.7rem;" type="text" placeholder="+ Добавить (набор травника, инструмент...)" onkeypress="if(event.key==='Enter'){addToolProf(this.value); this.value='';}">` : ''}
-                        </div></div>
-                    </div>
-                    <div>
-                        <div class="block"><div class="block-title">Навыки <button class="block-collapse-btn" onclick="toggleBlockCollapse('skills-content')">${ICONS.chevronDown}</button></div><div class="block-content" id="skills-content" style="max-height: 1000px;">
-                            <div class="skills-list">${SKILLS_LIST.map(s => {
-                                const isExp = d.expertise.includes(s.id);
-                                const isProf = d.skills.includes(s.id);
-                                const cls = isExp ? 'expertise' : (isProf ? 'prof' : '');
-                                const bonus = getSkillBonus(s.id, stats[s.stat], isProf, isExp);
-                                const custom = (d.skillFormulas || {})[s.id];
-                                return `<div class="skill-row ${cls}" data-skill-id="${s.id}"><span class="skill-dot" onclick="${isOwner ? `cycleSkill('${s.id}')` : ''}"></span><span class="name" onclick="${isOwner ? `cycleSkill('${s.id}')` : ''}">${s.name}</span><span class="stat">${s.ruStat}</span><span class="bonus">${custom ? (evalFormula(custom) ?? bonus) : bonus}</span></div>`;
-                            }).join('')}</div>
-                        </div></div>
-                    </div>
-                </div>
-            </div>
-            <div id="tab-inventory" class="tab-content ${currentTab === 'inventory' ? 'active' : ''}">
-                <div class="block"><div class="block-title">Снаряжение <button class="block-collapse-btn" onclick="toggleBlockCollapse('inv-content')">${ICONS.chevronDown}</button></div><div class="block-content" id="inv-content" style="max-height: 2000px;">
-                    <div class="inv-stats"><span>Вес: <span class="val ${overload ? 'overload' : ''}">${totalWeight.toFixed(1)}</span> / ${capacity} кг</span><span>Предметов: <span class="val">${d.inventory.length + d.weapons.length + d.components.length}</span></span></div>
-                    <div id="inventory-list">${d.inventory.map((item, i) => `
-                        <div class="inv-item ${item.equipped ? 'equipped' : ''} ${item.qty === 0 ? 'zero-qty' : ''}">
-                            ${isOwner ? `<label class="custom-checkbox"><input type="checkbox" ${item.equipped ? 'checked' : ''} onchange="toggleEquip(${i})"><span class="checkmark"></span></label>` : ''}
-                            <div class="inv-info">
-                                ${isOwner ? `<div class="inv-name-input" contenteditable="true" data-idx="${i}" data-field="name" onblur="updateItemFieldDiv(this)">${escapeHtml(item.name)}</div><div class="inv-props-input" contenteditable="true" data-idx="${i}" data-field="properties" onblur="updateItemFieldDiv(this)">${escapeHtml(item.properties)}</div>
-                                <div style="font-size: 0.65rem; color: var(--text-muted); margin-top: 2px; display:flex; gap:0.4rem; flex-wrap:wrap; align-items:center;">
-                                    <span>Тип:</span><select onchange="updateItemField(${i}, 'armorType', this.value)" style="background:var(--bg-nav); border:1px solid var(--border); color:var(--text); border-radius:3px; font-size:0.65rem; padding:1px 3px;"><option value="">—</option><option value="light" ${(item.armorType||'')==='light'?'selected':''}>Лёгкая</option><option value="medium" ${(item.armorType||'')==='medium'?'selected':''}>Средняя</option><option value="heavy" ${(item.armorType||'')==='heavy'?'selected':''}>Тяжёлая</option></select>
-                                    <span>База КД:</span><input type="number" value="${item.armorBase || item.armorBonus || 0}" onchange="updateItemField(${i}, 'armorBase', this.value)" style="width:40px; background:transparent; border:1px solid var(--border); border-radius:3px; color:var(--text); font-size:0.65rem; padding:1px 3px; text-align:center;">
-                                </div>` : `<div style="font-size:0.85rem; font-weight:500;">${item.name}</div><div style="font-size:0.7rem; color:var(--text-muted); font-style:italic;">${item.properties}</div>`}
-                            </div>
-                            <div class="inv-controls-row"><div class="inv-qty-controls">${isOwner ? `<button onclick="adjustQty(${i}, -1)">−</button><input type="number" class="inv-qty-input" value="${item.qty}" onchange="setQty(${i}, this.value)"><button onclick="adjustQty(${i}, 1)">+</button>` : `<div style="color:var(--accent); font-weight:600; font-size:0.85rem;">x${item.qty}</div>`}</div><div class="inv-weight">${((item.weight || 0) * (item.qty || 0)).toFixed(1)} кг</div>${isOwner ? `<button class="inv-del" onclick="removeItem(${i})">×</button>` : ''}</div>
-                        </div>`).join('')}${d.inventory.length === 0 ? '<p style="color:var(--text-muted); text-align:center; font-size:0.85rem;">Пусто</p>' : ''}
-                    </div>
-                    ${isOwner ? `<div class="add-item-row"><input type="text" id="new-item-name" placeholder="Название..."><input type="number" id="new-item-weight" placeholder="Вес" value="0" step="0.1"><input type="number" id="new-item-qty" placeholder="Кол-во" value="1"><button onclick="addItem()">+</button></div>` : ''}
-                </div></div>
-                <div class="block"><div class="block-title">Оружие <button class="block-collapse-btn" onclick="toggleBlockCollapse('weapon-content')">${ICONS.chevronDown}</button></div><div class="block-content" id="weapon-content" style="max-height: 2000px;">
-                    <div id="weapon-list">${d.weapons.map((item, i) => `
-                        <div class="inv-item weapon-item ${item.equipped ? 'equipped' : ''}" data-weapon-idx="${i}">
-                            ${isOwner ? `<label class="custom-checkbox"><input type="checkbox" ${item.equipped ? 'checked' : ''} onchange="toggleWeaponEquip(${i})"><span class="checkmark"></span></label>` : ''}
-                            <div class="inv-info">
-                                ${isOwner ? `<div class="inv-name-input" contenteditable="true" data-weapon-idx="${i}" data-field="name" onblur="updateWeaponFieldDiv(this)">${escapeHtml(item.name)}</div><div class="inv-props-input" contenteditable="true" data-weapon-idx="${i}" data-field="properties" onblur="updateWeaponFieldDiv(this)">${escapeHtml(item.properties)}</div>` : `<div style="font-size:0.85rem; font-weight:500;">${item.name}</div><div style="font-size:0.7rem; color:var(--text-muted); font-style:italic;">${item.properties}</div>`}
-                                <div class="weapon-stats">
-                                    <div class="weapon-stat"><div class="weapon-stat-label">Урон</div><div class="weapon-stat-value">${item.damage || '1d6'}</div></div>
-                                    <div class="weapon-stat"><div class="weapon-stat-label">Атака</div><div class="weapon-stat-value" id="w-atk-${i}">—</div></div>
-                                    <div class="weapon-stat"><div class="weapon-stat-label">Хар-ка</div><div class="weapon-stat-value">${(item.ability || 'str').toUpperCase()}</div></div>
-                                    ${isOwner ? `<div class="weapon-stat"><div class="weapon-stat-label"></div><div class="weapon-stat-value"><button class="chip-btn" style="font-size:0.65rem;padding:0.15rem 0.4rem;" onclick="openWeaponConfig(${i})">Настроить</button></div></div>` : ''}
-                                </div>
-                                <div class="weapon-formula" style="font-size:0.65rem; color:var(--text-muted); margin-top:0.3rem;" id="w-formula-${i}"></div>
-                                ${item.hasShield ? `<div style="margin-top: 0.3rem;"><span class="shield-btn active">🛡️ Щит +${item.shieldBonus || 2} к КД</span></div>` : ''}
-                            </div>
-                            <div class="inv-controls-row">${isOwner ? `<button class="shield-btn ${item.hasShield ? 'active' : ''}" onclick="toggleWeaponShield(${i})">🛡️</button>` : ''}<div class="inv-qty-controls">${isOwner ? `<button onclick="adjustWeaponQty(${i}, -1)">−</button><input type="number" class="inv-qty-input" value="${item.qty}" onchange="setWeaponQty(${i}, this.value)"><button onclick="adjustWeaponQty(${i}, 1)">+</button>` : `<div style="color:var(--accent); font-weight:600; font-size:0.85rem;">x${item.qty}</div>`}</div><div class="inv-weight">${((item.weight || 0) * (item.qty || 0)).toFixed(1)} кг</div>${isOwner ? `<button class="inv-del" onclick="removeWeapon(${i})">×</button>` : ''}</div>
-                        </div>`).join('')}${d.weapons.length === 0 ? '<p style="color:var(--text-muted); text-align:center; font-size:0.85rem;">Нет оружия</p>' : ''}
-                    </div>
-                    ${isOwner ? `<div class="add-item-row"><input type="text" id="new-weapon-name" placeholder="Название оружия..."><button onclick="addWeapon()">+ Добавить</button></div>` : ''}
-                </div></div>
-                <div class="block"><div class="block-title">Компоненты <button class="block-collapse-btn" onclick="toggleBlockCollapse('component-content')">${ICONS.chevronDown}</button></div><div class="block-content" id="component-content" style="max-height: 2000px;">
-                    <div id="component-list">${d.components.map((item, i) => `
-                        <div class="inv-item component-item">
-                            <div class="inv-info">${isOwner ? `<div class="inv-name-input" contenteditable="true" data-component-idx="${i}" data-field="name" onblur="updateComponentFieldDiv(this)">${escapeHtml(item.name)}</div><div class="inv-props-input" contenteditable="true" data-component-idx="${i}" data-field="description" onblur="updateComponentFieldDiv(this)">${escapeHtml(item.description)}</div>` : `<div style="font-size:0.85rem; font-weight:500;">${item.name}</div><div style="font-size:0.7rem; color:var(--text-muted); font-style:italic;">${item.description}</div>`}</div>
-                            <div class="inv-controls-row"><div class="inv-qty-controls">${isOwner ? `<button onclick="adjustComponentQty(${i}, -1)">−</button><input type="number" class="inv-qty-input" value="${item.qty}" onchange="setComponentQty(${i}, this.value)"><button onclick="adjustComponentQty(${i}, 1)">+</button>` : `<div style="color:var(--accent); font-weight:600; font-size:0.85rem;">x${item.qty}</div>`}</div><div class="inv-weight">${((item.weight || 0) * (item.qty || 0)).toFixed(1)} кг</div>${isOwner ? `<button class="inv-del" onclick="removeComponent(${i})">×</button>` : ''}</div>
-                        </div>`).join('')}${d.components.length === 0 ? '<p style="color:var(--text-muted); text-align:center; font-size:0.85rem;">Нет компонентов</p>' : ''}
-                    </div>
-                    ${isOwner ? `<div class="add-item-row"><input type="text" id="new-component-name" placeholder="Название компонента..."><input type="number" id="new-component-weight" placeholder="Вес" value="0.1" step="0.1"><input type="number" id="new-component-qty" placeholder="Кол-во" value="1"><button onclick="addComponent()">+</button></div>` : ''}
-                </div></div>
-                <div class="block"><div class="block-title">Мелкие записи <button class="block-collapse-btn" onclick="toggleBlockCollapse('inv-notes-content')">${ICONS.chevronDown}</button></div><div class="block-content" id="inv-notes-content" style="max-height: 500px;">
-                    ${isOwner ? renderRichEditor('inventory-notes', d.inventoryNotes, 'Записи о мелочи...') : `<div style="font-size:0.85rem;">${d.inventoryNotes || '<em style="color:var(--text-muted);">Пусто</em>'}</div>`}
-                </div></div>
-            </div>
-            <div id="tab-personality" class="tab-content ${currentTab === 'personality' ? 'active' : ''}">
-                ${d.trauma ? `<div class="block trauma-block"><div class="block-title">⚠ Якорь / Травма <button class="block-collapse-btn" onclick="toggleBlockCollapse('trauma-content')">${ICONS.chevronDown}</button></div><div class="block-content" id="trauma-content" style="max-height: 500px;"><p style="font-style:italic; color:var(--text); font-size:0.9rem; line-height: 1.5; margin:0;">"${d.trauma}"</p></div></div>` : ''}
-                <div class="block"><div class="block-title">Черты <button class="block-collapse-btn" onclick="toggleBlockCollapse('traits-content')">${ICONS.chevronDown}</button></div><div class="block-content" id="traits-content" style="max-height: 500px;">${isOwner ? renderRichEditor('personality-traits', d.personality.traits, 'Характер...') : `<div style="font-size:0.85rem;">${d.personality.traits || '<em style="color:var(--text-muted);">Пусто</em>'}</div>`}</div></div>
-                <div class="block"><div class="block-title">Идеалы <button class="block-collapse-btn" onclick="toggleBlockCollapse('ideals-content')">${ICONS.chevronDown}</button></div><div class="block-content" id="ideals-content" style="max-height: 500px;">${isOwner ? renderRichEditor('personality-ideals', d.personality.ideals, 'Ради чего рискует?') : `<div style="font-size:0.85rem;">${d.personality.ideals || '<em style="color:var(--text-muted);">Пусто</em>'}</div>`}</div></div>
-                <div class="block"><div class="block-title">Привязанности <button class="block-collapse-btn" onclick="toggleBlockCollapse('bonds-content')">${ICONS.chevronDown}</button></div><div class="block-content" id="bonds-content" style="max-height: 500px;">${isOwner ? renderRichEditor('personality-bonds', d.personality.bonds, 'Кого защищает?') : `<div style="font-size:0.85rem;">${d.personality.bonds || '<em style="color:var(--text-muted);">Пусто</em>'}</div>`}</div></div>
-                <div class="block"><div class="block-title">Слабости <button class="block-collapse-btn" onclick="toggleBlockCollapse('flaws-content')">${ICONS.chevronDown}</button></div><div class="block-content" id="flaws-content" style="max-height: 500px;">${isOwner ? renderRichEditor('personality-flaws', d.personality.flaws, 'Чего боится?') : `<div style="font-size:0.85rem;">${d.personality.flaws || '<em style="color:var(--text-muted);">Пусто</em>'}</div>`}</div></div>
-            </div>
-            <div id="tab-abilities" class="tab-content ${currentTab === 'abilities' ? 'active' : ''}">
-                <div class="block"><div class="block-title">Способности и Приёмы <button class="block-collapse-btn" onclick="toggleBlockCollapse('abilities-list-content')">${ICONS.chevronDown}</button></div><div class="block-content" id="abilities-list-content" style="max-height: 3000px;">
-                    ${d.abilities.map((ab, i) => `<div class="ability-card-full"><div style="display: flex; justify-content: space-between; align-items: start;"><div style="flex: 1;">${isOwner ? `<input type="text" class="ability-name" value="${escapeHtml(ab.name)}" onchange="updateAbility(${i}, 'name', this.value)" style="background: transparent; border: none; border-bottom: 1px solid var(--border); color: var(--text); font-size: 0.9rem; font-weight: 600; width: 100%; padding: 0.2rem 0;">` : `<div class="ability-name">${ab.name}</div>`}${isOwner ? `<input type="text" class="ability-source" value="${escapeHtml(ab.source)}" onchange="updateAbility(${i}, 'source', this.value)" style="background: transparent; border: none; color: var(--accent); font-size: 0.7rem; width: 100%; padding: 0.2rem 0;">` : `<div class="ability-source">${ab.source}</div>`}${isOwner ? renderRichEditor('ability-' + i, ab.description, 'Описание способности...') : `<div class="ability-desc">${ab.description}</div>`}${isOwner ? `<input type="text" class="ability-usage" value="${escapeHtml(ab.usage)}" onchange="updateAbility(${i}, 'usage', this.value)" placeholder="Использование: 1/день, действие..." style="background: transparent; border: none; color: var(--text-muted); font-size: 0.7rem; font-style: italic; width: 100%; padding: 0.2rem 0;">` : (ab.usage ? `<div class="ability-usage">${ab.usage}</div>` : '')}</div>${isOwner ? `<button class="inv-del" onclick="removeAbility(${i})" style="margin-left: 0.5rem;">×</button>` : ''}</div></div>`).join('')}
-                    ${d.abilities.length === 0 ? '<p style="color:var(--text-muted); text-align:center; font-size:0.85rem;">Нет способностей</p>' : ''}
-                    ${isOwner ? `<button class="chip-btn add-btn" style="margin-top: 0.5rem; width: 100%; justify-content: center;" onclick="addAbility()">+ Добавить способность</button>` : ''}
-                </div></div>
-            </div>
-            <div id="tab-notes" class="tab-content ${currentTab === 'notes' ? 'active' : ''}">
-                <div class="notes-grid">
-                    ${isOwner ? `<div class="gm-only note-block" style="grid-column: 1 / -1; border: 1px solid rgba(224, 108, 117, 0.3); border-radius: var(--radius); padding: 0.8rem; background: rgba(224, 108, 117, 0.05);"><input type="text" class="note-title" value="🔒 Заметки Мастера" style="color: #e06c75; border-bottom-color: rgba(224, 108, 117, 0.3);" readonly>${renderRichEditor('gm-notes', d.gmNotes, 'Истинные мотивы NPC, скрытые зацепки, результаты тайных бросков...')}</div>` : ''}
-                    ${d.notes.map((note, i) => `<div class="note-block"><input type="text" class="note-title" value="${note.title || 'Заметка'}" ${isOwner ? `onchange="updateNoteTitle(${i}, this.value)"` : 'readonly'}>${isOwner ? renderRichEditor('note-' + i, note.content, 'Текст заметки...') : `<div style="font-size:0.85rem; padding:0.4rem 0;">${note.content || '<em style="color:var(--text-muted);">Пусто</em>'}</div>`}</div>`).join('')}
-                </div>
-            </div>
-            <div id="tab-lore" class="tab-content ${currentTab === 'lore' ? 'active' : ''}">${renderLore()}</div>
-            <div id="tab-gestalt" class="tab-content ${currentTab === 'gestalt' ? 'active' : ''}">${renderGestaltRisk()}</div>
-        </div>`;
+    const radarSvg = generateMiniRadar();
+    const html = `<div class="sheet-container"><div class="char-top-bar"><div class="char-profile-row" onclick="openSettings()"><div class="avatar-small"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><div class="radar-mini" onclick="event.stopPropagation(); openRadarModal()" title="Диаграмма развития">${radarSvg}</div><div class="name-block"><h2>${charData.name} <span class="level-badge">Ур. ${level}</span></h2><span>${d.race || '—'}${d.subrace ? ` · ${d.subrace}` : ''}${d.backstory ? ` · ${d.backstory}` : ''}</span></div><div style="flex-shrink:0; color: var(--text-muted);">${ICONS.chevron}</div></div><div class="combat-stats-row"><div class="stat-mini-box ac" title="${acSources.join(' · ')}"><div class="stat-dot"></div><div class="stat-mini-label">КД</div><div class="stat-mini-value">${calculatedAC}</div></div><div class="stat-mini-box init"><div class="stat-dot"></div><div class="stat-mini-label">Иниц</div><div class="stat-mini-value">${initiative}</div></div><div class="stat-mini-box spd"><div class="stat-dot"></div><div class="stat-mini-label">Скор</div><div class="stat-mini-value">${d.speed}</div></div><div class="stat-mini-box caps"><div class="stat-dot"></div><div class="stat-mini-label">Крышки</div><div class="stat-mini-value">${d.combat.caps}</div></div></div><div class="hp-row"><div class="hp-badge">HP</div><div class="hp-bar-wrapper"><div class="hp-bar-bg"><div class="hp-bar-fill ${hpClass}" style="width:${hpPercent}%;"></div></div><div class="hp-text"><span class="hp-numbers-trigger" onclick="${isOwner ? 'setHpDirect()' : ''}"><span class="hp-current">${d.combat.hp}</span><span class="hp-max">/${d.maxHp}</span>${d.combat.tempHp > 0 ? `<span class="temp-hp-badge">+${d.combat.tempHp}</span>` : ''}</span><span class="hp-label">${hpPercent < 25 ? 'Крит' : (hpPercent < 50 ? 'Ранен' : '')}</span></div></div>${isOwner ? `<div class="hp-buttons"><button onclick="quickDamage(1)" title="-1">${ICONS.minus}</button><button onclick="quickDamage(5)" title="-5">5</button><button onclick="quickHeal(1)" title="+1">${ICONS.plus}</button><button onclick="quickHeal(5)" title="+5">+5</button></div>` : ''}</div><div class="inspiration-row"><button class="inspiration-btn ${d.inspiration ? 'active' : ''}" onclick="toggleInspiration()">✦</button><span class="inspiration-label">Вдохновение</span></div><div class="conditions-row">${CONDITIONS.map(c => `<button class="condition-btn ${d.conditions.includes(c) ? 'active' : ''}" onclick="toggleCondition('${c}')">${c}</button>`).join('')}</div><div class="xp-row"><div class="xp-level-badge">${level}</div><div class="xp-bar-wrapper"><div class="xp-bar-bg"><div class="xp-bar-fill" style="width: ${xpPercent}%"></div></div><div class="xp-text"><span>${level >= 20 ? 'Максимум' : `${xp.toLocaleString('ru-RU')} / ${nextThreshold.toLocaleString('ru-RU')} XP`}</span><span class="prof-bonus">+${profBonus} мастерство</span></div></div>${isOwner ? `<button class="xp-add-btn" onclick="openXpModal()">XP</button>` : ''}</div></div><div class="tabs-wrapper"><div class="tabs" id="tabsContainer"><button class="tab-btn ${currentTab === 'sheet' ? 'active' : ''}" data-tab="sheet" draggable="true" onclick="switchTab('sheet')">Лист</button><button class="tab-btn ${currentTab === 'inventory' ? 'active' : ''}" data-tab="inventory" draggable="true" onclick="switchTab('inventory')">Инвентарь</button><button class="tab-btn ${currentTab === 'personality' ? 'active' : ''}" data-tab="personality" draggable="true" onclick="switchTab('personality')">Личность</button><button class="tab-btn ${currentTab === 'abilities' ? 'active' : ''}" data-tab="abilities" draggable="true" onclick="switchTab('abilities')">Приёмы</button><button class="tab-btn ${currentTab === 'notes' ? 'active' : ''}" data-tab="notes" draggable="true" onclick="switchTab('notes')">Заметки</button><button class="tab-btn ${currentTab === 'lore' ? 'active' : ''}" data-tab="lore" draggable="true" onclick="switchTab('lore')">Лор</button><button class="tab-btn ${currentTab === 'gestalt' ? 'active' : ''}" data-tab="gestalt" draggable="true" onclick="switchTab('gestalt')">Гештальт</button>${isOwner ? `<button class="chip-btn gm-toggle-btn" id="gmToggleBtn" onclick="toggleGMMode()">🔍</button>` : ''}</div></div><div id="tab-sheet" class="tab-content ${currentTab === 'sheet' ? 'active' : ''}"><div class="sheet-grid-2"><div><div class="block"><div class="block-title">Характеристики <button class="block-collapse-btn" onclick="toggleBlockCollapse('abilities-content')">${ICONS.chevronDown}</button></div><div class="block-content" id="abilities-content" style="max-height: 500px;"><div class="abilities-grid">${ABILITIES.map(a => `<div class="ability-card long-press-hint" data-ability="${a.key}"><span class="dice-hint">🎲</span><div class="abbr">${a.abbr}</div><div class="score">${isOwner ? `<input type="number" value="${stats[a.key]}" onchange="updateStat('${a.key}', this.value)">` : stats[a.key]}</div><div class="mod">${getMod(stats[a.key])}</div></div>`).join('')}</div><div class="block-title" style="margin-top:0.8rem; font-size:0.75rem;">Спасброски</div><div class="skills-list" style="margin-top:0.3rem;">${ABILITIES.map(a => { const isProf = (d.saves || []).includes(a.key); const mod = getModNum(stats[a.key]); const prof = getProficiencyBonus(d.level || 1); const bonus = mod + (isProf ? prof : 0); const bonusStr = (bonus >= 0 ? '+' : '') + bonus; return `<div class="skill-row ${isProf ? 'prof' : ''}" data-skill-id="save_${a.key}"><span class="skill-dot" onclick="${isOwner ? `toggleSave('${a.key}')` : ''}"></span><span class="name" onclick="${isOwner ? `toggleSave('${a.key}')` : ''}">${a.abbr}</span><span class="stat">${a.key.toUpperCase()}</span><span class="bonus">${bonusStr}</span></div>`; }).join('')}</div></div></div><div class="block"><div class="block-title">Владение бронёй <button class="block-collapse-btn" onclick="toggleBlockCollapse('armor-content')">${ICONS.chevronDown}</button></div><div class="block-content" id="armor-content" style="max-height: 500px;"><div class="chip-group">${ARMOR_TYPES.map(t => `<button class="chip-btn ${d.armorProfs.includes(t) ? 'active' : ''}" onclick="${isOwner ? `toggleArmorProf('${t}')` : ''}">${t}</button>`).join('')}</div>${isOwner ? `<input class="chip-btn" style="margin-top:0.6rem; width:100%; text-align:left; padding:0.4rem 0.7rem;" type="text" value="${d.armorName}" placeholder="Носимая броня..." onchange="setArmorName(this.value)">` : (d.armorName ? `<div style="margin-top:0.5rem; color:var(--text-muted); font-size:0.8rem;">Носит: ${d.armorName}</div>` : '')}</div></div><div class="block"><div class="block-title">Языки <button class="block-collapse-btn" onclick="toggleBlockCollapse('lang-content')">${ICONS.chevronDown}</button></div><div class="block-content" id="lang-content" style="max-height: 500px;"><div class="chip-group">${allLanguages.map(l => `<button class="chip-btn ${d.languages.includes(l) ? 'active' : ''}" onclick="${isOwner ? `toggleLanguage('${l}')` : ''}">${l}${isOwner && !BASE_LANGUAGES.includes(l) ? `<span class="remove-x" onclick="event.stopPropagation(); removeLanguage('${l}')">×</span>` : ''}</button>`).join('')}</div></div></div><div class="block"><div class="block-title">Доп. владения <button class="block-collapse-btn" onclick="toggleBlockCollapse('tool-content')">${ICONS.chevronDown}</button></div><div class="block-content" id="tool-content" style="max-height: 500px;"><div class="chip-group">${d.toolProfs.map(t => `<button class="chip-btn active">${t}${isOwner ? `<span class="remove-x" onclick="event.stopPropagation(); removeToolProf('${t}')">×</span>` : ''}</button>`).join('')}</div>${isOwner ? `<input class="chip-btn add-btn" style="margin-top:0.6rem; width:100%; text-align:left; padding:0.4rem 0.7rem;" type="text" placeholder="+ Добавить (набор травника, инструмент...)" onkeypress="if(event.key==='Enter'){addToolProf(this.value); this.value='';}">` : ''}</div></div></div><div><div class="block"><div class="block-title">Навыки <button class="block-collapse-btn" onclick="toggleBlockCollapse('skills-content')">${ICONS.chevronDown}</button></div><div class="block-content" id="skills-content" style="max-height: 1000px;"><div class="skills-list">${SKILLS_LIST.map(s => { const isExp = d.expertise.includes(s.id); const isProf = d.skills.includes(s.id); const cls = isExp ? 'expertise' : (isProf ? 'prof' : ''); const bonus = getSkillBonus(s.id, stats[s.stat], isProf, isExp); const custom = (d.skillFormulas || {})[s.id]; return `<div class="skill-row ${cls} long-press-hint" data-skill-id="${s.id}"><span class="skill-dot" onclick="${isOwner ? `cycleSkill('${s.id}')` : ''}"></span><span class="name" onclick="${isOwner ? `cycleSkill('${s.id}')` : ''}">${s.name}</span><span class="stat">${s.ruStat}</span><span class="bonus">${custom ? (evalFormula(custom) ?? bonus) : bonus}</span></div>`; }).join('')}</div></div></div></div></div></div><div id="tab-inventory" class="tab-content ${currentTab === 'inventory' ? 'active' : ''}"><div class="block"><div class="block-title">Снаряжение <button class="block-collapse-btn" onclick="toggleBlockCollapse('inv-content')">${ICONS.chevronDown}</button></div><div class="block-content" id="inv-content" style="max-height: 2000px;"><div class="inv-stats"><span>Вес: <span class="val ${overload ? 'overload' : ''}">${totalWeight.toFixed(1)}</span> / ${capacity} кг</span><span>Предметов: <span class="val">${d.inventory.length + d.weapons.length + d.components.length}</span></span></div><div id="inventory-list">${d.inventory.map((item, i) => `<div class="inv-item ${item.equipped ? 'equipped' : ''} ${item.qty === 0 ? 'zero-qty' : ''}">${isOwner ? `<label class="custom-checkbox"><input type="checkbox" ${item.equipped ? 'checked' : ''} onchange="toggleEquip(${i})"><span class="checkmark"></span></label>` : ''}<div class="inv-info">${isOwner ? `<div class="inv-name-input" contenteditable="true" data-idx="${i}" data-field="name" onblur="updateItemFieldDiv(this)">${escapeHtml(item.name)}</div><div class="inv-props-input" contenteditable="true" data-idx="${i}" data-field="properties" onblur="updateItemFieldDiv(this)">${escapeHtml(item.properties)}</div><div style="font-size: 0.65rem; color: var(--text-muted); margin-top: 2px; display:flex; gap:0.4rem; flex-wrap:wrap; align-items:center;"><span>Тип:</span><select onchange="updateItemField(${i}, 'armorType', this.value)" style="background:var(--bg-nav); border:1px solid var(--border); color:var(--text); border-radius:3px; font-size:0.65rem; padding:1px 3px;"><option value="">—</option><option value="light" ${(item.armorType||'')==='light'?'selected':''}>Лёгкая</option><option value="medium" ${(item.armorType||'')==='medium'?'selected':''}>Средняя</option><option value="heavy" ${(item.armorType||'')==='heavy'?'selected':''}>Тяжёлая</option></select><span>База КД:</span><input type="number" value="${item.armorBase || item.armorBonus || 0}" onchange="updateItemField(${i}, 'armorBase', this.value)" style="width:40px; background:transparent; border:1px solid var(--border); border-radius:3px; color:var(--text); font-size:0.65rem; padding:1px 3px; text-align:center;"></div>` : `<div style="font-size:0.85rem; font-weight:500;">${item.name}</div><div style="font-size:0.7rem; color:var(--text-muted); font-style:italic;">${item.properties}</div>`}</div><div class="inv-controls-row"><div class="inv-qty-controls">${isOwner ? `<button onclick="adjustQty(${i}, -1)">−</button><input type="number" class="inv-qty-input" value="${item.qty}" onchange="setQty(${i}, this.value)"><button onclick="adjustQty(${i}, 1)">+</button>` : `<div style="color:var(--accent); font-weight:600; font-size:0.85rem;">x${item.qty}</div>`}</div><div class="inv-weight">${((item.weight || 0) * (item.qty || 0)).toFixed(1)} кг</div>${isOwner ? `<button class="inv-del" onclick="removeItem(${i})">×</button>` : ''}</div></div>`).join('')}${d.inventory.length === 0 ? '<p style="color:var(--text-muted); text-align:center; font-size:0.85rem;">Пусто</p>' : ''}</div>${isOwner ? `<div class="add-item-row"><input type="text" id="new-item-name" placeholder="Название..."><input type="number" id="new-item-weight" placeholder="Вес" value="0" step="0.1"><input type="number" id="new-item-qty" placeholder="Кол-во" value="1"><button onclick="addItem()">+</button></div>` : ''}</div></div><div class="block"><div class="block-title">Оружие <button class="block-collapse-btn" onclick="toggleBlockCollapse('weapon-content')">${ICONS.chevronDown}</button></div><div class="block-content" id="weapon-content" style="max-height: 2000px;"><div id="weapon-list">${d.weapons.map((item, i) => `<div class="inv-item weapon-item long-press-hint" data-weapon-idx="${i}">${isOwner ? `<label class="custom-checkbox"><input type="checkbox" ${item.equipped ? 'checked' : ''} onchange="toggleWeaponEquip(${i})"><span class="checkmark"></span></label>` : ''}<div class="inv-info">${isOwner ? `<div class="inv-name-input" contenteditable="true" data-weapon-idx="${i}" data-field="name" onblur="updateWeaponFieldDiv(this)">${escapeHtml(item.name)}</div><div class="inv-props-input" contenteditable="true" data-weapon-idx="${i}" data-field="properties" onblur="updateWeaponFieldDiv(this)">${escapeHtml(item.properties)}</div>` : `<div style="font-size:0.85rem; font-weight:500;">${item.name}</div><div style="font-size:0.7rem; color:var(--text-muted); font-style:italic;">${item.properties}</div>`}<div class="weapon-stats"><div class="weapon-stat"><div class="weapon-stat-label">Урон</div><div class="weapon-stat-value">${item.damage || '1d6'}</div></div><div class="weapon-stat"><div class="weapon-stat-label">Атака</div><div class="weapon-stat-value" id="w-atk-${i}">—</div></div><div class="weapon-stat"><div class="weapon-stat-label">Хар-ка</div><div class="weapon-stat-value">${(item.ability || 'str').toUpperCase()}</div></div>${isOwner ? `<div class="weapon-stat"><div class="weapon-stat-label"></div><div class="weapon-stat-value"><button class="chip-btn" style="font-size:0.65rem;padding:0.15rem 0.4rem;" onclick="openWeaponConfig(${i})">Настроить</button></div></div>` : ''}</div><div class="weapon-formula" style="font-size:0.65rem; color:var(--text-muted); margin-top:0.3rem;" id="w-formula-${i}"></div>${item.hasShield ? `<div style="margin-top: 0.3rem;"><span class="shield-btn active">🛡️ Щит +${item.shieldBonus || 2} к КД</span></div>` : ''}</div><div class="inv-controls-row">${isOwner ? `<button class="shield-btn ${item.hasShield ? 'active' : ''}" onclick="toggleWeaponShield(${i})">🛡️</button>` : ''}<div class="inv-qty-controls">${isOwner ? `<button onclick="adjustWeaponQty(${i}, -1)">−</button><input type="number" class="inv-qty-input" value="${item.qty}" onchange="setWeaponQty(${i}, this.value)"><button onclick="adjustWeaponQty(${i}, 1)">+</button>` : `<div style="color:var(--accent); font-weight:600; font-size:0.85rem;">x${item.qty}</div>`}</div><div class="inv-weight">${((item.weight || 0) * (item.qty || 0)).toFixed(1)} кг</div>${isOwner ? `<button class="inv-del" onclick="removeWeapon(${i})">×</button>` : ''}</div></div>`).join('')}${d.weapons.length === 0 ? '<p style="color:var(--text-muted); text-align:center; font-size:0.85rem;">Нет оружия</p>' : ''}</div>${isOwner ? `<div class="add-item-row"><input type="text" id="new-weapon-name" placeholder="Название оружия..."><button onclick="addWeapon()">+ Добавить</button></div>` : ''}</div></div><div class="block"><div class="block-title">Компоненты <button class="block-collapse-btn" onclick="toggleBlockCollapse('component-content')">${ICONS.chevronDown}</button></div><div class="block-content" id="component-content" style="max-height: 2000px;"><div id="component-list">${d.components.map((item, i) => `<div class="inv-item component-item"><div class="inv-info">${isOwner ? `<div class="inv-name-input" contenteditable="true" data-component-idx="${i}" data-field="name" onblur="updateComponentFieldDiv(this)">${escapeHtml(item.name)}</div><div class="inv-props-input" contenteditable="true" data-component-idx="${i}" data-field="description" onblur="updateComponentFieldDiv(this)">${escapeHtml(item.description)}</div>` : `<div style="font-size:0.85rem; font-weight:500;">${item.name}</div><div style="font-size:0.7rem; color:var(--text-muted); font-style:italic;">${item.description}</div>`}</div><div class="inv-controls-row"><div class="inv-qty-controls">${isOwner ? `<button onclick="adjustComponentQty(${i}, -1)">−</button><input type="number" class="inv-qty-input" value="${item.qty}" onchange="setComponentQty(${i}, this.value)"><button onclick="adjustComponentQty(${i}, 1)">+</button>` : `<div style="color:var(--accent); font-weight:600; font-size:0.85rem;">x${item.qty}</div>`}</div><div class="inv-weight">${((item.weight || 0) * (item.qty || 0)).toFixed(1)} кг</div>${isOwner ? `<button class="inv-del" onclick="removeComponent(${i})">×</button>` : ''}</div></div>`).join('')}${d.components.length === 0 ? '<p style="color:var(--text-muted); text-align:center; font-size:0.85rem;">Нет компонентов</p>' : ''}</div>${isOwner ? `<div class="add-item-row"><input type="text" id="new-component-name" placeholder="Название компонента..."><input type="number" id="new-component-weight" placeholder="Вес" value="0.1" step="0.1"><input type="number" id="new-component-qty" placeholder="Кол-во" value="1"><button onclick="addComponent()">+</button></div>` : ''}</div></div><div class="block"><div class="block-title">Мелкие записи <button class="block-collapse-btn" onclick="toggleBlockCollapse('inv-notes-content')">${ICONS.chevronDown}</button></div><div class="block-content" id="inv-notes-content" style="max-height: 500px;">${isOwner ? renderRichEditor('inventory-notes', d.inventoryNotes, 'Записи о мелочи...') : `<div style="font-size:0.85rem;">${d.inventoryNotes || '<em style="color:var(--text-muted);">Пусто</em>'}</div>`}</div></div></div><div id="tab-personality" class="tab-content ${currentTab === 'personality' ? 'active' : ''}">${d.trauma ? `<div class="block trauma-block"><div class="block-title">⚠ Якорь / Травма <button class="block-collapse-btn" onclick="toggleBlockCollapse('trauma-content')">${ICONS.chevronDown}</button></div><div class="block-content" id="trauma-content" style="max-height: 500px;"><p style="font-style:italic; color:var(--text); font-size:0.9rem; line-height: 1.5; margin:0;">"${d.trauma}"</p></div></div>` : ''}<div class="block"><div class="block-title">Черты <button class="block-collapse-btn" onclick="toggleBlockCollapse('traits-content')">${ICONS.chevronDown}</button></div><div class="block-content" id="traits-content" style="max-height: 500px;">${isOwner ? renderRichEditor('personality-traits', d.personality.traits, 'Характер...') : `<div style="font-size:0.85rem;">${d.personality.traits || '<em style="color:var(--text-muted);">Пусто</em>'}</div>`}</div></div><div class="block"><div class="block-title">Идеалы <button class="block-collapse-btn" onclick="toggleBlockCollapse('ideals-content')">${ICONS.chevronDown}</button></div><div class="block-content" id="ideals-content" style="max-height: 500px;">${isOwner ? renderRichEditor('personality-ideals', d.personality.ideals, 'Ради чего рискует?') : `<div style="font-size:0.85rem;">${d.personality.ideals || '<em style="color:var(--text-muted);">Пусто</em>'}</div>`}</div></div><div class="block"><div class="block-title">Привязанности <button class="block-collapse-btn" onclick="toggleBlockCollapse('bonds-content')">${ICONS.chevronDown}</button></div><div class="block-content" id="bonds-content" style="max-height: 500px;">${isOwner ? renderRichEditor('personality-bonds', d.personality.bonds, 'Кого защищает?') : `<div style="font-size:0.85rem;">${d.personality.bonds || '<em style="color:var(--text-muted);">Пусто</em>'}</div>`}</div></div><div class="block"><div class="block-title">Слабости <button class="block-collapse-btn" onclick="toggleBlockCollapse('flaws-content')">${ICONS.chevronDown}</button></div><div class="block-content" id="flaws-content" style="max-height: 500px;">${isOwner ? renderRichEditor('personality-flaws', d.personality.flaws, 'Чего боится?') : `<div style="font-size:0.85rem;">${d.personality.flaws || '<em style="color:var(--text-muted);">Пусто</em>'}</div>`}</div></div></div><div id="tab-abilities" class="tab-content ${currentTab === 'abilities' ? 'active' : ''}"><div class="block"><div class="block-title">Способности и Приёмы <button class="block-collapse-btn" onclick="toggleBlockCollapse('abilities-list-content')">${ICONS.chevronDown}</button></div><div class="block-content" id="abilities-list-content" style="max-height: 3000px;">${d.abilities.map((ab, i) => `<div class="ability-card-full"><div style="display: flex; justify-content: space-between; align-items: start;"><div style="flex: 1;">${isOwner ? `<input type="text" class="ability-name" value="${escapeHtml(ab.name)}" onchange="updateAbility(${i}, 'name', this.value)" style="background: transparent; border: none; border-bottom: 1px solid var(--border); color: var(--text); font-size: 0.9rem; font-weight: 600; width: 100%; padding: 0.2rem 0;">` : `<div class="ability-name">${ab.name}</div>`}${isOwner ? `<input type="text" class="ability-source" value="${escapeHtml(ab.source)}" onchange="updateAbility(${i}, 'source', this.value)" style="background: transparent; border: none; color: var(--accent); font-size: 0.7rem; width: 100%; padding: 0.2rem 0;">` : `<div class="ability-source">${ab.source}</div>`}${isOwner ? renderRichEditor('ability-' + i, ab.description, 'Описание способности...') : `<div class="ability-desc">${ab.description}</div>`}${isOwner ? `<input type="text" class="ability-usage" value="${escapeHtml(ab.usage)}" onchange="updateAbility(${i}, 'usage', this.value)" placeholder="Использование: 1/день, действие..." style="background: transparent; border: none; color: var(--text-muted); font-size: 0.7rem; font-style: italic; width: 100%; padding: 0.2rem 0;">` : (ab.usage ? `<div class="ability-usage">${ab.usage}</div>` : '')}</div>${isOwner ? `<button class="inv-del" onclick="removeAbility(${i})" style="margin-left: 0.5rem;">×</button>` : ''}</div></div>`).join('')}${d.abilities.length === 0 ? '<p style="color:var(--text-muted); text-align:center; font-size:0.85rem;">Нет способностей</p>' : ''}${isOwner ? `<button class="chip-btn add-btn" style="margin-top: 0.5rem; width: 100%; justify-content: center;" onclick="addAbility()">+ Добавить способность</button>` : ''}</div></div></div><div id="tab-notes" class="tab-content ${currentTab === 'notes' ? 'active' : ''}"><div class="notes-grid">${isOwner ? `<div class="gm-only note-block" style="grid-column: 1 / -1; border: 1px solid rgba(224, 108, 117, 0.3); border-radius: var(--radius); padding: 0.8rem; background: rgba(224, 108, 117, 0.05);"><input type="text" class="note-title" value="🔒 Заметки Мастера" style="color: #e06c75; border-bottom-color: rgba(224, 108, 117, 0.3);" readonly>${renderRichEditor('gm-notes', d.gmNotes, 'Истинные мотивы NPC, скрытые зацепки, результаты тайных бросков...')}</div>` : ''}${d.notes.map((note, i) => `<div class="note-block"><input type="text" class="note-title" value="${note.title || 'Заметка'}" ${isOwner ? `onchange="updateNoteTitle(${i}, this.value)"` : 'readonly'}>${isOwner ? renderRichEditor('note-' + i, note.content, 'Текст заметки...') : `<div style="font-size:0.85rem; padding:0.4rem 0;">${note.content || '<em style="color:var(--text-muted);">Пусто</em>'}</div>`}</div>`).join('')}</div></div><div id="tab-lore" class="tab-content ${currentTab === 'lore' ? 'active' : ''}">${renderLore()}</div><div id="tab-gestalt" class="tab-content ${currentTab === 'gestalt' ? 'active' : ''}">${renderGestaltRisk()}</div></div>`;
     document.getElementById('character-view-container').innerHTML = html;
-    spawnAshParticles();
-    updateAllWeaponFormulas();
-    initTabDrag();
-    setupMobileDiceIntegration();
+    spawnAshParticles(); updateAllWeaponFormulas(); initTabDrag(); setupDiceIntegration();
 }
 
-function evalFormula(expr) {
-    if (!expr || typeof expr !== 'string') return null;
-    const d = charData?.checklist_data; if (!d) return null;
-    const level = d.level || 1; const prof = getProficiencyBonus(level);
-    const mods = { STR: getModNum(d.stats.str), DEX: getModNum(d.stats.dex), CON: getModNum(d.stats.con), INT: getModNum(d.stats.int), WIS: getModNum(d.stats.wis), CHA: getModNum(d.stats.cha), PROF: prof, LVL: level };
-    let s = expr.trim();
-    if (/^\d+d\d+/i.test(s)) return s;
-    s = s.replace(/\[(STR|DEX|CON|INT|WIS|CHA|PROF|LVL)\]/gi, (_, k) => mods[k.toUpperCase()] ?? 0);
-    s = s.replace(/[^0-9+\-*/().\s]/g, '');
-    try { const val = new Function('return (' + s + ')')(); return isNaN(val) || !isFinite(val) ? null : Math.round(val * 100) / 100; } catch { return null; }
-}
-
-function updateAllWeaponFormulas() {
-    if (!charData) return;
-    const d = charData.checklist_data; const prof = getProficiencyBonus(d.level || 1);
-    d.weapons.forEach((item, i) => {
-        const abilityKey = item.ability || 'str';
-        let usedKey = abilityKey;
-        if (abilityKey === 'finesse') usedKey = getModNum(d.stats.dex) >= getModNum(d.stats.str) ? 'dex' : 'str';
-        const mod = getModNum(d.stats[usedKey] || 10);
-        const magic = parseInt(item.magicBonus || 0) || 0;
-        const attack = mod + prof + magic;
-        const atkStr = (attack >= 0 ? '+' : '') + attack;
-        const dmgDice = item.damageFormula ? item.damageFormula : (item.damage || '1d6');
-        const dmgMod = mod + magic;
-        const dmgStr = item.damageFormula ? (evalFormula(item.damageFormula) ?? dmgDice) : (dmgDice + (dmgMod >= 0 ? '+' : '') + dmgMod);
-        const atkEl = document.getElementById('w-atk-' + i); const formEl = document.getElementById('w-formula-' + i);
-        if (atkEl) atkEl.textContent = atkStr;
-        if (formEl) formEl.innerHTML = `<strong>${atkStr}</strong> атака · <strong>${dmgStr}</strong> урон<br><span style="opacity:.75">${usedKey.toUpperCase()} ${mod>=0?'+':''}${mod} + маст +${prof}${magic ? ` + маг ${magic>=0?'+':''}${magic}` : ''}</span>`;
-    });
-}
-
+function evalFormula(expr) { if (!expr || typeof expr !== 'string') return null; const d = charData?.checklist_data; if (!d) return null; const level = d.level || 1; const prof = getProficiencyBonus(level); const mods = { STR: getModNum(d.stats.str), DEX: getModNum(d.stats.dex), CON: getModNum(d.stats.con), INT: getModNum(d.stats.int), WIS: getModNum(d.stats.wis), CHA: getModNum(d.stats.cha), PROF: prof, LVL: level }; let s = expr.trim(); if (/^\d+d\d+/i.test(s)) return s; s = s.replace(/\[(STR|DEX|CON|INT|WIS|CHA|PROF|LVL)\]/gi, (_, k) => mods[k.toUpperCase()] ?? 0); s = s.replace(/[^0-9+\-*/().\s]/g, ''); try { const val = new Function('return (' + s + ')')(); return isNaN(val) || !isFinite(val) ? null : Math.round(val * 100) / 100; } catch { return null; } }
+function updateAllWeaponFormulas() { if (!charData) return; const d = charData.checklist_data; const prof = getProficiencyBonus(d.level || 1); d.weapons.forEach((item, i) => { const abilityKey = item.ability || 'str'; let usedKey = abilityKey; if (abilityKey === 'finesse') usedKey = getModNum(d.stats.dex) >= getModNum(d.stats.str) ? 'dex' : 'str'; const mod = getModNum(d.stats[usedKey] || 10); const magic = parseInt(item.magicBonus || 0) || 0; const attack = mod + prof + magic; const atkStr = (attack >= 0 ? '+' : '') + attack; const dmgDice = item.damageFormula ? item.damageFormula : (item.damage || '1d6'); const dmgMod = mod + magic; const dmgStr = item.damageFormula ? (evalFormula(item.damageFormula) ?? dmgDice) : (dmgDice + (dmgMod >= 0 ? '+' : '') + dmgMod); const atkEl = document.getElementById('w-atk-' + i); const formEl = document.getElementById('w-formula-' + i); if (atkEl) atkEl.textContent = atkStr; if (formEl) formEl.innerHTML = `<strong>${atkStr}</strong> атака · <strong>${dmgStr}</strong> урон<br><span style="opacity:.75">${usedKey.toUpperCase()} ${mod>=0?'+':''}${mod} + маст +${prof}${magic ? ` + маг ${magic>=0?'+':''}${magic}` : ''}</span>`; }); }
 function escapeHtml(str) { if (!str) return ''; return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 function renderRichEditor(id, content, placeholder) { return `<div class="rich-editor"><div class="rich-toolbar"><button onclick="fmt('${id}', 'bold')" title="Жирный"><b>B</b></button><button onclick="fmt('${id}', 'italic')" title="Курсив"><i>I</i></button><button onclick="fmt('${id}', 'underline')" title="Подчёркнутый"><u>U</u></button><div class="sep"></div><button onclick="fmt('${id}', 'insertUnorderedList')" title="Список">•</button><button onclick="fmt('${id}', 'insertOrderedList')" title="Нум. список">1.</button><div class="sep"></div><button onclick="openLinkModal('${id}')" title="Вставить ссылку">${ICONS.link}</button></div><div class="rich-content" id="${id}" contenteditable="true" data-placeholder="${placeholder}" onblur="onRichBlur('${id}')">${content}</div></div>`; }
 
-const GESTALT_ABILITIES = {
-    'F': [{ level: 1, name: 'Проявление Воспоминания', desc: 'Бонусным действием потрать 1 Воспоминание, чтобы проявить Гештальт на 1 мин.' }, { level: 2, name: 'След Прошлого', desc: 'После перемещения ≥15 фт и атаки — доп. 1d6.' }, { level: 5, name: 'Дополнительная атака', desc: 'Атакуешь дважды, когда используешь действие Атака.' }, { level: 7, name: 'Живое Воспоминание', desc: 'Усиление режимов. Сброс 1 Отзвука бонусным действием.' }, { level: 9, name: 'Углубление Отзвука', desc: 'Сильнее эффекты Отзвука.' }, { level: 11, name: 'Тень Прошлого', desc: 'Переключение Тени бонусным.' }, { level: 15, name: 'Пережитое', desc: '1/длинный: реакцией полностью отменить урон.' }, { level: 20, name: 'Апофеоз Воспоминания', desc: '+3 макс. Воспоминаний.' }]
-};
+const GESTALT_ABILITIES = { 'F': [{ level: 1, name: 'Проявление Воспоминания', desc: 'Бонусным действием потрать 1 Воспоминание, чтобы проявить Гештальт на 1 мин.' }, { level: 2, name: 'След Прошлого', desc: 'После перемещения ≥15 фт и атаки — доп. 1d6.' }, { level: 5, name: 'Дополнительная атака', desc: 'Атакуешь дважды, когда используешь действие Атака.' }, { level: 7, name: 'Живое Воспоминание', desc: 'Усиление режимов. Сброс 1 Отзвука бонусным действием.' }, { level: 9, name: 'Углубление Отзвука', desc: 'Сильнее эффекты Отзвука.' }, { level: 11, name: 'Тень Прошлого', desc: 'Переключение Тени бонусным.' }, { level: 15, name: 'Пережитое', desc: '1/длинный: реакцией полностью отменить урон.' }, { level: 20, name: 'Апофеоз Воспоминания', desc: '+3 макс. Воспоминаний.' }] };
 function getGestaltAbilities(gestalt, subclass, level) { const main = GESTALT_ABILITIES[gestalt] || []; const sub = subclass ? (GESTALT_ABILITIES[subclass] || []) : []; return [...main, ...sub].filter(a => a.level <= level).sort((a, b) => a.level - b.level); }
-
-function renderGestaltRisk() {
-    const d = charData.checklist_data; const g = (d.gestalt || '').toUpperCase(); const subclass = d.subclass || ''; const level = d.level || 1;
-    const risk = d.riskPoints || 0; const resource = d.resourceCurrent || 0; const resourceMax = d.resourceMax || getProficiencyBonus(level) + 1;
-    const riskData = { 'F': { name: 'Отзвук', resource: 'Воспоминания', effects: ['1: помеха на спасброски Мудрости', '2: скорость −10 фт + помеха на проверки Ловкости', '3: в начале хода урон = уровню (психический)', '4+: помеха на все атаки и спасброски'] }, 'U': { name: 'Поглощение', resource: 'Узлы', effects: ['Ур. 1: преимущество на Хар. связанные с привязанностью', 'Ур. 2–3: Связь начинает влиять на решения', 'Ур. 4–5: риск потери контроля'] }, 'E': { name: 'Поглощение / Срыв', resource: 'Эмоции', effects: ['Сильные чувства усиливают и риск, и силу', 'На высоких уровнях — эмоциональный срыв'] }, 'R': { name: 'Фрустрация', resource: 'Потенциал', effects: ['Накапливается при нереализованных целях', 'Высокая фрустрация даёт бонусы, но риск срыва'] }, 'M': { name: 'Диссоциация', resource: 'Весы (−3…+3)', effects: ['Весы показывают внутренний раскол', 'Крайние значения: бонусы + риск потери контроля'] } };
-    const info = riskData[g] || { name: 'Риск Гештальта', resource: 'Ресурс', effects: ['Выбери Гештальт в настройках'] };
-    let html = `<div class="block trauma-block"><div class="block-title">А. Гештальт ${g || '—'} ${subclass ? '· ' + subclass : ''}</div><div style="display:flex; gap:1rem; flex-wrap:wrap; margin-bottom:1rem;"><div style="flex:1; min-width:140px; background:rgba(0,0,0,0.2); padding:0.6rem; border-radius:8px;"><div style="font-size:0.65rem; color:var(--text-muted); text-transform:uppercase;">Ресурс (${info.resource})</div><div style="font-size:1.4rem; font-weight:700; color:var(--accent);">${resource} / ${resourceMax}</div>${isOwner ? `<div style="margin-top:0.3rem;"><button class="stat-adj-btn" onclick="adjustResource(-1)">${ICONS.arrowDown}</button> <button class="stat-adj-btn" onclick="adjustResource(1)">${ICONS.arrowUp}</button></div>` : ''}</div><div style="flex:1; min-width:140px; background:rgba(0,0,0,0.2); padding:0.6rem; border-radius:8px;"><div style="font-size:0.65rem; color:var(--text-muted); text-transform:uppercase;">${info.name}</div><div style="font-size:1.4rem; font-weight:700; color:#e06c75;">${risk}</div>${isOwner ? `<div style="margin-top:0.3rem;"><button class="stat-adj-btn" onclick="adjustRisk(-1)">${ICONS.arrowDown}</button> <button class="stat-adj-btn" onclick="adjustRisk(1)">${ICONS.arrowUp}</button></div>` : ''}</div></div><div style="font-size:0.85rem; color:var(--text); margin-bottom:0.6rem;"><strong>Эффекты риска:</strong></div><ul style="margin:0; padding-left:1.2rem; color:var(--text-muted); font-size:0.8rem; line-height:1.5;">${info.effects.map(e => `<li>${e}</li>`).join('')}</ul></div>`;
-    const abs = getGestaltAbilities(g, subclass, level);
-    if (abs.length) { html += `<div class="block"><div class="block-title">Способности (${abs.length})</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0.6rem;">`; abs.forEach(ab => { html += `<div class="ability-card-full" style="margin:0;padding:0.7rem;"><div class="ability-name" style="font-size:0.85rem;">${ab.name}</div><div class="ability-source">Ур. ${ab.level}</div><div class="ability-desc" style="font-size:0.75rem;">${ab.desc}</div></div>`; }); html += `</div></div>`; }
-    if (d.trauma) html += `<div class="block"><div class="block-title">Якорь / Травма</div><p style="font-style:italic; margin:0;">"${d.trauma}"</p></div>`;
-    return html;
-}
-
+function renderGestaltRisk() { const d = charData.checklist_data; const g = (d.gestalt || '').toUpperCase(); const subclass = d.subclass || ''; const level = d.level || 1; const risk = d.riskPoints || 0; const resource = d.resourceCurrent || 0; const resourceMax = d.resourceMax || getProficiencyBonus(level) + 1; const riskData = { 'F': { name: 'Отзвук', resource: 'Воспоминания', effects: ['1: помеха на спасброски Мудрости', '2: скорость −10 фт + помеха на проверки Ловкости', '3: в начале хода урон = уровню (психический)', '4+: помеха на все атаки и спасброски'] }, 'U': { name: 'Поглощение', resource: 'Узлы', effects: ['Ур. 1: преимущество на Хар. связанные с привязанностью', 'Ур. 2–3: Связь начинает влиять на решения', 'Ур. 4–5: риск потери контроля'] }, 'E': { name: 'Поглощение / Срыв', resource: 'Эмоции', effects: ['Сильные чувства усиливают и риск, и силу', 'На высоких уровнях — эмоциональный срыв'] }, 'R': { name: 'Фрустрация', resource: 'Потенциал', effects: ['Накапливается при нереализованных целях', 'Высокая фрустрация даёт бонусы, но риск срыва'] }, 'M': { name: 'Диссоциация', resource: 'Весы (−3…+3)', effects: ['Весы показывают внутренний раскол', 'Крайние значения: бонусы + риск потери контроля'] } }; const info = riskData[g] || { name: 'Риск Гештальта', resource: 'Ресурс', effects: ['Выбери Гештальт в настройках'] }; let html = `<div class="block trauma-block"><div class="block-title">А. Гештальт ${g || '—'} ${subclass ? '· ' + subclass : ''}</div><div style="display:flex; gap:1rem; flex-wrap:wrap; margin-bottom:1rem;"><div style="flex:1; min-width:140px; background:rgba(0,0,0,0.2); padding:0.6rem; border-radius:8px;"><div style="font-size:0.65rem; color:var(--text-muted); text-transform:uppercase;">Ресурс (${info.resource})</div><div style="font-size:1.4rem; font-weight:700; color:var(--accent);">${resource} / ${resourceMax}</div>${isOwner ? `<div style="margin-top:0.3rem;"><button class="stat-adj-btn" onclick="adjustResource(-1)">${ICONS.arrowDown}</button> <button class="stat-adj-btn" onclick="adjustResource(1)">${ICONS.arrowUp}</button></div>` : ''}</div><div style="flex:1; min-width:140px; background:rgba(0,0,0,0.2); padding:0.6rem; border-radius:8px;"><div style="font-size:0.65rem; color:var(--text-muted); text-transform:uppercase;">${info.name}</div><div style="font-size:1.4rem; font-weight:700; color:#e06c75;">${risk}</div>${isOwner ? `<div style="margin-top:0.3rem;"><button class="stat-adj-btn" onclick="adjustRisk(-1)">${ICONS.arrowDown}</button> <button class="stat-adj-btn" onclick="adjustRisk(1)">${ICONS.arrowUp}</button></div>` : ''}</div></div><div style="font-size:0.85rem; color:var(--text); margin-bottom:0.6rem;"><strong>Эффекты риска:</strong></div><ul style="margin:0; padding-left:1.2rem; color:var(--text-muted); font-size:0.8rem; line-height:1.5;">${info.effects.map(e => `<li>${e}</li>`).join('')}</ul></div>`; const abs = getGestaltAbilities(g, subclass, level); if (abs.length) { html += `<div class="block"><div class="block-title">Способности (${abs.length})</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0.6rem;">`; abs.forEach(ab => { html += `<div class="ability-card-full" style="margin:0;padding:0.7rem;"><div class="ability-name" style="font-size:0.85rem;">${ab.name}</div><div class="ability-source">Ур. ${ab.level}</div><div class="ability-desc" style="font-size:0.75rem;">${ab.desc}</div></div>`; }); html += `</div></div>`; } if (d.trauma) html += `<div class="block"><div class="block-title">Якорь / Травма</div><p style="font-style:italic; margin:0;">"${d.trauma}"</p></div>`; return html; }
 function adjustResource(delta) { const d = charData.checklist_data; const max = d.resourceMax || getProficiencyBonus(d.level || 1) + 1; d.resourceCurrent = Math.max(0, Math.min(max, (d.resourceCurrent || 0) + delta)); saveToDb(); render(); }
 function adjustRisk(delta) { const d = charData.checklist_data; d.riskPoints = Math.max(0, (d.riskPoints || 0) + delta); saveToDb(); render(); }
 function renderLore() { const d = charData.checklist_data; let html = ''; if (loreData.race) html += `<div class="lore-assistant-card"><h4>${loreData.race.title || d.race}</h4><p>${loreData.race.description || ''}</p>${d.subrace && loreData.race.subraces?.[d.subrace] ? `<div class="lore-sub"><strong>${d.subrace}</strong><span>${loreData.race.subraces[d.subrace]}</span></div>` : ''}</div>`; else if (d.race) html += `<div class="lore-assistant-card"><h4>${d.race}${d.subrace ? ' · ' + d.subrace : ''}</h4><p>${gameData.races?.[d.race]?.bonus || 'Подробное описание на странице расы.'}</p></div>`; if (d.gestalt) { const g = d.gestalt.toUpperCase(); html += `<div class="lore-assistant-card"><h4>А. Гештальт ${g}${d.subclass ? ' · ' + d.subclass : ''}</h4><p>Искусственный дух на данных души. Сила из незакрытого цикла.</p></div>`; } if (d.backstory) html += `<div class="lore-assistant-card"><h4>Предыстория: ${d.backstory}</h4><p>${gameData.backgrounds?.[d.backstory] || ''}</p></div>`; if (d.trait) html += `<div class="lore-assistant-card"><h4>Черта: ${d.trait}</h4><p>${gameData.traits?.[d.trait] || ''}</p></div>`; return html || '<p style="text-align:center; color:var(--text-muted); padding:2rem;">Заполни расу и Гештальт в настройках.</p>'; }
-
 async function saveToDb() { if (isOwner) await supabaseClient.from('characters').update({ checklist_data: charData.checklist_data, name: charData.name }).eq('id', charData.id); }
-
 function adjustCombat(key, delta) { charData.checklist_data.combat[key] = Math.max(0, (parseInt(charData.checklist_data.combat[key]) || 0) + delta); saveToDb(); render(); }
 function setCombat(key, value) { charData.checklist_data.combat[key] = Math.max(0, parseInt(value) || 0); saveToDb(); render(); }
 function adjustSpeed(delta) { charData.checklist_data.speed = Math.max(0, (parseInt(charData.checklist_data.speed) || 0) + delta); saveToDb(); render(); }
@@ -822,13 +534,11 @@ function adjustTempHp(delta) { charData.checklist_data.combat.tempHp = Math.max(
 function setTempHp(value) { charData.checklist_data.combat.tempHp = Math.max(0, parseInt(value) || 0); saveToDb(); render(); }
 function toggleInspiration() { charData.checklist_data.inspiration = !charData.checklist_data.inspiration; saveToDb(); render(); }
 function toggleCondition(condition) { const d = charData.checklist_data; if (d.conditions.includes(condition)) d.conditions = d.conditions.filter(c => c !== condition); else d.conditions.push(condition); saveToDb(); render(); }
-
 function damageHp() { showConfirmModal('Урон', 'Сколько урона получить?', '1', (val) => { const amount = parseInt(val); if (!amount || amount <= 0) return; const d = charData.checklist_data; let remaining = amount; if (d.combat.tempHp > 0) { const tempDamage = Math.min(d.combat.tempHp, remaining); d.combat.tempHp -= tempDamage; remaining -= tempDamage; } d.combat.hp = Math.max(0, d.combat.hp - remaining); saveToDb(); render(); }); }
 function healHp() { showConfirmModal('Лечение', 'Сколько HP восстановить?', '1', (val) => { const amount = parseInt(val); if (!amount || amount <= 0) return; const d = charData.checklist_data; d.combat.hp = Math.min(d.maxHp, d.combat.hp + amount); saveToDb(); render(); }); }
 function setHpDirect() { showConfirmModal('Установить HP', 'Текущее значение HP:', charData.checklist_data.combat.hp, (val) => { const v = parseInt(val); if (isNaN(v)) return; const d = charData.checklist_data; d.combat.hp = Math.max(0, Math.min(d.maxHp, v)); saveToDb(); render(); }); }
 function quickDamage(amount) { const d = charData.checklist_data; let remaining = amount; if (d.combat.tempHp > 0) { const tempDamage = Math.min(d.combat.tempHp, remaining); d.combat.tempHp -= tempDamage; remaining -= tempDamage; } d.combat.hp = Math.max(0, d.combat.hp - remaining); saveToDb(); render(); }
 function quickHeal(amount) { const d = charData.checklist_data; d.combat.hp = Math.min(d.maxHp, d.combat.hp + amount); saveToDb(); render(); }
-
 function updateStat(key, value) { charData.checklist_data.stats[key] = parseInt(value) || 10; saveToDb(); render(); }
 function cycleSkill(skillId) { const d = charData.checklist_data; const isExp = d.expertise.includes(skillId); const isProf = d.skills.includes(skillId); if (!isProf && !isExp) d.skills.push(skillId); else if (isProf && !isExp) { d.skills = d.skills.filter(id => id !== skillId); d.expertise.push(skillId); } else d.expertise = d.expertise.filter(id => id !== skillId); saveToDb(); render(); }
 function toggleSave(key) { const d = charData.checklist_data; if (!d.saves) d.saves = []; if (d.saves.includes(key)) d.saves = d.saves.filter(k => k !== key); else d.saves.push(key); saveToDb(); render(); }
@@ -839,7 +549,6 @@ function addLanguage() { showConfirmModal('Новый язык', 'Названи
 function removeLanguage(lang) { showActionConfirm(`Удалить язык "${lang}"?`, () => { charData.checklist_data.languages = charData.checklist_data.languages.filter(l => l !== lang); saveToDb(); render(); }); }
 function addToolProf(tool) { if (tool && tool.trim()) { charData.checklist_data.toolProfs.push(tool.trim()); saveToDb(); render(); } }
 function removeToolProf(tool) { showActionConfirm(`Удалить "${tool}"?`, () => { charData.checklist_data.toolProfs = charData.checklist_data.toolProfs.filter(t => t !== tool); saveToDb(); render(); }); }
-
 function addItem() { const name = document.getElementById('new-item-name').value.trim(); const weight = parseFloat(document.getElementById('new-item-weight').value) || 0; const qty = parseInt(document.getElementById('new-item-qty').value) || 1; if (name) { charData.checklist_data.inventory.push({ name, qty, weight, equipped: false, properties: '', armorBonus: 0 }); saveToDb(); render(); } }
 function adjustQty(idx, delta) { charData.checklist_data.inventory[idx].qty = Math.max(0, charData.checklist_data.inventory[idx].qty + delta); saveToDb(); render(); }
 function setQty(idx, value) { charData.checklist_data.inventory[idx].qty = Math.max(0, parseInt(value) || 0); saveToDb(); render(); }
@@ -847,7 +556,6 @@ function toggleEquip(idx) { charData.checklist_data.inventory[idx].equipped = !c
 function updateItemField(idx, field, value) { const item = charData.checklist_data.inventory[idx]; if (!item) return; if (field === 'armorBase' || field === 'armorBonus' || field === 'acBonus') item[field] = parseInt(value) || 0; else item[field] = value; saveToDb(); render(); }
 function updateItemFieldDiv(el) { const idx = parseInt(el.dataset.idx); const field = el.dataset.field; const value = el.innerText.replace(/\n$/, ''); charData.checklist_data.inventory[idx][field] = value; saveToDb(); }
 function removeItem(idx) { showActionConfirm('Удалить предмет?', () => { charData.checklist_data.inventory.splice(idx, 1); saveToDb(); render(); }); }
-
 function addWeapon() { const name = document.getElementById('new-weapon-name').value.trim(); if (name) { charData.checklist_data.weapons.push({ name, qty: 1, weight: 2, equipped: false, properties: '', damage: '1d6', damageType: 'рубящий', attackBonus: '+0', range: '5 фт.', hasShield: false, shieldBonus: 2, ability: 'str', magicBonus: 0 }); saveToDb(); render(); } }
 function adjustWeaponQty(idx, delta) { charData.checklist_data.weapons[idx].qty = Math.max(0, charData.checklist_data.weapons[idx].qty + delta); saveToDb(); render(); }
 function setWeaponQty(idx, value) { charData.checklist_data.weapons[idx].qty = Math.max(0, parseInt(value) || 0); saveToDb(); render(); }
@@ -855,79 +563,538 @@ function toggleWeaponEquip(idx) { charData.checklist_data.weapons[idx].equipped 
 function toggleWeaponShield(idx) { charData.checklist_data.weapons[idx].hasShield = !charData.checklist_data.weapons[idx].hasShield; saveToDb(); render(); }
 function updateWeaponFieldDiv(el) { const idx = parseInt(el.dataset.weaponIdx); const field = el.dataset.field; const value = el.innerText.replace(/\n$/, ''); charData.checklist_data.weapons[idx][field] = value; saveToDb(); }
 function removeWeapon(idx) { showActionConfirm('Удалить оружие?', () => { charData.checklist_data.weapons.splice(idx, 1); saveToDb(); render(); }); }
-
 function openWeaponConfig(idx) { const w = charData.checklist_data.weapons[idx]; if (!w) return; currentWeaponIdx = idx; document.getElementById('wcfg-name').value = w.name || ''; document.getElementById('wcfg-damage').value = w.damage || '1d6'; document.getElementById('wcfg-damageType').value = w.damageType || 'рубящий'; document.getElementById('wcfg-ability').value = w.ability || 'str'; document.getElementById('wcfg-magic').value = w.magicBonus || 0; document.getElementById('wcfg-range').value = w.range || '5 фт.'; document.getElementById('wcfg-shieldBonus').value = w.shieldBonus || 2; document.getElementById('wcfg-hasShield').checked = !!w.hasShield; document.getElementById('weaponConfigModal').classList.add('active'); }
 function closeWeaponConfig() { document.getElementById('weaponConfigModal').classList.remove('active'); currentWeaponIdx = null; }
 function saveWeaponConfig() { if (currentWeaponIdx === null) return; const w = charData.checklist_data.weapons[currentWeaponIdx]; w.name = document.getElementById('wcfg-name').value.trim() || w.name; w.damage = document.getElementById('wcfg-damage').value.trim() || '1d6'; w.damageType = document.getElementById('wcfg-damageType').value.trim() || 'рубящий'; w.ability = document.getElementById('wcfg-ability').value; w.magicBonus = parseInt(document.getElementById('wcfg-magic').value) || 0; w.range = document.getElementById('wcfg-range').value.trim() || '5 фт.'; w.shieldBonus = parseInt(document.getElementById('wcfg-shieldBonus').value) || 2; w.hasShield = document.getElementById('wcfg-hasShield').checked; saveToDb(); closeWeaponConfig(); render(); }
-
 function addComponent() { const name = document.getElementById('new-component-name').value.trim(); const weight = parseFloat(document.getElementById('new-component-weight').value) || 0.1; const qty = parseInt(document.getElementById('new-component-qty').value) || 1; if (name) { charData.checklist_data.components.push({ name, qty, weight, description: '' }); saveToDb(); render(); } }
 function adjustComponentQty(idx, delta) { charData.checklist_data.components[idx].qty = Math.max(0, charData.checklist_data.components[idx].qty + delta); saveToDb(); render(); }
 function setComponentQty(idx, value) { charData.checklist_data.components[idx].qty = Math.max(0, parseInt(value) || 0); saveToDb(); render(); }
 function updateComponentFieldDiv(el) { const idx = parseInt(el.dataset.componentIdx); const field = el.dataset.field; const value = el.innerText.replace(/\n$/, ''); charData.checklist_data.components[idx][field] = value; saveToDb(); }
 function removeComponent(idx) { showActionConfirm('Удалить компонент?', () => { charData.checklist_data.components.splice(idx, 1); saveToDb(); render(); }); }
-
 function addAbility() { charData.checklist_data.abilities.push({ name: 'Новая способность', source: '', description: '', usage: '' }); saveToDb(); render(); }
 function updateAbility(idx, field, value) { charData.checklist_data.abilities[idx][field] = value; saveToDb(); }
 function removeAbility(idx) { showActionConfirm('Удалить способность?', () => { charData.checklist_data.abilities.splice(idx, 1); saveToDb(); render(); }); }
 function updateNoteTitle(idx, value) { charData.checklist_data.notes[idx].title = value; saveToDb(); }
 function fmt(id, command) { document.getElementById(id).focus(); document.execCommand(command, false, null); }
-
 function openLinkModal(editorId) { currentRichEditor = editorId; document.getElementById('linkText').value = ''; document.getElementById('linkUrl').value = ''; document.getElementById('linkModal').classList.add('active'); setTimeout(() => document.getElementById('linkText').focus(), 100); }
 function closeLinkModal() { document.getElementById('linkModal').classList.remove('active'); currentRichEditor = null; }
 function insertLink() { const text = document.getElementById('linkText').value.trim(); const url = document.getElementById('linkUrl').value.trim(); if (!url || !currentRichEditor) { closeLinkModal(); return; } const editor = document.getElementById(currentRichEditor); if (!editor) { closeLinkModal(); return; } editor.focus(); const sel = window.getSelection(); let range = (sel.rangeCount > 0) ? sel.getRangeAt(0) : null; if (!range || !editor.contains(range.commonAncestorContainer)) { range = document.createRange(); range.selectNodeContents(editor); range.collapse(false); } const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.textContent = text || url; a.style.color = 'var(--accent)'; range.deleteContents(); range.insertNode(a); range.setStartAfter(a); range.collapse(true); sel.removeAllRanges(); sel.addRange(range); onRichBlur(currentRichEditor); closeLinkModal(); }
 
-function onRichBlur(id) { const el = document.getElementById(id); if (!el) return; const html = el.innerHTML; if (id.startsWith('note-')) charData.checklist_data.notes[parseInt(id.replace('note-', ''))].content = html; else if (id.startsWith('personality-')) charData.checklist_data.personality[id.replace('personality-', '')] = html; else if (id === 'inventory-notes') charData.checklist_data.inventoryNotes = html; else if (id === 'gm-notes') charData.checklist_data.gmNotes = html; else if (id.startsWith('ability-')) charData.checklist_data.abilities[parseInt(id.replace('ability-', ''))].description = html; saveToDb(); }
+function onRichBlur(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const html = el.innerHTML;
+    if (id.startsWith('note-')) charData.checklist_data.notes[parseInt(id.replace('note-', ''))].content = html;
+    else if (id.startsWith('personality-')) charData.checklist_data.personality[id.replace('personality-', '')] = html;
+    else if (id === 'inventory-notes') charData.checklist_data.inventoryNotes = html;
+    else if (id === 'gm-notes') charData.checklist_data.gmNotes = html;
+    else if (id.startsWith('ability-')) charData.checklist_data.abilities[parseInt(id.replace('ability-', ''))].description = html;
+    saveToDb();
+}
 
-function openXpModal() { document.getElementById('xp-amount').value = ''; document.getElementById('xpModal').classList.add('active'); setTimeout(() => document.getElementById('xp-amount').focus(), 100); }
+function openXpModal() {
+    document.getElementById('xp-amount').value = '';
+    document.getElementById('xpModal').classList.add('active');
+    setTimeout(() => document.getElementById('xp-amount').focus(), 100);
+}
 function closeXpModal() { document.getElementById('xpModal').classList.remove('active'); }
-async function changeXp(sign) { const amount = parseInt(document.getElementById('xp-amount').value); if (!amount || amount <= 0) { closeXpModal(); return; } const d = charData.checklist_data; const oldLevel = d.level; d.xp = Math.max(0, (d.xp || 0) + sign * amount); let newLevel = getLevelFromXp(d.xp); if (newLevel > 20) newLevel = 20; d.level = newLevel; await saveToDb(); closeXpModal(); render(); if (newLevel > oldLevel) { let msg = `🎉 Повышение до ${newLevel} уровня!`; if (newLevel === 5 || newLevel === 9 || newLevel === 13 || newLevel === 17) msg += `<small>Бонус мастерства увеличен до +${getProficiencyBonus(newLevel)}</small>`; else msg += `<small>Не забудьте добавить хиты и способности</small>`; showToast(msg); showLevelOverlay(newLevel, true); } else if (newLevel < oldLevel) { showToast(`Уровень понижен до ${newLevel}`); showLevelOverlay(newLevel, false); } }
 
-function showLevelOverlay(level, isUp) { const existing = document.getElementById('levelup-overlay'); if (existing) existing.remove(); const overlay = document.createElement('div'); overlay.id = 'levelup-overlay'; overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:10002;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);animation:fadeIn 0.3s ease;'; const avatarHtml = `<div style="width:140px;height:140px;border-radius:50%;margin:0 auto;background:linear-gradient(135deg, rgba(180,138,217,0.3), rgba(180,138,217,0.05));border:3px solid var(--accent);box-shadow:0 0 40px var(--accent-glow);display:flex;align-items:center;justify-content:center;animation:pulse 2s ease-in-out infinite;"><svg viewBox="0 0 24 24" style="width:64px;height:64px;stroke:var(--accent);fill:none;stroke-width:1.5;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>`; const symbol = isUp ? '<div style="font-size:2.5rem;color:var(--accent);margin-top:0.5rem;animation:bounce 1s ease infinite;">↑</div>' : '<div style="font-size:2.2rem;color:#c44d2a;margin-top:0.5rem;">↓</div>'; const title = isUp ? `Уровень ${level}!` : `Уровень ${level}`; const subtitle = isUp ? `Бонус мастерства: +${getProficiencyBonus(level)}` : 'Опыт был уменьшен'; overlay.innerHTML = `<div style="text-align:center;color:var(--text);max-width:320px;padding:1.5rem;animation:slideUp 0.4s ease;">${avatarHtml}${symbol}<h2 style="font-family:var(--font-heading);color:${isUp ? 'var(--accent)' : '#c44d2a'};margin:1rem 0 0.4rem;font-size:1.8rem;">${title}</h2><p style="color:var(--text-muted);font-size:0.95rem;">${subtitle}</p><button onclick="document.getElementById('levelup-overlay').remove()" style="margin-top:1.2rem;background:var(--accent);color:#fff;border:none;padding:0.6rem 1.6rem;border-radius:8px;cursor:pointer;font-weight:600;">Продолжить</button></div>`; document.body.appendChild(overlay); setTimeout(() => { const el = document.getElementById('levelup-overlay'); if (el) { el.style.animation = 'fadeOut 0.3s ease'; setTimeout(() => el.remove(), 300); } }, 6000); }
+async function changeXp(sign) {
+    const amount = parseInt(document.getElementById('xp-amount').value);
+    if (!amount || amount <= 0) { closeXpModal(); return; }
+    const d = charData.checklist_data;
+    const oldLevel = d.level;
+    d.xp = Math.max(0, (d.xp || 0) + sign * amount);
+    let newLevel = getLevelFromXp(d.xp);
+    if (newLevel > 20) newLevel = 20;
+    d.level = newLevel;
+    await saveToDb();
+    closeXpModal();
+    render();
+    if (newLevel > oldLevel) {
+        let msg = `🎉 Повышение до ${newLevel} уровня!`;
+        if (newLevel === 5 || newLevel === 9 || newLevel === 13 || newLevel === 17) msg += `<small>Бонус мастерства увеличен до +${getProficiencyBonus(newLevel)}</small>`;
+        else msg += `<small>Не забудьте добавить хиты и способности</small>`;
+        showToast(msg);
+        showLevelOverlay(newLevel, true);
+    } else if (newLevel < oldLevel) {
+        showToast(`Уровень понижен до ${newLevel}`);
+        showLevelOverlay(newLevel, false);
+    }
+}
 
-function showToast(html) { const toast = document.getElementById('toast'); toast.innerHTML = html; toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 3500); }
+function showLevelOverlay(level, isUp) {
+    const existing = document.getElementById('levelup-overlay');
+    if (existing) existing.remove();
+    const overlay = document.createElement('div');
+    overlay.id = 'levelup-overlay';
+    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:10002;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);animation:fadeIn 0.3s ease;';
+    const avatarHtml = `<div style="width:140px;height:140px;border-radius:50%;margin:0 auto;background:linear-gradient(135deg, rgba(180,138,217,0.3), rgba(180,138,217,0.05));border:3px solid var(--accent);box-shadow:0 0 40px var(--accent-glow);display:flex;align-items:center;justify-content:center;animation:pulse 2s ease-in-out infinite;"><svg viewBox="0 0 24 24" style="width:64px;height:64px;stroke:var(--accent);fill:none;stroke-width:1.5;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>`;
+    const symbol = isUp ? '<div style="font-size:2.5rem;color:var(--accent);margin-top:0.5rem;animation:bounce 1s ease infinite;">↑</div>' : '<div style="font-size:2.2rem;color:#c44d2a;margin-top:0.5rem;">↓</div>';
+    const title = isUp ? `Уровень ${level}!` : `Уровень ${level}`;
+    const subtitle = isUp ? `Бонус мастерства: +${getProficiencyBonus(level)}` : 'Опыт был уменьшен';
+    overlay.innerHTML = `<div style="text-align:center;color:var(--text);max-width:320px;padding:1.5rem;animation:slideUp 0.4s ease;">${avatarHtml}${symbol}<h2 style="font-family:var(--font-heading);color:${isUp ? 'var(--accent)' : '#c44d2a'};margin:1rem 0 0.4rem;font-size:1.8rem;">${title}</h2><p style="color:var(--text-muted);font-size:0.95rem;">${subtitle}</p><button onclick="document.getElementById('levelup-overlay').remove()" style="margin-top:1.2rem;background:var(--accent);color:#fff;border:none;padding:0.6rem 1.6rem;border-radius:8px;cursor:pointer;font-weight:600;">Продолжить</button></div>`;
+    document.body.appendChild(overlay);
+    setTimeout(() => { const el = document.getElementById('levelup-overlay'); if (el) { el.style.animation = 'fadeOut 0.3s ease'; setTimeout(() => el.remove(), 300); } }, 6000);
+}
 
-function openSettings() { if (!isOwner) return; const d = charData.checklist_data; document.getElementById('set-name').value = charData.name; document.getElementById('set-maxhp').value = d.maxHp; document.getElementById('set-race').value = d.race; document.getElementById('set-subrace').value = d.subrace; document.getElementById('set-backstory').value = d.backstory; document.getElementById('set-gestalt').value = d.gestalt; document.getElementById('set-subclass').value = d.subclass; document.getElementById('set-trauma').value = d.trauma; document.getElementById('set-size').value = d.size || 'Средний'; document.getElementById('settingsModal').classList.add('active'); }
+function showToast(html) {
+    const toast = document.getElementById('toast');
+    toast.innerHTML = html;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3500);
+}
+
+function openSettings() {
+    if (!isOwner) return;
+    const d = charData.checklist_data;
+    document.getElementById('set-name').value = charData.name;
+    document.getElementById('set-maxhp').value = d.maxHp;
+    document.getElementById('set-race').value = d.race;
+    document.getElementById('set-subrace').value = d.subrace;
+    document.getElementById('set-backstory').value = d.backstory;
+    document.getElementById('set-gestalt').value = d.gestalt;
+    document.getElementById('set-subclass').value = d.subclass;
+    document.getElementById('set-trauma').value = d.trauma;
+    document.getElementById('set-size').value = d.size || 'Средний';
+    document.getElementById('settingsModal').classList.add('active');
+}
 function closeSettings() { document.getElementById('settingsModal').classList.remove('active'); }
-async function saveSettings() { charData.name = document.getElementById('set-name').value; const d = charData.checklist_data; d.maxHp = Math.max(1, parseInt(document.getElementById('set-maxhp').value) || 10); if (d.combat.hp > d.maxHp) d.combat.hp = d.maxHp; d.race = document.getElementById('set-race').value; d.subrace = document.getElementById('set-subrace').value; d.backstory = document.getElementById('set-backstory').value; d.gestalt = document.getElementById('set-gestalt').value; d.subclass = document.getElementById('set-subclass').value; d.trauma = document.getElementById('set-trauma').value; d.size = document.getElementById('set-size').value; await loadLore(); await saveToDb(); closeSettings(); render(); }
 
-function switchTab(tab) { currentTab = tab; document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active')); document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active')); document.getElementById('tab-' + tab).classList.add('active'); const btn = document.querySelector(`.tab-btn[data-tab="${tab}"]`); if (btn) btn.classList.add('active'); }
+async function saveSettings() {
+    charData.name = document.getElementById('set-name').value;
+    const d = charData.checklist_data;
+    d.maxHp = Math.max(1, parseInt(document.getElementById('set-maxhp').value) || 10);
+    if (d.combat.hp > d.maxHp) d.combat.hp = d.maxHp;
+    d.race = document.getElementById('set-race').value;
+    d.subrace = document.getElementById('set-subrace').value;
+    d.backstory = document.getElementById('set-backstory').value;
+    d.gestalt = document.getElementById('set-gestalt').value;
+    d.subclass = document.getElementById('set-subclass').value;
+    d.trauma = document.getElementById('set-trauma').value;
+    d.size = document.getElementById('set-size').value;
+    await loadLore();
+    await saveToDb();
+    closeSettings();
+    render();
+}
 
-function initTabDrag() { const container = document.getElementById('tabsContainer'); if (!container) return; let dragged = null; let placeholder = null; container.addEventListener('dragstart', e => { if (e.target.classList.contains('tab-btn')) { dragged = e.target; e.target.style.opacity = '0.4'; placeholder = document.createElement('div'); placeholder.style.cssText = `width: ${e.target.offsetWidth}px; height: ${e.target.offsetHeight}px; background: rgba(180,138,217,0.1); border: 2px dashed var(--accent); border-radius: 4px;`; } }); container.addEventListener('dragend', e => { if (e.target.classList.contains('tab-btn')) { e.target.style.opacity = ''; } if (placeholder) placeholder.remove(); }); container.addEventListener('dragover', e => { e.preventDefault(); if (!placeholder || !dragged) return; const target = e.target.closest('.tab-btn'); if (target && target !== dragged) { const rect = target.getBoundingClientRect(); const after = e.clientX > rect.left + rect.width / 2; if (after) target.after(placeholder); else target.before(placeholder); } }); container.addEventListener('drop', e => { e.preventDefault(); if (!dragged || !placeholder) return; placeholder.replaceWith(dragged); dragged.style.opacity = ''; saveTabOrder(); }); const saved = localStorage.getItem('alterEgo_tabOrder'); if (saved) { try { const order = JSON.parse(saved); order.forEach(id => { const btn = container.querySelector(`[data-tab="${id}"]`); if (btn) container.appendChild(btn); }); } catch {} } }
-function saveTabOrder() { const container = document.getElementById('tabsContainer'); if (!container) return; const order = [...container.querySelectorAll('.tab-btn')].map(b => b.dataset.tab); localStorage.setItem('alterEgo_tabOrder', JSON.stringify(order)); }
+function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    const btn = document.querySelector(`.tab-btn[data-tab="${tab}"]`);
+    if (btn) btn.classList.add('active');
+}
 
-function toggleGMMode() { document.body.classList.toggle('gm-mode'); const isGM = document.body.classList.contains('gm-mode'); localStorage.setItem('alterEgo_gmMode', isGM); const btn = document.getElementById('gmToggleBtn'); if (btn) btn.innerHTML = isGM ? '👁️ Обычный режим' : '🔍 Режим Мастера'; render(); }
+function initTabDrag() {
+    const container = document.getElementById('tabsContainer');
+    if (!container) return;
+    let dragged = null;
+    let placeholder = null;
+    container.addEventListener('dragstart', e => {
+        if (e.target.classList.contains('tab-btn')) {
+            dragged = e.target;
+            e.target.style.opacity = '0.4';
+            placeholder = document.createElement('div');
+            placeholder.style.cssText = `width: ${e.target.offsetWidth}px; height: ${e.target.offsetHeight}px; background: rgba(180,138,217,0.1); border: 2px dashed var(--accent); border-radius: 4px;`;
+        }
+    });
+    container.addEventListener('dragend', e => {
+        if (e.target.classList.contains('tab-btn')) e.target.style.opacity = '';
+        if (placeholder) placeholder.remove();
+    });
+    container.addEventListener('dragover', e => {
+        e.preventDefault();
+        if (!placeholder || !dragged) return;
+        const target = e.target.closest('.tab-btn');
+        if (target && target !== dragged) {
+            const rect = target.getBoundingClientRect();
+            const after = e.clientX > rect.left + rect.width / 2;
+            if (after) target.after(placeholder); else target.before(placeholder);
+        }
+    });
+    container.addEventListener('drop', e => {
+        e.preventDefault();
+        if (!dragged || !placeholder) return;
+        placeholder.replaceWith(dragged);
+        dragged.style.opacity = '';
+        saveTabOrder();
+    });
+    const saved = localStorage.getItem('alterEgo_tabOrder');
+    if (saved) {
+        try {
+            const order = JSON.parse(saved);
+            order.forEach(id => { const btn = container.querySelector(`[data-tab="${id}"]`); if (btn) container.appendChild(btn); });
+        } catch {}
+    }
+}
+function saveTabOrder() {
+    const container = document.getElementById('tabsContainer');
+    if (!container) return;
+    const order = [...container.querySelectorAll('.tab-btn')].map(b => b.dataset.tab);
+    localStorage.setItem('alterEgo_tabOrder', JSON.stringify(order));
+}
 
-function spawnAshParticles() { const hpFill = document.querySelector('.hp-bar-fill'); if (!hpFill) return; hpFill.querySelectorAll('.ash-particle').forEach(p => p.remove()); const particleCount = 8; for (let i = 0; i < particleCount; i++) { const particle = document.createElement('div'); particle.classList.add('ash-particle'); const size = Math.random() * 3 + 1; const left = Math.random() * 100; const delay = Math.random() * 3; const duration = Math.random() * 2 + 2; particle.style.width = `${size}px`; particle.style.height = `${size}px`; particle.style.left = `${left}%`; particle.style.bottom = '0'; particle.style.animationDelay = `${delay}s`; particle.style.animationDuration = `${duration}s`; hpFill.appendChild(particle); } }
+function toggleGMMode() {
+    document.body.classList.toggle('gm-mode');
+    const isGM = document.body.classList.contains('gm-mode');
+    localStorage.setItem('alterEgo_gmMode', isGM);
+    const btn = document.getElementById('gmToggleBtn');
+    if (btn) btn.innerHTML = isGM ? '👁️ Обычный режим' : '🔍 Режим Мастера';
+    render();
+}
+
+function spawnAshParticles() {
+    const hpFill = document.querySelector('.hp-bar-fill');
+    if (!hpFill) return;
+    hpFill.querySelectorAll('.ash-particle').forEach(p => p.remove());
+    const particleCount = 8;
+    for (let i = 0; i < particleCount; i++) {
+        const particle = document.createElement('div');
+        particle.classList.add('ash-particle');
+        const size = Math.random() * 3 + 1;
+        const left = Math.random() * 100;
+        const delay = Math.random() * 3;
+        const duration = Math.random() * 2 + 2;
+        particle.style.width = `${size}px`;
+        particle.style.height = `${size}px`;
+        particle.style.left = `${left}%`;
+        particle.style.bottom = '0';
+        particle.style.animationDelay = `${delay}s`;
+        particle.style.animationDuration = `${duration}s`;
+        hpFill.appendChild(particle);
+    }
+}
 
 // === DICE ROLLER ===
-function openDiceOverlay() { document.getElementById('diceOverlay').classList.add('active'); if (navigator.vibrate) navigator.vibrate(30); }
+function openDiceOverlay() {
+    document.getElementById('diceOverlay').classList.add('active');
+    if (navigator.vibrate) navigator.vibrate(30);
+}
 function closeDiceOverlay() { document.getElementById('diceOverlay').classList.remove('active'); }
-function rollDice(sides, modifier = 0) { const roll = Math.floor(Math.random() * sides) + 1; const total = roll + modifier; const formula = `1d${sides}${modifier > 0 ? '+' + modifier : (modifier < 0 ? modifier : '')}`; const resultValue = document.getElementById('diceResultValue'); const resultFormula = document.getElementById('diceResultFormula'); resultValue.style.animation = 'none'; setTimeout(() => { resultValue.textContent = total; resultFormula.textContent = `${formula} = ${roll}${modifier > 0 ? ' + ' + modifier : (modifier < 0 ? ' − ' + Math.abs(modifier) : '')}`; resultValue.style.animation = 'diceRoll 0.5s ease'; }, 10); if (navigator.vibrate) navigator.vibrate([20, 30, 40]); addToHistory(formula, total); return total; }
-function rollCustom() { const input = document.getElementById('diceModifier').value.trim(); if (!input) return; const match = input.match(/(\d*)d(\d+)([+-]\d+)?/i); if (!match) { const num = parseInt(input); if (!isNaN(num)) { document.getElementById('diceResultValue').textContent = num; document.getElementById('diceResultFormula').textContent = `Число: ${num}`; addToHistory(input, num); if (navigator.vibrate) navigator.vibrate([20, 30, 40]); } return; } const count = parseInt(match[1]) || 1; const sides = parseInt(match[2]); const mod = parseInt(match[3]) || 0; let total = 0; let rolls = []; for (let i = 0; i < count; i++) { const roll = Math.floor(Math.random() * sides) + 1; rolls.push(roll); total += roll; } total += mod; const formula = `${count}d${sides}${mod > 0 ? '+' + mod : (mod < 0 ? mod : '')}`; document.getElementById('diceResultValue').textContent = total; document.getElementById('diceResultFormula').textContent = `${formula} = [${rolls.join(', ')}]${mod > 0 ? ' + ' + mod : (mod < 0 ? ' − ' + Math.abs(mod) : '')}`; if (navigator.vibrate) navigator.vibrate([20, 30, 40]); addToHistory(formula, total); }
-function addToHistory(formula, result) { diceHistory.unshift({ formula, result, time: new Date().toLocaleTimeString() }); if (diceHistory.length > 10) diceHistory.pop(); const historyEl = document.getElementById('diceHistory'); historyEl.innerHTML = diceHistory.map(item => `<div class="dice-history-item"><span class="dice-history-formula">${item.formula}</span><span class="dice-history-result">${item.result}</span></div>`).join(''); }
 
-function setupMobileDiceIntegration() {
-    let longPressTimer = null; const LONG_PRESS_DURATION = 500;
-    document.querySelectorAll('.skill-row').forEach(row => {
-        row.classList.add('long-press-hint');
-        row.addEventListener('touchstart', (e) => { const skillId = row.dataset.skillId; if (!skillId) return; longPressTimer = setTimeout(() => { e.preventDefault(); rollSkillCheckMobile(skillId); }, LONG_PRESS_DURATION); }, { passive: false });
-        row.addEventListener('touchend', () => { clearTimeout(longPressTimer); }); row.addEventListener('touchmove', () => { clearTimeout(longPressTimer); });
-        row.addEventListener('click', (e) => { if (!isMobile && e.shiftKey) { e.preventDefault(); e.stopPropagation(); rollSkillCheckMobile(row.dataset.skillId); } });
+function rollDice(sides, modifier = 0) {
+    const roll = Math.floor(Math.random() * sides) + 1;
+    const total = roll + modifier;
+    const formula = `1d${sides}${modifier > 0 ? '+' + modifier : (modifier < 0 ? modifier : '')}`;
+    const resultValue = document.getElementById('diceResultValue');
+    const resultFormula = document.getElementById('diceResultFormula');
+    resultValue.style.animation = 'none';
+    setTimeout(() => {
+        resultValue.textContent = total;
+        resultFormula.textContent = `${formula} = ${roll}${modifier > 0 ? ' + ' + modifier : (modifier < 0 ? ' − ' + Math.abs(modifier) : '')}`;
+        resultValue.style.animation = 'diceRoll 0.5s ease';
+        if (sides === 20 && roll === 20) {
+            document.getElementById('diceResult').classList.add('critical');
+            setTimeout(() => document.getElementById('diceResult').classList.remove('critical'), 600);
+        }
+    }, 10);
+    if (navigator.vibrate) navigator.vibrate([20, 30, 40]);
+    addToHistory(formula, total);
+    return total;
+}
+
+function rollCustom() {
+    const input = document.getElementById('diceModifier').value.trim();
+    if (!input) return;
+    const match = input.match(/(\d*)d(\d+)([+-]\d+)?/i);
+    if (!match) {
+        const num = parseInt(input);
+        if (!isNaN(num)) {
+            document.getElementById('diceResultValue').textContent = num;
+            document.getElementById('diceResultFormula').textContent = `Число: ${num}`;
+            addToHistory(input, num);
+            if (navigator.vibrate) navigator.vibrate([20, 30, 40]);
+        }
+        return;
+    }
+    const count = parseInt(match[1]) || 1;
+    const sides = parseInt(match[2]);
+    const mod = parseInt(match[3]) || 0;
+    let total = 0;
+    let rolls = [];
+    for (let i = 0; i < count; i++) {
+        const roll = Math.floor(Math.random() * sides) + 1;
+        rolls.push(roll);
+        total += roll;
+    }
+    total += mod;
+    const formula = `${count}d${sides}${mod > 0 ? '+' + mod : (mod < 0 ? mod : '')}`;
+    document.getElementById('diceResultValue').textContent = total;
+    document.getElementById('diceResultFormula').textContent = `${formula} = [${rolls.join(', ')}]${mod > 0 ? ' + ' + mod : (mod < 0 ? ' − ' + Math.abs(mod) : '')}`;
+    if (navigator.vibrate) navigator.vibrate([20, 30, 40]);
+    addToHistory(formula, total);
+}
+
+function addToHistory(formula, result) {
+    diceHistory.unshift({ formula, result, time: new Date().toLocaleTimeString() });
+    if (diceHistory.length > 10) diceHistory.pop();
+    const historyEl = document.getElementById('diceHistory');
+    historyEl.innerHTML = diceHistory.map(item => `<div class="dice-history-item"><span class="dice-history-formula">${item.formula}</span><span class="dice-history-result">${item.result}</span></div>`).join('');
+}
+
+// === БРОСКИ НА ХАРАКТЕРИСТИКАХ, НАВЫКАХ И ОРУЖИИ ===
+function setupDiceIntegration() {
+    let longPressTimer = null;
+    const LONG_PRESS_DURATION = 500;
+
+    document.querySelectorAll('.ability-card').forEach(card => {
+        card.addEventListener('click', (e) => {
+            if (e.target.tagName === 'INPUT') return;
+            const ability = card.dataset.ability;
+            if (ability) rollAbilityCheck(ability);
+        });
+        card.addEventListener('touchstart', (e) => {
+            if (e.target.tagName === 'INPUT') return;
+            const ability = card.dataset.ability;
+            if (!ability) return;
+            longPressTimer = setTimeout(() => { e.preventDefault(); rollAbilityCheck(ability); }, LONG_PRESS_DURATION);
+        }, { passive: false });
+        card.addEventListener('touchend', () => clearTimeout(longPressTimer));
+        card.addEventListener('touchmove', () => clearTimeout(longPressTimer));
     });
+
+    document.querySelectorAll('.skill-row').forEach(row => {
+        row.addEventListener('click', (e) => {
+            if (e.target.classList.contains('skill-dot') || e.target.classList.contains('name')) return;
+            const skillId = row.dataset.skillId;
+            if (skillId && !skillId.startsWith('save_')) rollSkillCheck(skillId);
+        });
+        row.addEventListener('touchstart', (e) => {
+            const skillId = row.dataset.skillId;
+            if (!skillId || skillId.startsWith('save_')) return;
+            longPressTimer = setTimeout(() => { e.preventDefault(); rollSkillCheck(skillId); }, LONG_PRESS_DURATION);
+        }, { passive: false });
+        row.addEventListener('touchend', () => clearTimeout(longPressTimer));
+        row.addEventListener('touchmove', () => clearTimeout(longPressTimer));
+    });
+
     document.querySelectorAll('.weapon-item').forEach((item) => {
-        item.classList.add('long-press-hint');
-        item.addEventListener('touchstart', (e) => { longPressTimer = setTimeout(() => { e.preventDefault(); rollAttackMobile(parseInt(item.dataset.weaponIdx)); }, LONG_PRESS_DURATION); }, { passive: false });
-        item.addEventListener('touchend', () => { clearTimeout(longPressTimer); }); item.addEventListener('touchmove', () => { clearTimeout(longPressTimer); });
-        item.addEventListener('click', (e) => { if (!isMobile && e.shiftKey) { e.preventDefault(); e.stopPropagation(); rollAttackMobile(parseInt(item.dataset.weaponIdx)); } });
+        item.addEventListener('click', (e) => {
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON' || e.target.tagName === 'SELECT') return;
+            const idx = parseInt(item.dataset.weaponIdx);
+            if (!isNaN(idx)) rollAttack(idx);
+        });
+        item.addEventListener('touchstart', (e) => {
+            longPressTimer = setTimeout(() => {
+                e.preventDefault();
+                const idx = parseInt(item.dataset.weaponIdx);
+                if (!isNaN(idx)) rollAttack(idx);
+            }, LONG_PRESS_DURATION);
+        }, { passive: false });
+        item.addEventListener('touchend', () => clearTimeout(longPressTimer));
+        item.addEventListener('touchmove', () => clearTimeout(longPressTimer));
     });
 }
-function rollSkillCheckMobile(skillId) { const d = charData.checklist_data; const skill = SKILLS_LIST.find(s => s.id === skillId); if (!skill) return; const isExp = d.expertise.includes(skillId); const isProf = d.skills.includes(skillId); const bonus = getSkillBonus(skillId, d.stats[skill.stat], isProf, isExp); const mod = parseInt(bonus); const result = rollDice(20, mod); openDiceOverlay(); showToast(`🎲 ${skill.name}: ${result}`); }
-function rollAttackMobile(weaponIdx) { const weapon = charData.checklist_data.weapons[weaponIdx]; if (!weapon) return; const d = charData.checklist_data; const prof = getProficiencyBonus(d.level || 1); const abilityKey = weapon.ability || 'str'; const mod = getModNum(d.stats[abilityKey] || 10); const magic = parseInt(weapon.magicBonus || 0) || 0; const totalMod = mod + prof + magic; const result = rollDice(20, totalMod); openDiceOverlay(); showToast(`⚔️ ${weapon.name}: ${result}`); }
 
-if (!isMobile) { document.addEventListener('keydown', (e) => { if (e.key === 'd' || e.key === 'D') { if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') openDiceOverlay(); } if (e.key === 'Escape') closeDiceOverlay(); }); }
-if (isMobile) { let touchStartY = 0; const dicePanel = document.querySelector('.dice-panel'); if (dicePanel) { dicePanel.addEventListener('touchstart', (e) => { touchStartY = e.touches[0].clientY; }, { passive: true }); dicePanel.addEventListener('touchmove', (e) => { const touchY = e.touches[0].clientY; const diff = touchY - touchStartY; if (diff > 100) closeDiceOverlay(); }, { passive: true }); } }
+function rollAbilityCheck(ability) {
+    const d = charData.checklist_data;
+    const mod = getModNum(d.stats[ability] || 10);
+    const result = rollDice(20, mod);
+    openDiceOverlay();
+    showToast(`🎲 ${ABILITIES.find(a => a.key === ability)?.abbr || ability}: ${result}`);
+}
+function rollSkillCheck(skillId) {
+    const d = charData.checklist_data;
+    const skill = SKILLS_LIST.find(s => s.id === skillId);
+    if (!skill) return;
+    const isExp = d.expertise.includes(skillId);
+    const isProf = d.skills.includes(skillId);
+    const bonus = getSkillBonus(skillId, d.stats[skill.stat], isProf, isExp);
+    const mod = parseInt(bonus);
+    const result = rollDice(20, mod);
+    openDiceOverlay();
+    showToast(`🎲 ${skill.name}: ${result}`);
+}
+function rollAttack(weaponIdx) {
+    const weapon = charData.checklist_data.weapons[weaponIdx];
+    if (!weapon) return;
+    const d = charData.checklist_data;
+    const prof = getProficiencyBonus(d.level || 1);
+    const abilityKey = weapon.ability || 'str';
+    const mod = getModNum(d.stats[abilityKey] || 10);
+    const magic = parseInt(weapon.magicBonus || 0) || 0;
+    const totalMod = mod + prof + magic;
+    const result = rollDice(20, totalMod);
+    openDiceOverlay();
+    showToast(`⚔️ ${weapon.name}: ${result}`);
+}
+
+// === DRAGGABLE DICE PANEL ===
+function initDraggablePanel() {
+    const panel = document.getElementById('dicePanel');
+    const handle = document.getElementById('diceDragHandle');
+    if (!panel || !handle) return;
+    let isDragging = false, startX, startY, initialX, initialY;
+    const startDrag = (e) => {
+        isDragging = true;
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        startX = clientX; startY = clientY;
+        const rect = panel.getBoundingClientRect();
+        initialX = rect.left; initialY = rect.top;
+        panel.classList.add('dragging');
+        e.preventDefault();
+    };
+    const doDrag = (e) => {
+        if (!isDragging) return;
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        const dx = clientX - startX; const dy = clientY - startY;
+        panel.style.position = 'fixed';
+        panel.style.left = `${initialX + dx}px`;
+        panel.style.top = `${initialY + dy}px`;
+        panel.style.transform = 'none';
+        panel.style.margin = '0';
+    };
+    const stopDrag = () => { if (!isDragging) return; isDragging = false; panel.classList.remove('dragging'); };
+    handle.addEventListener('mousedown', startDrag);
+    handle.addEventListener('touchstart', startDrag, { passive: false });
+    document.addEventListener('mousemove', doDrag);
+    document.addEventListener('touchmove', doDrag, { passive: false });
+    document.addEventListener('mouseup', stopDrag);
+    document.addEventListener('touchend', stopDrag);
+}
+
+// === RADAR CHART ===
+let currentRadarTab = 'stats';
+
+function generateMiniRadar() {
+    const d = charData.checklist_data;
+    const stats = d.stats;
+    const values = [stats.str, stats.dex, stats.con, stats.int, stats.wis, stats.cha];
+    const maxVal = 20;
+    const size = 80;
+    const center = size / 2;
+    const radius = size / 2 - 10;
+    const labels = ['СИЛ', 'ЛОВ', 'ТЕЛ', 'ИНТ', 'МУД', 'ХАР'];
+    const points = values.map((v, i) => {
+        const angle = (Math.PI * 2 * i) / 6 - Math.PI / 2;
+        const r = (v / maxVal) * radius;
+        return `${center + r * Math.cos(angle)},${center + r * Math.sin(angle)}`;
+    }).join(' ');
+    const gridLines = [0.25, 0.5, 0.75, 1].map(scale => {
+        const pts = labels.map((_, i) => {
+            const angle = (Math.PI * 2 * i) / 6 - Math.PI / 2;
+            const r = radius * scale;
+            return `${center + r * Math.cos(angle)},${center + r * Math.sin(angle)}`;
+        }).join(' ');
+        return `<polygon points="${pts}" fill="none" stroke="var(--border)" stroke-width="0.5" opacity="0.5"/>`;
+    }).join('');
+    const axes = labels.map((_, i) => {
+        const angle = (Math.PI * 2 * i) / 6 - Math.PI / 2;
+        return `<line x1="${center}" y1="${center}" x2="${center + radius * Math.cos(angle)}" y2="${center + radius * Math.sin(angle)}" stroke="var(--border)" stroke-width="0.5" opacity="0.5"/>`;
+    }).join('');
+    return `<svg viewBox="0 0 ${size} ${size}">${gridLines}${axes}<polygon points="${points}" fill="var(--accent)" opacity="0.3" stroke="var(--accent)" stroke-width="1.5" filter="url(#ash-edge)"/></svg>`;
+}
+
+function openRadarModal() {
+    document.getElementById('radarModal').classList.add('active');
+    drawRadarChart('stats');
+}
+function closeRadarModal() { document.getElementById('radarModal').classList.remove('active'); }
+
+function switchRadarTab(tab) {
+    currentRadarTab = tab;
+    document.querySelectorAll('.radar-tab').forEach(t => t.classList.remove('active'));
+    event.target.classList.add('active');
+    drawRadarChart(tab);
+}
+
+function drawRadarChart(type) {
+    const d = charData.checklist_data;
+    const container = document.getElementById('radarChartContainer');
+    if (!container) return;
+    const size = 400;
+    const center = size / 2;
+    const radius = size / 2 - 60;
+    let labels, values, maxVal;
+    if (type === 'stats') {
+        labels = ['СИЛ', 'ЛОВ', 'ТЕЛ', 'ИНТ', 'МУД', 'ХАР'];
+        values = [d.stats.str, d.stats.dex, d.stats.con, d.stats.int, d.stats.wis, d.stats.cha];
+        maxVal = 20;
+    } else if (type === 'saves') {
+        labels = ['СИЛ', 'ЛОВ', 'ТЕЛ', 'ИНТ', 'МУД', 'ХАР'];
+        const prof = getProficiencyBonus(d.level || 1);
+        values = labels.map((l, i) => {
+            const key = ['str', 'dex', 'con', 'int', 'wis', 'cha'][i];
+            const mod = getModNum(d.stats[key]);
+            const isProf = (d.saves || []).includes(key);
+            return mod + (isProf ? prof : 0);
+        });
+        maxVal = 10;
+    } else if (type === 'skills') {
+        labels = ['Акроб', 'Магия', 'Атлет', 'Обман', 'Анализ', 'Воспр'];
+        const prof = getProficiencyBonus(d.level || 1);
+        values = [
+            getModNum(d.stats.dex) + (d.skills.includes('acrobatics') ? prof : 0) + (d.expertise.includes('acrobatics') ? prof : 0),
+            getModNum(d.stats.int) + (d.skills.includes('arcana') ? prof : 0) + (d.expertise.includes('arcana') ? prof : 0),
+            getModNum(d.stats.str) + (d.skills.includes('athletics') ? prof : 0) + (d.expertise.includes('athletics') ? prof : 0),
+            getModNum(d.stats.cha) + (d.skills.includes('deception') ? prof : 0) + (d.expertise.includes('deception') ? prof : 0),
+            getModNum(d.stats.int) + (d.skills.includes('investigation') ? prof : 0) + (d.expertise.includes('investigation') ? prof : 0),
+            getModNum(d.stats.wis) + (d.skills.includes('perception') ? prof : 0) + (d.expertise.includes('perception') ? prof : 0)
+        ];
+        maxVal = 15;
+    }
+    const points = values.map((v, i) => {
+        const angle = (Math.PI * 2 * i) / labels.length - Math.PI / 2;
+        const r = Math.max(0, Math.min(1, v / maxVal)) * radius;
+        return `${center + r * Math.cos(angle)},${center + r * Math.sin(angle)}`;
+    }).join(' ');
+    const gridLines = [0.25, 0.5, 0.75, 1].map(scale => {
+        const pts = labels.map((_, i) => {
+            const angle = (Math.PI * 2 * i) / labels.length - Math.PI / 2;
+            const r = radius * scale;
+            return `${center + r * Math.cos(angle)},${center + r * Math.sin(angle)}`;
+        }).join(' ');
+        return `<polygon points="${pts}" fill="none" stroke="var(--border)" stroke-width="1" opacity="0.4"/>`;
+    }).join('');
+    const axes = labels.map((label, i) => {
+        const angle = (Math.PI * 2 * i) / labels.length - Math.PI / 2;
+        const x = center + radius * Math.cos(angle);
+        const y = center + radius * Math.sin(angle);
+        const labelX = center + (radius + 30) * Math.cos(angle);
+        const labelY = center + (radius + 30) * Math.sin(angle);
+        return `<line x1="${center}" y1="${center}" x2="${x}" y2="${y}" stroke="var(--border)" stroke-width="1" opacity="0.4"/><text x="${labelX}" y="${labelY}" text-anchor="middle" dominant-baseline="middle" fill="var(--accent)" font-size="12" font-family="var(--font-heading)">${label}</text><text x="${labelX}" y="${labelY + 15}" text-anchor="middle" fill="var(--text)" font-size="11" font-weight="600">${values[i]}</text>`;
+    }).join('');
+    container.innerHTML = `<svg viewBox="0 0 ${size} ${size}" style="width:100%;height:100%;">${gridLines}${axes}<polygon points="${points}" fill="var(--accent)" opacity="0.25" stroke="var(--accent)" stroke-width="2" filter="url(#ash-edge)"><animate attributeName="opacity" values="0.25;0.35;0.25" dur="3s" repeatCount="indefinite"/></polygon></svg>`;
+}
+
+// Горячие клавиши
+if (!isMobile) {
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'd' || e.key === 'D') {
+            if (e.target.tagName !== 'INPUT' && e.target.tagName !== 'TEXTAREA') openDiceOverlay();
+        }
+        if (e.key === 'Escape') {
+            closeDiceOverlay();
+            closeRadarModal();
+        }
+    });
+}
+
+// Свайп для закрытия оверлея на мобильных
+if (isMobile) {
+    let touchStartY = 0;
+    const dicePanel = document.querySelector('.dice-panel');
+    if (dicePanel) {
+        dicePanel.addEventListener('touchstart', (e) => { touchStartY = e.touches[0].clientY; }, { passive: true });
+        dicePanel.addEventListener('touchmove', (e) => {
+            const touchY = e.touches[0].clientY;
+            if (touchY - touchStartY > 100) closeDiceOverlay();
+        }, { passive: true });
+    }
+}
+
+// Инициализация перетаскиваемой панели после загрузки
+document.addEventListener('DOMContentLoaded', () => {
+    setTimeout(initDraggablePanel, 500);
+});
 </script>
 
+<!-- SVG-фильтр для эффекта неровного пепла -->
 <svg width="0" height="0" style="position: absolute;">
     <defs>
         <filter id="ash-edge" x="-5%" y="-20%" width="110%" height="150%">
