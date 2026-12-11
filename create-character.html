@@ -20,29 +20,27 @@
         .form-group label { display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.4rem; font-weight: 500; }
         
         /* КРАСИВЫЕ ВЫПАДАЮЩИЕ СПИСКИ */
-        .form-control { 
-            width: 100%; padding: 0.8rem 1rem; border-radius: 10px; 
-            border: 1px solid var(--border); background: var(--bg-nav); 
-            color: var(--text); font-family: var(--font-body); font-size: 0.95rem; 
-            outline: none; transition: border-color 0.3s, box-shadow 0.3s;
-        }
+        .form-control { width: 100%; padding: 0.8rem 1rem; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-nav); color: var(--text); font-family: var(--font-body); font-size: 0.95rem; outline: none; transition: border-color 0.3s, box-shadow 0.3s; }
         .form-control:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
-        
-        /* Стилизация селекта */
-        select.form-control {
-            cursor: pointer;
-            appearance: none; -webkit-appearance: none;
-            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23b48ad9' stroke-width='2'%3e%3cpolyline points='6 9 12 15 18 9'/%3e%3c/svg%3e");
-            background-repeat: no-repeat; background-position: right 1rem center; padding-right: 2.5rem;
-        }
-        /* Стилизация опций (работает в некоторых браузерах) */
-        select.form-control option {
-            background: var(--bg-nav); color: var(--text); padding: 10px;
-        }
+        select.form-control { cursor: pointer; appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23b48ad9' stroke-width='2'%3e%3cpolyline points='6 9 12 15 18 9'/%3e%3c/svg%3e"); background-repeat: no-repeat; background-position: right 1rem center; padding-right: 2.5rem; }
+        select.form-control option { background: var(--bg-nav); color: var(--text); padding: 10px; }
 
         .custom-input { margin-top: 0.5rem; animation: slideDown 0.3s ease; border-color: var(--accent) !important; border-style: dashed !important; }
         @keyframes slideDown { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
         
+        /* МАГИЧЕСКИЕ КНОПКИ */
+        .btn-magic { 
+            background: linear-gradient(135deg, var(--accent) 0%, #9d6bb5 100%); 
+            color: #fff; border: none; padding: 0.6rem 1.2rem; border-radius: 50px; 
+            font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem; 
+            box-shadow: 0 4px 15px rgba(180, 138, 217, 0.3); transition: all 0.3s; 
+            font-family: var(--font-body); font-size: 0.9rem;
+        }
+        .btn-magic:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(180, 138, 217, 0.5); }
+        .btn-magic:active { transform: scale(0.96); }
+
+        .btn-small { padding: 0.3rem 0.8rem; font-size: 0.8rem; }
+
         /* Блок характеристик */
         .stat-row { display: flex; align-items: center; gap: 0.5rem; }
         .stepper { display: flex; align-items: center; background: var(--bg-nav); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; transition: border-color 0.3s, box-shadow 0.3s; flex: 1; }
@@ -52,16 +50,16 @@
         .stepper-input { flex: 1; min-width: 0; border: none; background: transparent; color: var(--text); text-align: center; font-size: 1rem; font-weight: 700; outline: none; -moz-appearance: textfield; }
         .stepper-input::-webkit-outer-spin-button, .stepper-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
         
-        /* Зеленый индикатор бонуса */
-        .bonus-indicator {
-            font-size: 0.85rem; font-weight: 700; color: #4ade80; 
-            min-width: 35px; text-align: left;
-            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        }
+        /* Зеленый индикатор */
+        .bonus-indicator { font-size: 0.85rem; font-weight: 700; color: #4ade80; min-width: 35px; text-align: left; animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
         @keyframes popIn { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
         .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.8rem; }
         @media (min-width: 600px) { .stats-grid { grid-template-columns: repeat(3, 1fr); } }
+
+        /* Выбор бонусов (при конфликте) */
+        .bonus-choice-box { display: flex; gap: 0.5rem; margin-top: 0.5rem; animation: slideDown 0.3s; }
+        .bonus-choice-box select { padding: 0.5rem; font-size: 0.85rem; }
 
         .toggle-group { display: flex; align-items: center; justify-content: space-between; background: var(--bg-nav); padding: 0.8rem 1rem; border-radius: 10px; border: 1px solid var(--border); }
         .toggle-switch { position: relative; display: inline-block; width: 46px; height: 24px; }
@@ -71,6 +69,7 @@
         input:checked + .slider { background-color: var(--accent); }
         input:checked + .slider:before { transform: translateX(22px); }
 
+        /* Превью */
         .preview-col { position: sticky; top: 100px; }
         @media (max-width: 900px) { .preview-col { position: static; } }
         .preview-card { background: linear-gradient(145deg, rgba(22, 18, 32, 0.95), rgba(14, 11, 22, 0.98)); border: 1px solid var(--accent-glow); border-radius: var(--radius); padding: 2rem; box-shadow: 0 0 40px rgba(180, 138, 217, 0.15); position: relative; overflow: hidden; }
@@ -86,14 +85,27 @@
         .combat-stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 1rem; }
         .save-row { margin-top: 2rem; display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
         .save-row .auth-submit-btn { max-width: 250px; width: 100%; padding: 1rem; font-size: 1.05rem; }
-        .save-row .roll-btn { max-width: 250px; width: 100%; padding: 1rem; font-size: 1.05rem; border-radius: 10px; }
+        
         .hint-box { display: none; margin-top: 0.5rem; padding: 0.6rem 0.9rem; background: rgba(180, 138, 217, 0.08); border-left: 3px solid var(--accent); border-radius: 0 6px 6px 0; font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; animation: slideDown 0.3s ease; }
         .hint-box strong { color: var(--accent); }
-        .skills-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 0.5rem; }
-        .skill-checkbox { display: flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0.6rem; background: var(--bg-nav); border: 1px solid var(--border); border-radius: 6px; font-size: 0.85rem; cursor: pointer; transition: border-color 0.2s, background 0.2s; }
-        .skill-checkbox:hover { border-color: var(--accent); }
-        .skill-checkbox input { accent-color: var(--accent); }
-        .skill-checkbox.disabled { opacity: 0.4; pointer-events: none; }
+
+        /* НАВЫКИ (ЧИПЫ) */
+        .skills-grid { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+        .skill-chip { 
+            display: inline-flex; align-items: center; gap: 0.4rem; 
+            padding: 0.5rem 1rem; border-radius: 50px; 
+            background: var(--bg-nav); border: 1px solid var(--border); 
+            font-size: 0.85rem; cursor: pointer; transition: all 0.2s; 
+            color: var(--text-muted); user-select: none;
+        }
+        .skill-chip:hover { border-color: var(--accent); color: var(--text); }
+        .skill-chip.active { 
+            background: var(--accent-glow); border-color: var(--accent); 
+            color: var(--accent); font-weight: 600; 
+            box-shadow: 0 0 10px rgba(180, 138, 217, 0.2);
+        }
+        .skill-chip input { display: none; }
+        .skill-chip .stat-abbr { font-size: 0.7rem; opacity: 0.6; margin-left: 2px; }
     </style>
 </head>
 <body class="has-bottom-nav">
@@ -118,7 +130,10 @@
 
         <div style="margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
             <h1 style="font-family: var(--font-heading); color: var(--accent); font-size: 2rem; text-shadow: 0 0 10px var(--accent-glow); margin: 0;">Создание персонажа</h1>
-            <button type="button" class="roll-btn" id="randomizeBtn">🎲 Случайный герой</button>
+            <button type="button" class="btn-magic" id="randomizeBtn">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><circle cx="15.5" cy="8.5" r="1.5"></circle><circle cx="15.5" cy="15.5" r="1.5"></circle><circle cx="8.5" cy="15.5" r="1.5"></circle><circle cx="12" cy="12" r="1.5"></circle></svg>
+                Случайный герой
+            </button>
         </div>
 
         <form id="characterForm">
@@ -151,6 +166,19 @@
                             </select>
                             <div id="raceHint" class="hint-box"></div>
                             <input type="text" id="charRaceCustom" class="form-control custom-input" placeholder="Введите свою расу..." style="display: none;" oninput="updatePreview()">
+                        </div>
+
+                        <!-- ВЫБОР БОНУСОВ РАСЫ -->
+                        <div class="form-group" id="raceBonusUI" style="display: none;">
+                            <label>Распределение бонусов (+2 / +1)</label>
+                            <div class="bonus-choice-box">
+                                <select id="raceBonus2Select" class="form-control" onchange="updatePreview()">
+                                    <option value="">— +2 —</option>
+                                </select>
+                                <select id="raceBonus1Select" class="form-control" onchange="updatePreview()">
+                                    <option value="">— +1 —</option>
+                                </select>
+                            </div>
                         </div>
 
                         <div class="form-group" id="subraceGroup" style="display: none;">
@@ -208,7 +236,10 @@
                     </div>
 
                     <div class="form-section">
-                        <h3>Характеристики <button type="button" class="roll-btn" id="rollStatsBtn" style="margin:0; padding: 0.2rem 0.8rem; font-size: 0.75rem;">🎲 4d6</button></h3>
+                        <h3>Характеристики <button type="button" class="btn-magic btn-small" id="rollStatsBtn">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><circle cx="15.5" cy="8.5" r="1.5"></circle><circle cx="15.5" cy="15.5" r="1.5"></circle><circle cx="8.5" cy="15.5" r="1.5"></circle><circle cx="12" cy="12" r="1.5"></circle></svg>
+                            4d6
+                        </button></h3>
                         <div class="stats-grid">
                             <div class="form-group"><label>Сила</label><div class="stat-row"><div class="stepper"><button type="button" class="stepper-btn" onclick="stepVal('statStr', -1)">−</button><input type="number" id="statStr" class="stepper-input" value="10" min="1" max="30" oninput="updatePreview()"><button type="button" class="stepper-btn" onclick="stepVal('statStr', 1)">+</button></div><span class="bonus-indicator" id="bonusStr"></span></div></div>
                             <div class="form-group"><label>Ловкость</label><div class="stat-row"><div class="stepper"><button type="button" class="stepper-btn" onclick="stepVal('statDex', -1)">−</button><input type="number" id="statDex" class="stepper-input" value="10" min="1" max="30" oninput="updatePreview()"><button type="button" class="stepper-btn" onclick="stepVal('statDex', 1)">+</button></div><span class="bonus-indicator" id="bonusDex"></span></div></div>
@@ -297,7 +328,7 @@
 
     <script>
         let gameData = { gestalts: {}, races: {}, backgrounds: {}, traits: {} };
-        let baseStats = { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 }; // База для бонусов
+        let selectedSkills = [];
 
         async function loadGameData() {
             try {
@@ -343,10 +374,51 @@
         }
 
         // ============================================================
-        // АВТОМАТИЧЕСКИЕ БОНУСЫ ХАРАКТЕРИСТИК
+        // НАВЫКИ (ЧИПЫ, БЕЗ ЛИМИТА)
+        // ============================================================
+        const SKILLS = [
+            { id: 'acrobatics', name: 'Акробатика', stat: 'dex' }, { id: 'animal', name: 'Обращение с животными', stat: 'wis' },
+            { id: 'arcana', name: 'Магия', stat: 'int' }, { id: 'athletics', name: 'Атлетика', stat: 'str' },
+            { id: 'deception', name: 'Обман', stat: 'cha' }, { id: 'history', name: 'История', stat: 'int' },
+            { id: 'insight', name: 'Проницательность', stat: 'wis' }, { id: 'intimidation', name: 'Запугивание', stat: 'cha' },
+            { id: 'investigation', name: 'Анализ', stat: 'int' }, { id: 'medicine', name: 'Медицина', stat: 'wis' },
+            { id: 'nature', name: 'Природа', stat: 'int' }, { id: 'perception', name: 'Восприятие', stat: 'wis' },
+            { id: 'performance', name: 'Выступление', stat: 'cha' }, { id: 'persuasion', name: 'Убеждение', stat: 'cha' },
+            { id: 'religion', name: 'Религия', stat: 'int' }, { id: 'sleight', name: 'Ловкость рук', stat: 'dex' },
+            { id: 'stealth', name: 'Скрытность', stat: 'dex' }, { id: 'survival', name: 'Выживание', stat: 'wis' }
+        ];
+
+        function initSkills() {
+            const container = document.getElementById('skillsContainer');
+            container.innerHTML = '';
+            SKILLS.forEach(skill => {
+                container.innerHTML += `
+                    <label class="skill-chip" id="skill_${skill.id}" onclick="toggleSkill(this, '${skill.id}')">
+                        ${skill.name} <span class="stat-abbr">(${skill.stat.toUpperCase()})</span>
+                    </label>
+                `;
+            });
+            updateSkillHint();
+        }
+
+        function toggleSkill(label, skillId) {
+            const isActive = label.classList.toggle('active');
+            if (isActive) {
+                if (!selectedSkills.includes(skillId)) selectedSkills.push(skillId);
+            } else {
+                selectedSkills = selectedSkills.filter(id => id !== skillId);
+            }
+            updateSkillHint();
+        }
+
+        function updateSkillHint() {
+            document.getElementById('skillHint').textContent = `Выбрано навыков: ${selectedSkills.length}`;
+        }
+
+        // ============================================================
+        // БОНУСЫ И ХАРАКТЕРИСТИКИ
         // ============================================================
         function parseBonuses(text) {
-            // Ищем паттерны вида "+2 ИНТ" или "+1 к ЛОВ"
             const regex = /\+(\d+)\s*(?:к\s+)?(СИЛ|ЛОВ|ТЕЛ|ИНТ|МУД|ХАР|Сил|Лов|Тел|Инт|Муд|Хар)/gi;
             let bonuses = { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0 };
             let match;
@@ -363,28 +435,79 @@
             return bonuses;
         }
 
+        function updateRaceBonusUI() {
+            const raceKey = document.getElementById('charRace').value;
+            const ui = document.getElementById('raceBonusUI');
+            const sel2 = document.getElementById('raceBonus2Select');
+            const sel1 = document.getElementById('raceBonus1Select');
+            
+            ui.style.display = 'none';
+            sel2.innerHTML = '<option value="">— +2 —</option>';
+            sel1.innerHTML = '<option value="">— +1 —</option>';
+
+            if (!raceKey || raceKey === '__custom__') return;
+            const text = gameData.races[raceKey].bonus;
+
+            const stats = [
+                { v: 'str', l: 'СИЛ' }, { v: 'dex', l: 'ЛОВ' }, { v: 'con', l: 'ТЕЛ' },
+                { v: 'int', l: 'ИНТ' }, { v: 'wis', l: 'МУД' }, { v: 'cha', l: 'ХАР' }
+            ];
+
+            let has2 = text.includes('+2');
+            let has1 = text.includes('+1');
+
+            if (has2 || has1) {
+                ui.style.display = 'block';
+                stats.forEach(s => {
+                    if (has2) sel2.innerHTML += `<option value="${s.v}">${s.l}</option>`;
+                    if (has1) sel1.innerHTML += `<option value="${s.v}">${s.l}</option>`;
+                });
+
+                // Пытаемся автоматически выбрать, если в тексте указана конкретная характеристика
+                if (has2) {
+                    if (text.match(/\+2\s*(?:к\s+)?(СИЛ|Силе)/i)) sel2.value = 'str';
+                    if (text.match(/\+2\s*(?:к\s+)?(ЛОВ|Ловкости)/i)) sel2.value = 'dex';
+                    if (text.match(/\+2\s*(?:к\s+)?(ТЕЛ|Телосложению)/i)) sel2.value = 'con';
+                    if (text.match(/\+2\s*(?:к\s+)?(ИНТ|Интеллекту)/i)) sel2.value = 'int';
+                    if (text.match(/\+2\s*(?:к\s+)?(МУД|Мудрости)/i)) sel2.value = 'wis';
+                    if (text.match(/\+2\s*(?:к\s+)?(ХАР|Харизме)/i)) sel2.value = 'cha';
+                }
+                if (has1) {
+                    if (text.match(/\+1\s*(?:к\s+)?(СИЛ|Силе)/i)) sel1.value = 'str';
+                    if (text.match(/\+1\s*(?:к\s+)?(ЛОВ|Ловкости)/i)) sel1.value = 'dex';
+                    if (text.match(/\+1\s*(?:к\s+)?(ТЕЛ|Телосложению)/i)) sel1.value = 'con';
+                    if (text.match(/\+1\s*(?:к\s+)?(ИНТ|Интеллекту)/i)) sel1.value = 'int';
+                    if (text.match(/\+1\s*(?:к\s+)?(МУД|Мудрости)/i)) sel1.value = 'wis';
+                    if (text.match(/\+1\s*(?:к\s+)?(ХАР|Харизме)/i)) sel1.value = 'cha';
+                }
+            }
+        }
+
         function calculateTotalBonuses() {
             let total = { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0 };
             
-            // Раса
+            // 1. Раса (из выпадающих списков)
+            const b2 = document.getElementById('raceBonus2Select').value;
+            const b1 = document.getElementById('raceBonus1Select').value;
+            if (b2) total[b2] += 2;
+            if (b1) total[b1] += 1;
+
+            // 2. Подраса (из текста)
             const raceKey = document.getElementById('charRace').value;
-            if (raceKey && raceKey !== '__custom__' && gameData.races[raceKey]) {
-                let b = parseBonuses(gameData.races[raceKey].bonus);
-                for (let k in b) total[k] += b[k];
-            }
-            // Подраса
             const subraceKey = document.getElementById('charSubrace').value;
             if (raceKey && subraceKey && gameData.races[raceKey]?.subraces?.[subraceKey]) {
                 let b = parseBonuses(gameData.races[raceKey].subraces[subraceKey]);
                 for (let k in b) total[k] += b[k];
             }
-            // Черта
+
+            // 3. Черта (из текста)
             const traitKey = document.getElementById('charTrait').value;
             if (traitKey && traitKey !== '__custom__' && gameData.traits[traitKey]) {
                 let b = parseBonuses(gameData.traits[traitKey]);
                 for (let k in b) total[k] += b[k];
             }
-            // Предыстория
+
+            // 4. Предыстория (из текста)
             const backKey = document.getElementById('charBackstory').value;
             if (backKey && backKey !== '__custom__' && gameData.backgrounds[backKey]) {
                 let b = parseBonuses(gameData.backgrounds[backKey]);
@@ -392,12 +515,12 @@
             }
 
             // Обновляем зеленые индикаторы
-            document.getElementById('bonusStr').textContent = total.str > 0 ? `+${total.str}` : '';
-            document.getElementById('bonusDex').textContent = total.dex > 0 ? `+${total.dex}` : '';
-            document.getElementById('bonusCon').textContent = total.con > 0 ? `+${total.con}` : '';
-            document.getElementById('bonusInt').textContent = total.int > 0 ? `+${total.int}` : '';
-            document.getElementById('bonusWis').textContent = total.wis > 0 ? `+${total.wis}` : '';
-            document.getElementById('bonusCha').textContent = total.cha > 0 ? `+${total.cha}` : '';
+            document.getElementById('bonusStr').textContent = total.str !== 0 ? (total.str > 0 ? `+${total.str}` : total.str) : '';
+            document.getElementById('bonusDex').textContent = total.dex !== 0 ? (total.dex > 0 ? `+${total.dex}` : total.dex) : '';
+            document.getElementById('bonusCon').textContent = total.con !== 0 ? (total.con > 0 ? `+${total.con}` : total.con) : '';
+            document.getElementById('bonusInt').textContent = total.int !== 0 ? (total.int > 0 ? `+${total.int}` : total.int) : '';
+            document.getElementById('bonusWis').textContent = total.wis !== 0 ? (total.wis > 0 ? `+${total.wis}` : total.wis) : '';
+            document.getElementById('bonusCha').textContent = total.cha !== 0 ? (total.cha > 0 ? `+${total.cha}` : total.cha) : '';
 
             // Обновляем превью
             document.getElementById('previewStr').textContent = parseInt(document.getElementById('statStr').value) + total.str;
@@ -440,6 +563,7 @@
             toggleCustom('charRace', 'charRaceCustom');
             updateSubraces();
             updateRaceHint();
+            updateRaceBonusUI();
             updatePreview();
         }
 
@@ -521,7 +645,6 @@
                 subSel.value = '__custom__';
                 subCustom.style.display = 'block';
             }
-            updateSkillAvailability();
         }
 
         function updateSubclassHint() {
@@ -556,60 +679,6 @@
             updatePreview();
         }
 
-        // ============================================================
-        // НАВЫКИ, РАНДОМ, ПРЕВЬЮ
-        // ============================================================
-        const SKILLS = [
-            { id: 'acrobatics', name: 'Акробатика', stat: 'dex' }, { id: 'animal', name: 'Обращение с животными', stat: 'wis' },
-            { id: 'arcana', name: 'Магия', stat: 'int' }, { id: 'athletics', name: 'Атлетика', stat: 'str' },
-            { id: 'deception', name: 'Обман', stat: 'cha' }, { id: 'history', name: 'История', stat: 'int' },
-            { id: 'insight', name: 'Проницательность', stat: 'wis' }, { id: 'intimidation', name: 'Запугивание', stat: 'cha' },
-            { id: 'investigation', name: 'Анализ', stat: 'int' }, { id: 'medicine', name: 'Медицина', stat: 'wis' },
-            { id: 'nature', name: 'Природа', stat: 'int' }, { id: 'perception', name: 'Восприятие', stat: 'wis' },
-            { id: 'performance', name: 'Выступление', stat: 'cha' }, { id: 'persuasion', name: 'Убеждение', stat: 'cha' },
-            { id: 'religion', name: 'Религия', stat: 'int' }, { id: 'sleight', name: 'Ловкость рук', stat: 'dex' },
-            { id: 'stealth', name: 'Скрытность', stat: 'dex' }, { id: 'survival', name: 'Выживание', stat: 'wis' }
-        ];
-        let selectedSkills = [];
-
-        function initSkills() {
-            const container = document.getElementById('skillsContainer');
-            container.innerHTML = '';
-            SKILLS.forEach(skill => {
-                container.innerHTML += `<label class="skill-checkbox" id="skill_${skill.id}"><input type="checkbox" value="${skill.id}" onchange="onSkillChange(this)">${skill.name} <span style="color: var(--text-muted); font-size: 0.75rem;">(${skill.stat.toUpperCase()})</span></label>`;
-            });
-            updateSkillHint();
-        }
-
-        function onSkillChange(checkbox) {
-            const skillId = checkbox.value;
-            if (checkbox.checked) {
-                if (selectedSkills.length >= getMaxSkills()) { checkbox.checked = false; return; }
-                selectedSkills.push(skillId);
-            } else { selectedSkills = selectedSkills.filter(id => id !== skillId); }
-            updateSkillAvailability();
-        }
-
-        function getMaxSkills() {
-            const typeKey = document.getElementById('charGestaltType').value;
-            if (typeKey === 'U' || typeKey === 'E') return 2;
-            if (typeKey === 'R' || typeKey === 'F' || typeKey === 'M') return 3;
-            return 2;
-        }
-
-        function updateSkillAvailability() {
-            const max = getMaxSkills();
-            document.getElementById('skillHint').textContent = `Выберите до ${max} навыков (выбрано: ${selectedSkills.length}/${max}).`;
-            SKILLS.forEach(skill => {
-                const label = document.getElementById(`skill_${skill.id}`);
-                const checkbox = label.querySelector('input');
-                if (!checkbox.checked && selectedSkills.length >= max) label.classList.add('disabled');
-                else label.classList.remove('disabled');
-            });
-        }
-
-        function updateSkillHint() { updateSkillAvailability(); }
-
         function rollStats() {
             const stats = ['statStr', 'statDex', 'statCon', 'statInt', 'statWis', 'statCha'];
             stats.forEach(id => {
@@ -623,47 +692,39 @@
         }
 
         function randomizeCharacter() {
-            // Имя
             const names = ["Элиас", "Вейн", "Кай", "Риан", "Зара", "Нокс", "Лира", "Сет", "Орион", "Векс", "Джин", "Мор"];
             document.getElementById('charName').value = names[Math.floor(Math.random() * names.length)] + " " + names[Math.floor(Math.random() * names.length)];
 
-            // Раса
             const races = Object.keys(gameData.races);
             const r = races[Math.floor(Math.random() * races.length)];
             document.getElementById('charRace').value = r;
             onRaceChange();
 
-            // Подраса
             const subraces = gameData.races[r]?.subraces ? Object.keys(gameData.races[r].subraces) : [];
             if (subraces.length > 0) {
                 document.getElementById('charSubrace').value = subraces[Math.floor(Math.random() * subraces.length)];
                 updateSubraceHint();
             }
 
-            // Предыстория
             const backs = Object.keys(gameData.backgrounds);
             document.getElementById('charBackstory').value = backs[Math.floor(Math.random() * backs.length)];
             onBackgroundChange();
 
-            // Гештальт
             const gestalts = Object.keys(gameData.gestalts);
             const g = gestalts[Math.floor(Math.random() * gestalts.length)];
             document.getElementById('charGestaltType').value = g;
             onGestaltTypeChange();
 
-            // Подкласс
             const subs = gameData.gestalts[g]?.subclasses ? Object.keys(gameData.gestalts[g].subclasses) : [];
             if (subs.length > 0) {
                 document.getElementById('charSubclass').value = subs[Math.floor(Math.random() * subs.length)];
                 updateSubclassHint();
             }
 
-            // Черта
             const traits = Object.keys(gameData.traits);
             document.getElementById('charTrait').value = traits[Math.floor(Math.random() * traits.length)];
             onTraitChange();
 
-            // Статы
             rollStats();
             updatePreview();
         }
@@ -701,11 +762,11 @@
             document.getElementById('previewAC').textContent = document.getElementById('charAC').value;
             document.getElementById('previewCaps').textContent = document.getElementById('charCaps').value;
             
-            calculateTotalBonuses(); // Вызываем пересчет статов
+            calculateTotalBonuses();
         }
 
         // ============================================================
-        // СОХРАНЕНИЕ С ЛИМИТОМ
+        // СОХРАНЕНИЕ
         // ============================================================
         document.addEventListener('DOMContentLoaded', () => {
             loadGameData();
@@ -729,7 +790,7 @@
                     return;
                 }
 
-                // ПРОВЕРКА ЛИМИТА (макс 20 персонажей)
+                // ПРОВЕРКА ЛИМИТА (макс 20)
                 const { count, error: countError } = await supabase
                     .from('characters')
                     .select('*', { count: 'exact', head: true })
