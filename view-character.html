@@ -1077,6 +1077,8 @@ function getGestaltAbilities(gestalt, subclass, level) {
     const sub = subclass ? (GESTALT_ABILITIES[subclass] || []) : [];
     return [...main, ...sub].filter(a => a.level <= level).sort((a, b) => a.level - b.level);
 }
+
+function renderGestaltRisk() {
     const d = charData.checklist_data;
     const g = (d.gestalt || '').toUpperCase();
     const subclass = d.subclass || '';
