@@ -12,212 +12,253 @@
         .sheet-container { max-width: 1100px; margin: 0 auto; padding-bottom: 3rem; }
 
         /* --- ШАПКА --- */
-        .sheet-header { text-align: center; padding: 1.5rem 1rem; border-bottom: 1px solid var(--border); margin-bottom: 1.5rem; position: relative; }
-        .sheet-header h1 { font-family: var(--font-heading); font-size: clamp(1.8rem, 4vw, 2.4rem); color: var(--text); margin-bottom: 0.3rem; }
-        .sheet-header .subtitle { color: var(--text-muted); font-size: 0.95rem; }
-        .sheet-header .subtitle span { color: var(--accent); font-weight: 600; }
+        .sheet-header { text-align: center; padding: 1.5rem 1rem 1.2rem; border-bottom: 1px solid var(--border); margin-bottom: 1.2rem; position: relative; }
+        .sheet-header h1 { font-family: var(--font-heading); font-size: clamp(1.7rem, 4vw, 2.3rem); color: var(--text); margin-bottom: 0.3rem; letter-spacing: 0.02em; }
+        .sheet-header .subtitle { color: var(--text-muted); font-size: 0.92rem; }
+        .sheet-header .subtitle span { color: var(--accent); font-weight: 500; }
         
-        .header-actions { position: absolute; top: 1rem; right: 1rem; display: flex; gap: 0.5rem; }
-        @media (max-width: 600px) { .header-actions { position: static; justify-content: center; margin-top: 1rem; } }
-        .icon-btn {
-            background: var(--bg-nav); border: 1px solid var(--border); color: var(--text-muted);
-            width: 36px; height: 36px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center;
+        .settings-btn {
+            position: absolute; top: 1rem; right: 1rem;
+            background: transparent; border: 1px solid var(--border); color: var(--text-muted);
+            width: 36px; height: 36px; border-radius: 50%; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
             transition: all 0.2s;
         }
-        .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
-        .icon-btn.active { background: var(--accent-glow); border-color: var(--accent); color: var(--accent); }
+        .settings-btn:hover { border-color: var(--accent); color: var(--accent); transform: rotate(45deg); }
+        @media (max-width: 600px) { .settings-btn { position: static; margin: 0 auto 1rem; } }
+
+        /* --- БОЕВАЯ ПАНЕЛЬ (МИНИМАЛИЗМ) --- */
+        .combat-bar { 
+            display: grid; 
+            grid-template-columns: repeat(5, 1fr); 
+            gap: 0.5rem; 
+            margin-bottom: 1.5rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 0.8rem 0.5rem;
+        }
+        @media (max-width: 700px) { .combat-bar { grid-template-columns: repeat(3, 1fr); } }
+        @media (max-width: 400px) { .combat-bar { grid-template-columns: repeat(2, 1fr); } }
+        
+        .combat-cell {
+            text-align: center;
+            padding: 0.4rem 0.2rem;
+            border-right: 1px solid var(--border);
+            display: flex; flex-direction: column; align-items: center;
+        }
+        .combat-cell:last-child { border-right: none; }
+        @media (max-width: 700px) { .combat-cell:nth-child(3n) { border-right: none; } }
+
+        .combat-dot { width: 5px; height: 5px; border-radius: 50%; margin-bottom: 0.3rem; }
+        .combat-cell.hp .combat-dot { background: #c97b7b; }
+        .combat-cell.ac .combat-dot { background: #7bb98a; }
+        .combat-cell.init .combat-dot { background: var(--accent); }
+        .combat-cell.spd .combat-dot { background: #7a93c9; }
+        .combat-cell.caps .combat-dot { background: #c9a45c; }
+
+        .combat-label { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-bottom: 0.2rem; }
+        
+        .combat-value-row { display: flex; align-items: center; justify-content: center; gap: 0.15rem; }
+        .combat-value-row .adj { 
+            background: transparent; border: none; color: var(--text-muted); 
+            font-size: 0.9rem; cursor: pointer; padding: 0 0.2rem; 
+            opacity: 0.5; transition: opacity 0.2s;
+        }
+        .combat-value-row .adj:hover { opacity: 1; color: var(--accent); }
+        
+        .combat-value {
+            font-size: 1.35rem; font-weight: 600; color: var(--text);
+            min-width: 36px; text-align: center; line-height: 1;
+        }
+        .combat-value input {
+            width: 46px; text-align: center; background: transparent; border: 1px dashed transparent;
+            color: var(--text); font-weight: 600; font-size: 1.35rem; font-family: inherit;
+            border-radius: 3px; transition: all 0.2s;
+        }
+        .combat-value input:hover { border-color: var(--border); }
+        .combat-value input:focus { outline: none; border-color: var(--accent); border-style: solid; }
 
         /* --- ВКЛАДКИ --- */
         .tabs {
-            display: flex; gap: 0.3rem; border-bottom: 1px solid var(--border); margin-bottom: 1.5rem;
+            display: flex; gap: 0.2rem; border-bottom: 1px solid var(--border); margin-bottom: 1.2rem;
             overflow-x: auto; white-space: nowrap; padding-bottom: 2px;
         }
         .tab-btn {
-            background: transparent; border: none; padding: 0.8rem 1.2rem;
-            color: var(--text-muted); font-weight: 600; font-size: 0.9rem;
+            background: transparent; border: none; padding: 0.7rem 1rem;
+            color: var(--text-muted); font-weight: 500; font-size: 0.85rem;
             cursor: pointer; border-bottom: 2px solid transparent;
-            transition: all 0.2s; font-family: var(--font-body);
+            transition: all 0.2s; font-family: var(--font-body); letter-spacing: 0.02em;
         }
         .tab-btn:hover { color: var(--text); }
         .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
         .tab-content { display: none; animation: fadeIn 0.3s ease; }
         .tab-content.active { display: block; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
         /* --- БЛОКИ --- */
-        .block { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.2rem; margin-bottom: 1.2rem; }
-        .block-title { font-family: var(--font-heading); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .block { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.1rem; margin-bottom: 1rem; }
+        .block-title { font-family: var(--font-heading); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); margin-bottom: 0.8rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
 
-        /* --- БОЕВАЯ ПАНЕЛЬ (СВЕРХУ) --- */
-        .combat-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.7rem; margin-bottom: 1.5rem; }
-        @media (max-width: 800px) { .combat-bar { grid-template-columns: repeat(3, 1fr); } }
-        @media (max-width: 400px) { .combat-bar { grid-template-columns: repeat(2, 1fr); } }
-        
-        .combat-cell {
-            background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px;
-            padding: 0.8rem 0.5rem; text-align: center;
-            display: flex; flex-direction: column; align-items: center; gap: 0.3rem;
-            transition: border-color 0.2s;
-        }
-        .combat-cell:hover { border-color: var(--accent); }
-        .combat-cell.hp { border-color: rgba(255, 107, 107, 0.3); }
-        .combat-cell.hp:hover { border-color: #ff6b6b; }
-        .combat-cell.ac { border-color: rgba(74, 222, 128, 0.3); }
-        .combat-cell.ac:hover { border-color: #4ade80; }
-        .combat-cell.init { border-color: rgba(180, 138, 217, 0.3); }
-        .combat-cell.init:hover { border-color: var(--accent); }
-        .combat-cell.speed { border-color: rgba(96, 165, 250, 0.3); }
-        .combat-cell.speed:hover { border-color: #60a5fa; }
-        .combat-cell.caps { border-color: rgba(251, 191, 36, 0.3); }
-        .combat-cell.caps:hover { border-color: #fbbf24; }
-
-        .combat-icon { width: 22px; height: 22px; }
-        .combat-cell.hp .combat-icon { stroke: #ff6b6b; }
-        .combat-cell.ac .combat-icon { stroke: #4ade80; }
-        .combat-cell.init .combat-icon { stroke: var(--accent); }
-        .combat-cell.speed .combat-icon { stroke: #60a5fa; }
-        .combat-cell.caps .combat-icon { stroke: #fbbf24; }
-        
-        .combat-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); }
-        
-        .combat-value-row { display: flex; align-items: center; justify-content: center; gap: 0.3rem; width: 100%; }
-        .combat-value-row button {
-            background: transparent; border: none; color: var(--text-muted);
-            font-size: 1.1rem; cursor: pointer; padding: 0 0.3rem;
-            transition: color 0.2s;
-        }
-        .combat-cell.hp .combat-value-row button:hover { color: #ff6b6b; }
-        .combat-cell.ac .combat-value-row button:hover { color: #4ade80; }
-        .combat-cell.caps .combat-value-row button:hover { color: #fbbf24; }
-        .combat-cell.speed .combat-value-row button:hover { color: #60a5fa; }
-        
-        .combat-value {
-            font-size: 1.6rem; font-weight: 700; color: var(--text);
-            min-width: 45px; text-align: center;
-        }
-        .combat-cell.hp .combat-value { color: #ff6b6b; }
-        .combat-cell.ac .combat-value { color: #4ade80; }
-        .combat-cell.caps .combat-value { color: #fbbf24; }
-        .combat-cell.speed .combat-value { color: #60a5fa; }
-        
-        .combat-value input {
-            width: 55px; text-align: center; background: transparent; border: 1px dashed transparent;
-            color: inherit; font-weight: 700; font-size: 1.6rem; font-family: inherit;
-            border-radius: 4px; transition: border-color 0.2s;
-        }
-        .combat-value input:hover { border-color: var(--border); }
-        .combat-value input:focus { outline: none; border-color: var(--accent); border-style: solid; background: rgba(0,0,0,0.2); }
-
-        /* --- ИНПУТЫ (ВИД) --- */
-        .inline-edit {
-            background: rgba(0,0,0,0.2); border: 1px dashed var(--border); color: inherit;
-            font-family: inherit; font-size: inherit; font-weight: inherit; text-align: inherit;
-            padding: 4px 8px; border-radius: 4px; transition: all 0.2s; width: 100%;
-        }
-        .inline-edit:hover { border-color: var(--accent); background: rgba(180, 138, 217, 0.05); }
-        .inline-edit:focus { outline: none; border-color: var(--accent); border-style: solid; background: var(--bg-nav); }
-
-        /* --- СЕТКА ЛИСТА --- */
-        .sheet-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; align-items: start; }
+        /* --- СЕТКА --- */
+        .sheet-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: start; }
         @media (max-width: 800px) { .sheet-grid-2 { grid-template-columns: 1fr; } }
 
         /* --- ХАРАКТЕРИСТИКИ --- */
-        .abilities-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
-        .ability-card { background: rgba(0,0,0,0.2); border: 1px solid var(--border); border-radius: 8px; padding: 0.6rem; text-align: center; position: relative; }
-        .ability-card .abbr { font-size: 0.65rem; text-transform: uppercase; color: var(--text-muted); }
-        .ability-card .score { font-size: 1.5rem; font-weight: 700; color: var(--text); line-height: 1.1; }
-        .ability-card .mod { font-size: 0.8rem; color: var(--accent); font-weight: 600; }
-        .ability-card .base { font-size: 0.65rem; color: var(--text-muted); opacity: 0.6; }
-        .ability-card input { width: 100%; text-align: center; font-size: 1.5rem; font-weight: 700; background: transparent; border: none; color: var(--text); font-family: inherit; }
+        .abilities-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+        .ability-card { background: rgba(0,0,0,0.15); border: 1px solid var(--border); border-radius: 6px; padding: 0.5rem 0.3rem; text-align: center; }
+        .ability-card .abbr { font-size: 0.6rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em; }
+        .ability-card .score { font-size: 1.3rem; font-weight: 600; color: var(--text); line-height: 1.1; }
+        .ability-card .mod { font-size: 0.75rem; color: var(--accent); font-weight: 500; margin-top: 0.1rem; }
+        .ability-card input { width: 100%; text-align: center; font-size: 1.3rem; font-weight: 600; background: transparent; border: none; color: var(--text); font-family: inherit; }
 
         /* --- НАВЫКИ --- */
         .skills-list { display: flex; flex-direction: column; gap: 1px; }
-        .skill-row { display: grid; grid-template-columns: 16px 1fr auto auto; gap: 0.5rem; align-items: center; padding: 0.4rem; font-size: 0.85rem; border-radius: 4px; cursor: pointer; transition: background 0.2s; }
-        .skill-row:hover { background: rgba(180, 138, 217, 0.1); }
-        .skill-dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--text-muted); opacity: 0.3; transition: all 0.2s; }
+        .skill-row { display: grid; grid-template-columns: 12px 1fr auto auto; gap: 0.4rem; align-items: center; padding: 0.35rem 0.4rem; font-size: 0.82rem; border-radius: 4px; cursor: pointer; transition: background 0.15s; }
+        .skill-row:hover { background: rgba(180, 138, 217, 0.06); }
+        .skill-dot { width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--text-muted); opacity: 0.3; }
         .skill-row.prof .skill-dot { background: var(--accent); border-color: var(--accent); opacity: 1; }
-        .skill-row.expertise .skill-dot { background: #fbbf24; border-color: #fbbf24; opacity: 1; box-shadow: 0 0 5px #fbbf24; }
+        .skill-row.expertise .skill-dot { background: #c9a45c; border-color: #c9a45c; opacity: 1; }
         .skill-row .name { color: var(--text); }
-        .skill-row.prof .name { font-weight: 600; color: var(--accent); }
-        .skill-row.expertise .name { font-weight: 600; color: #fbbf24; }
-        .skill-row .stat { font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; }
-        .skill-row .bonus { font-weight: 700; min-width: 30px; text-align: right; }
+        .skill-row.prof .name { font-weight: 500; color: var(--text); }
+        .skill-row.expertise .name { font-weight: 500; color: #c9a45c; }
+        .skill-row .stat { font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase; }
+        .skill-row .bonus { font-weight: 600; min-width: 26px; text-align: right; font-size: 0.8rem; }
         .skill-row.prof .bonus { color: var(--accent); }
-        .skill-row.expertise .bonus { color: #fbbf24; }
+        .skill-row.expertise .bonus { color: #c9a45c; }
 
         /* --- КНОПКИ-ЧИПЫ --- */
-        .chip-group { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+        .chip-group { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
         .chip-btn { 
             background: var(--bg-nav); border: 1px solid var(--border); 
-            color: var(--text-muted); padding: 0.4rem 0.8rem; border-radius: 20px; 
-            font-size: 0.85rem; cursor: pointer; transition: all 0.2s; font-family: inherit;
+            color: var(--text-muted); padding: 0.3rem 0.7rem; border-radius: 15px; 
+            font-size: 0.78rem; cursor: pointer; transition: all 0.2s; font-family: inherit;
             display: inline-flex; align-items: center; gap: 0.3rem;
         }
         .chip-btn:hover { border-color: var(--accent); color: var(--text); }
-        .chip-btn.active { background: var(--accent-glow); border-color: var(--accent); color: var(--accent); font-weight: 600; }
-        .chip-btn.add-btn { border-style: dashed; padding: 0.4rem 0.7rem; }
-        .chip-btn.add-btn:hover { background: var(--accent-glow); color: var(--accent); }
-        .chip-btn .remove-x { margin-left: 0.2rem; opacity: 0.5; }
-        .chip-btn .remove-x:hover { opacity: 1; color: #ff6b6b; }
+        .chip-btn.active { background: var(--accent-glow); border-color: var(--accent); color: var(--accent); font-weight: 500; }
+        .chip-btn.add-btn { border-style: dashed; padding: 0.3rem 0.6rem; font-size: 0.75rem; }
+        .chip-btn .remove-x { margin-left: 0.1rem; opacity: 0.4; font-size: 0.85rem; }
+        .chip-btn .remove-x:hover { opacity: 1; color: #c97b7b; }
 
-        /* --- ЛОР-КАРТОЧКИ --- */
-        .lore-assistant-card { background: rgba(180, 138, 217, 0.05); border: 1px solid rgba(180, 138, 217, 0.2); border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
-        .lore-assistant-card h4 { color: var(--accent); font-family: var(--font-heading); margin-bottom: 0.5rem; font-size: 1.05rem; }
-        .lore-assistant-card .lore-sub { margin-top: 0.8rem; padding-top: 0.8rem; border-top: 1px dashed var(--border); }
-        .lore-assistant-card .lore-sub strong { color: var(--accent); font-size: 0.9rem; }
-        .lore-assistant-card .lore-sub span { color: var(--text-muted); font-size: 0.88rem; line-height: 1.5; display: block; margin-top: 0.3rem; }
+        /* --- ЛОР --- */
+        .lore-assistant-card { background: rgba(180, 138, 217, 0.04); border: 1px solid rgba(180, 138, 217, 0.15); border-radius: 8px; padding: 1rem; margin-bottom: 0.8rem; }
+        .lore-assistant-card h4 { color: var(--accent); font-family: var(--font-heading); margin-bottom: 0.5rem; font-size: 1rem; }
+        .lore-assistant-card p { color: var(--text); font-size: 0.88rem; line-height: 1.5; margin: 0; }
+        .lore-assistant-card .lore-sub { margin-top: 0.7rem; padding-top: 0.7rem; border-top: 1px dashed var(--border); }
+        .lore-assistant-card .lore-sub strong { color: var(--accent); font-size: 0.85rem; display: block; margin-bottom: 0.2rem; }
+        .lore-assistant-card .lore-sub span { color: var(--text-muted); font-size: 0.85rem; line-height: 1.5; display: block; }
 
         /* --- ИНВЕНТАРЬ --- */
-        .inv-stats { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem; padding: 0.5rem; background: rgba(0,0,0,0.2); border-radius: 6px; }
-        .inv-stats .val { color: var(--accent); font-weight: 600; }
-        .inv-stats .overload { color: #ff6b6b !important; }
+        .inv-stats { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--text-muted); margin-bottom: 0.8rem; padding: 0.4rem 0.6rem; background: rgba(0,0,0,0.15); border-radius: 5px; }
+        .inv-stats .val { color: var(--accent); font-weight: 500; }
+        .inv-stats .overload { color: #c97b7b !important; }
 
-        .inv-item { display: flex; align-items: center; gap: 0.5rem; padding: 0.6rem; background: rgba(0,0,0,0.15); border-radius: 8px; margin-bottom: 0.5rem; }
-        .inv-item.equipped { background: rgba(180, 138, 217, 0.08); border-left: 3px solid var(--accent); }
+        .inv-item { display: flex; align-items: center; gap: 0.4rem; padding: 0.5rem 0.4rem; background: rgba(0,0,0,0.1); border-radius: 6px; margin-bottom: 0.35rem; }
+        .inv-item.equipped { background: rgba(180, 138, 217, 0.06); border-left: 2px solid var(--accent); }
         .inv-item.zero-qty .inv-name-input { opacity: 0.4; text-decoration: line-through; }
         
-        .inv-equip-toggle { width: 22px; height: 22px; cursor: pointer; accent-color: var(--accent); flex-shrink: 0; }
+        .inv-equip-toggle { width: 18px; height: 18px; cursor: pointer; accent-color: var(--accent); flex-shrink: 0; }
         
-        .inv-info { flex-grow: 1; display: flex; flex-direction: column; gap: 0.3rem; min-width: 0; }
-        .inv-name-input { background: transparent; border: 1px solid transparent; color: var(--text); font-family: inherit; font-size: 0.95rem; font-weight: 500; padding: 2px 4px; border-radius: 3px; width: 100%; }
+        .inv-info { flex-grow: 1; display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
+        .inv-name-input { background: transparent; border: 1px solid transparent; color: var(--text); font-family: inherit; font-size: 0.88rem; font-weight: 500; padding: 1px 3px; border-radius: 3px; width: 100%; }
         .inv-name-input:hover { border-color: var(--border); }
-        .inv-name-input:focus { outline: none; border-color: var(--accent); background: rgba(0,0,0,0.2); }
-        .inv-props-input { background: transparent; border: 1px solid transparent; color: var(--text-muted); font-family: inherit; font-size: 0.78rem; padding: 2px 4px; border-radius: 3px; width: 100%; font-style: italic; }
+        .inv-name-input:focus { outline: none; border-color: var(--accent); background: rgba(0,0,0,0.15); }
+        .inv-props-input { background: transparent; border: 1px solid transparent; color: var(--text-muted); font-family: inherit; font-size: 0.72rem; padding: 1px 3px; border-radius: 3px; width: 100%; font-style: italic; }
         .inv-props-input:hover { border-color: var(--border); }
-        .inv-props-input:focus { outline: none; border-color: var(--accent); background: rgba(0,0,0,0.2); font-style: normal; }
-        .inv-props-input::placeholder { color: var(--text-muted); opacity: 0.5; }
+        .inv-props-input:focus { outline: none; border-color: var(--accent); background: rgba(0,0,0,0.15); font-style: normal; }
         
-        .inv-qty-controls { display: flex; align-items: center; gap: 0.2rem; flex-shrink: 0; }
-        .inv-qty-controls button { background: transparent; border: 1px solid var(--border); color: var(--text-muted); width: 26px; height: 26px; border-radius: 4px; cursor: pointer; font-size: 0.9rem; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+        .inv-qty-controls { display: flex; align-items: center; gap: 0.15rem; flex-shrink: 0; }
+        .inv-qty-controls button { background: transparent; border: 1px solid var(--border); color: var(--text-muted); width: 22px; height: 22px; border-radius: 3px; cursor: pointer; font-size: 0.8rem; display: flex; align-items: center; justify-content: center; }
         .inv-qty-controls button:hover { border-color: var(--accent); color: var(--accent); }
-        .inv-qty-input { width: 40px; text-align: center; background: var(--bg-nav); border: 1px solid var(--border); color: var(--text); border-radius: 4px; font-family: inherit; font-weight: 600; padding: 3px; }
+        .inv-qty-input { width: 34px; text-align: center; background: var(--bg-nav); border: 1px solid var(--border); color: var(--text); border-radius: 3px; font-family: inherit; font-weight: 500; padding: 2px; font-size: 0.82rem; }
         .inv-qty-input:focus { outline: none; border-color: var(--accent); }
         
-        .inv-weight { font-size: 0.75rem; color: var(--text-muted); min-width: 55px; text-align: center; }
-        .inv-del { background: transparent; border: none; color: #ff6b6b; cursor: pointer; font-size: 1.3rem; padding: 0 0.3rem; opacity: 0.6; transition: opacity 0.2s; }
+        .inv-weight { font-size: 0.7rem; color: var(--text-muted); min-width: 46px; text-align: center; }
+        .inv-del { background: transparent; border: none; color: #c97b7b; cursor: pointer; font-size: 1.1rem; padding: 0 0.2rem; opacity: 0.5; transition: opacity 0.2s; }
         .inv-del:hover { opacity: 1; }
         
-        .add-item-row { display: grid; grid-template-columns: 1fr 60px 70px auto; gap: 0.5rem; margin-top: 1rem; }
+        .add-item-row { display: grid; grid-template-columns: 1fr 55px 55px auto; gap: 0.4rem; margin-top: 0.8rem; }
         @media (max-width: 500px) { .add-item-row { grid-template-columns: 1fr auto; } }
-        .add-item-row input { padding: 0.5rem 0.7rem; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-nav); color: var(--text); font-family: inherit; font-size: 0.9rem; }
+        .add-item-row input { padding: 0.4rem 0.6rem; border-radius: 5px; border: 1px solid var(--border); background: var(--bg-nav); color: var(--text); font-family: inherit; font-size: 0.85rem; }
         .add-item-row input:focus { outline: none; border-color: var(--accent); }
-        .add-item-row button { background: var(--accent); color: #fff; border: none; padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; font-weight: bold; }
+        .add-item-row button { background: var(--accent); color: #fff; border: none; padding: 0.4rem 0.9rem; border-radius: 5px; cursor: pointer; font-weight: 500; }
 
-        /* --- ЗАМЕТКИ --- */
+        .inv-notes-area { width: 100%; min-height: 100px; background: var(--bg-nav); border: 1px solid var(--border); border-radius: 6px; color: var(--text); padding: 0.7rem; font-family: var(--font-body); font-size: 0.88rem; resize: vertical; line-height: 1.5; margin-top: 0.8rem; }
+        .inv-notes-area:focus { outline: none; border-color: var(--accent); }
+
+        /* --- ЗАМЕТКИ / ЛИЧНОСТЬ (Rich editor) --- */
+        .rich-editor {
+            background: var(--bg-nav); border: 1px solid var(--border); border-radius: 8px;
+            margin-bottom: 0.8rem; overflow: hidden;
+        }
+        .rich-toolbar {
+            display: flex; gap: 0.2rem; padding: 0.4rem 0.6rem;
+            border-bottom: 1px solid var(--border); background: rgba(0,0,0,0.15);
+        }
+        .rich-toolbar button {
+            background: transparent; border: 1px solid transparent; color: var(--text-muted);
+            width: 26px; height: 26px; border-radius: 4px; cursor: pointer;
+            font-size: 0.8rem; font-weight: 600; display: flex; align-items: center; justify-content: center;
+            transition: all 0.15s;
+        }
+        .rich-toolbar button:hover { background: rgba(180, 138, 217, 0.1); color: var(--accent); border-color: var(--border); }
+        .rich-toolbar .sep { width: 1px; background: var(--border); margin: 0 0.2rem; }
+
+        .rich-content {
+            min-height: 120px; padding: 0.8rem 1rem; color: var(--text);
+            font-size: 0.9rem; line-height: 1.6; outline: none;
+        }
+        .rich-content:empty::before { content: attr(data-placeholder); color: var(--text-muted); opacity: 0.5; font-style: italic; }
+        .rich-content a { color: var(--accent); text-decoration: underline; }
+        .rich-content ul, .rich-content ol { margin-left: 1.2rem; }
+
         .notes-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
         @media (max-width: 700px) { .notes-grid { grid-template-columns: 1fr; } }
-        .note-block { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; display: flex; flex-direction: column; gap: 0.5rem; min-height: 180px; }
-        .note-title { background: transparent; border: none; border-bottom: 1px solid var(--border); color: var(--accent); font-family: var(--font-heading); font-size: 1rem; padding: 0.3rem 0.2rem; font-weight: 600; }
+        .note-block { display: flex; flex-direction: column; gap: 0.4rem; }
+        .note-title { background: transparent; border: none; border-bottom: 1px solid var(--border); color: var(--accent); font-family: var(--font-heading); font-size: 0.95rem; padding: 0.3rem 0.1rem; font-weight: 600; }
         .note-title:focus { outline: none; border-bottom-color: var(--accent); }
-        .note-content { flex-grow: 1; min-height: 120px; padding: 0.5rem 0.3rem; color: var(--text); font-size: 0.9rem; line-height: 1.5; outline: none; }
-        .note-content:focus { background: rgba(0,0,0,0.15); border-radius: 4px; }
-        .note-content:empty::before { content: attr(data-placeholder); color: var(--text-muted); opacity: 0.5; font-style: italic; }
-        .note-content a { color: var(--accent); text-decoration: underline; }
-        .note-content strong, .note-content b { color: var(--accent); }
 
-        /* --- СТИЛИ ДЛЯ ОТОБРАЖЕНИЯ (НЕ РЕДАКТИРОВАНИЕ) --- */
-        .view-only { padding: 0.4rem 0; }
-        .view-value { color: var(--text); }
+        /* --- МОДАЛКА НАСТРОЕК --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.75); backdrop-filter: blur(6px);
+            display: none; align-items: center; justify-content: center; z-index: 200;
+            padding: 1rem; overflow-y: auto;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-content {
+            background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+            max-width: 600px; width: 100%; max-height: 90vh; overflow-y: auto;
+            padding: 1.5rem; position: relative;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+        }
+        .modal-close { position: absolute; top: 0.8rem; right: 0.8rem; background: transparent; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; }
+        .modal-close:hover { color: var(--accent); }
+        .modal-content h2 { font-family: var(--font-heading); color: var(--accent); margin-bottom: 1.2rem; font-size: 1.3rem; }
+        
+        .modal-field { margin-bottom: 0.9rem; }
+        .modal-field label { display: block; font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.3rem; text-transform: uppercase; letter-spacing: 0.05em; }
+        .modal-field input, .modal-field select, .modal-field textarea {
+            width: 100%; padding: 0.6rem 0.8rem; border-radius: 6px; border: 1px solid var(--border);
+            background: var(--bg-nav); color: var(--text); font-family: var(--font-body); font-size: 0.9rem;
+        }
+        .modal-field input:focus, .modal-field select:focus, .modal-field textarea:focus { outline: none; border-color: var(--accent); }
+        .modal-field textarea { min-height: 70px; resize: vertical; }
+
+        .modal-save {
+            background: var(--accent); color: #fff; border: none;
+            padding: 0.7rem 1.5rem; border-radius: 6px; cursor: pointer;
+            font-weight: 600; width: 100%; margin-top: 0.8rem;
+            font-family: var(--font-body); font-size: 0.95rem;
+        }
+        .modal-save:hover { background: #9d6bb5; }
+
+        /* --- УТИЛИТЫ --- */
+        .info-line { display: flex; justify-content: space-between; padding: 0.35rem 0; border-bottom: 1px solid rgba(255,255,255,0.03); font-size: 0.88rem; }
+        .info-line:last-child { border-bottom: none; }
+        .info-line .label { color: var(--text-muted); }
+        .info-line .value { color: var(--text); font-weight: 500; }
     </style>
 </head>
 <body class="has-bottom-nav">
@@ -244,6 +285,53 @@
         </div>
     </div>
 
+    <!-- МОДАЛКА НАСТРОЕК -->
+    <div class="modal-overlay" id="settingsModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeSettings()">×</button>
+            <h2>Настройки персонажа</h2>
+            <div class="modal-field">
+                <label>Имя</label>
+                <input type="text" id="set-name">
+            </div>
+            <div class="modal-field">
+                <label>Раса</label>
+                <input type="text" id="set-race">
+            </div>
+            <div class="modal-field">
+                <label>Подраса / Клан / Модуль</label>
+                <input type="text" id="set-subrace">
+            </div>
+            <div class="modal-field">
+                <label>Предыстория</label>
+                <input type="text" id="set-backstory">
+            </div>
+            <div class="modal-field">
+                <label>Гештальт</label>
+                <input type="text" id="set-gestalt">
+            </div>
+            <div class="modal-field">
+                <label>Подкласс Гештальта</label>
+                <input type="text" id="set-subclass">
+            </div>
+            <div class="modal-field">
+                <label>Якорь / Травма</label>
+                <textarea id="set-trauma"></textarea>
+            </div>
+            <div class="modal-field">
+                <label>Размер</label>
+                <select id="set-size">
+                    <option value="Крошечный">Крошечный</option>
+                    <option value="Маленький">Маленький</option>
+                    <option value="Средний">Средний</option>
+                    <option value="Большой">Большой</option>
+                    <option value="Огромный">Огромный</option>
+                </select>
+            </div>
+            <button class="modal-save" onclick="saveSettings()">Сохранить</button>
+        </div>
+    </div>
+
     <script src="main.js" defer></script>
     <script src="config.js" defer></script>
     <script src="app.js" defer></script>
@@ -251,12 +339,12 @@
     <script>
         let charData = null;
         let isOwner = false;
-        let isGmMode = false;
-        let currentTab = 'lore';
+        let currentTab = 'sheet';
         let supabaseClient = null;
         let gameData = { races: {}, gestalts: {}, backgrounds: {}, traits: {} };
+        let loreData = { race: null, gestalt: null };
 
-        const ARMOR_TYPES = ['Без брони', 'Лёгкая', 'Средняя', 'Тяжёлая'];
+        const ARMOR_TYPES = ['Лёгкая', 'Средняя', 'Тяжёлая'];
         const BASE_LANGUAGES = ['Общий', 'Древний', 'Иномирный', 'Машинный', 'Шёпот Пустошей'];
 
         document.addEventListener('DOMContentLoaded', async () => {
@@ -266,11 +354,11 @@
             const urlParams = new URLSearchParams(window.location.search);
             const charId = urlParams.get('id');
             if (!charId) {
-                document.getElementById('character-view-container').innerHTML = '<p style="text-align:center; color: #ff6b6b; padding: 3rem;">ID персонажа не указан.</p>';
+                document.getElementById('character-view-container').innerHTML = '<p style="text-align:center; color: #c97b7b; padding: 3rem;">ID персонажа не указан.</p>';
                 return;
             }
 
-            // Загружаем данные для Лор-помощника
+            // Загружаем базовые данные
             try {
                 const [rRes, gRes, bRes, tRes] = await Promise.all([
                     fetch('data/races.json'),
@@ -282,32 +370,31 @@
                 gameData.gestalts = await gRes.json();
                 gameData.backgrounds = await bRes.json();
                 gameData.traits = await tRes.json();
-            } catch (err) {
-                console.warn('Не удалось загрузить JSON для Лор-помощника');
-            }
+            } catch (err) { console.warn('JSON не загружен:', err); }
 
             const { data: char, error } = await supabaseClient.from('characters').select('*').eq('id', charId).single();
             if (error || !char) {
-                document.getElementById('character-view-container').innerHTML = '<p style="text-align:center; color: #ff6b6b; padding: 3rem;">Персонаж не найден.</p>';
+                document.getElementById('character-view-container').innerHTML = '<p style="text-align:center; color: #c97b7b; padding: 3rem;">Персонаж не найден.</p>';
                 return;
             }
 
             charData = char;
             const d = charData.checklist_data || {};
             
-            // МИГРАЦИЯ ДАННЫХ
+            // МИГРАЦИЯ
             d.combat = d.combat || { hp: 10, ac: 10, caps: 0 };
             d.base_stats = d.base_stats || d.stats || { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 };
             d.stats = d.stats || { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 };
             d.skills = d.skills || [];
             d.expertise = d.expertise || [];
             d.languages = Array.isArray(d.languages) ? d.languages : [];
-            d.armorType = d.armorType || 'Без брони';
+            d.armorProfs = Array.isArray(d.armorProfs) ? d.armorProfs : (d.armorType ? [d.armorType] : []);
             d.armorName = d.armorName || '';
             d.speed = d.speed || 30;
             d.size = d.size || 'Средний';
+            d.inventoryNotes = d.inventoryNotes || '';
+            d.personality = d.personality || { traits: '', ideals: '', bonds: '', flaws: '' };
             
-            // Инвентарь
             if (Array.isArray(d.inventory)) {
                 d.inventory = d.inventory.map(item => ({
                     name: item.name || '',
@@ -316,27 +403,42 @@
                     equipped: item.equipped || false,
                     properties: item.properties || ''
                 }));
-            } else {
-                d.inventory = [];
-            }
+            } else d.inventory = [];
             
-            // Заметки - 5 блоков
-            if (typeof d.notes === 'string') {
-                d.notes = [{ title: 'Заметки', content: d.notes }];
-            }
+            if (typeof d.notes === 'string') d.notes = [{ title: 'Заметки', content: d.notes }];
             if (!Array.isArray(d.notes)) d.notes = [];
-            while (d.notes.length < 5) {
-                const titles = ['Предыстория', 'Цели', 'Связи', 'Секреты', 'Записи'];
-                d.notes.push({ title: titles[d.notes.length] || 'Заметки', content: '' });
-            }
+            const noteTitles = ['Предыстория', 'Цели', 'Связи', 'Секреты', 'Записи'];
+            while (d.notes.length < 5) d.notes.push({ title: noteTitles[d.notes.length] || 'Заметки', content: '' });
             
             charData.checklist_data = d;
 
             const { data: { session } } = await supabaseClient.auth.getSession();
             isOwner = session && session.user.id === char.user_id;
 
+            // Загружаем лор
+            await loadLore();
+
             render();
         });
+
+        // Загрузка лора из специализированных файлов
+        async function loadLore() {
+            const d = charData.checklist_data;
+            if (d.race && gameData.races[d.race]) {
+                try {
+                    const res = await fetch(`data/lore/races/${encodeURIComponent(d.race)}.json`);
+                    if (res.ok) loreData.race = await res.json();
+                    else loreData.race = null;
+                } catch { loreData.race = null; }
+            }
+            if (d.gestalt && gameData.gestalts[d.gestalt]) {
+                try {
+                    const res = await fetch(`data/lore/gestalts/${encodeURIComponent(d.gestalt)}.json`);
+                    if (res.ok) loreData.gestalt = await res.json();
+                    else loreData.gestalt = null;
+                } catch { loreData.gestalt = null; }
+            }
+        }
 
         // ==========================================
         // РАСЧЁТЫ
@@ -353,13 +455,8 @@
             return bonus >= 0 ? `+${bonus}` : `${bonus}`;
         }
 
-        function getCarryingCapacity() {
-            return parseInt(charData.checklist_data.stats.str || 10) * 15;
-        }
-
-        function getTotalWeight() {
-            return charData.checklist_data.inventory.reduce((sum, item) => sum + (item.weight * item.qty), 0);
-        }
+        function getCarryingCapacity() { return parseInt(charData.checklist_data.stats.str || 10) * 15; }
+        function getTotalWeight() { return charData.checklist_data.inventory.reduce((sum, item) => sum + (item.weight * item.qty), 0); }
 
         const SKILLS_LIST = [
             { id: 'acrobatics', name: 'Акробатика', stat: 'dex', ruStat: 'ЛОВ' },
@@ -383,131 +480,89 @@
         ];
 
         const ABILITIES = [
-            { key: 'str', abbr: 'СИЛ', full: 'Сила' },
-            { key: 'dex', abbr: 'ЛОВ', full: 'Ловкость' },
-            { key: 'con', abbr: 'ТЕЛ', full: 'Телосложение' },
-            { key: 'int', abbr: 'ИНТ', full: 'Интеллект' },
-            { key: 'wis', abbr: 'МУД', full: 'Мудрость' },
-            { key: 'cha', abbr: 'ХАР', full: 'Харизма' }
+            { key: 'str', abbr: 'СИЛ' }, { key: 'dex', abbr: 'ЛОВ' }, { key: 'con', abbr: 'ТЕЛ' },
+            { key: 'int', abbr: 'ИНТ' }, { key: 'wis', abbr: 'МУД' }, { key: 'cha', abbr: 'ХАР' }
         ];
 
         // ==========================================
-        // ОТРИСОВКА
+        // РЕНДЕР
         // ==========================================
         function render() {
             const d = charData.checklist_data;
             const stats = d.stats;
 
-            const raceInfo = gameData.races[d.race] || null;
-            const gestaltInfo = gameData.gestalts[d.gestalt] || null;
-            const subclassInfo = gestaltInfo?.subclasses?.[d.subclass] || null;
-            const backgroundBonus = gameData.backgrounds[d.backstory] || null;
-            const traitEffect = gameData.traits[d.trait] || null;
-
             const totalWeight = getTotalWeight();
             const capacity = getCarryingCapacity();
             const overload = totalWeight > capacity;
-
-            // Собираем все языки: базовые + кастомные
             const allLanguages = Array.from(new Set([...BASE_LANGUAGES, ...d.languages]));
 
             const html = `
                 <div class="sheet-container">
                     <div class="sheet-header">
-                        <div class="header-actions">
-                            <button class="icon-btn ${isGmMode ? 'active' : ''}" title="Режим Мастера" onclick="toggleGmMode()">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
-                            </button>
-                        </div>
+                        ${isOwner ? `<button class="settings-btn" onclick="openSettings()" title="Настройки">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                        </button>` : ''}
                         <h1>${charData.name}</h1>
                         <div class="subtitle">
-                            <span>${d.race || '—'}</span>${d.subrace ? ` (${d.subrace})` : ''} · ${d.backstory || 'Без предыстории'}
+                            <span>${d.race || '—'}</span>${d.subrace ? ` · ${d.subrace}` : ''}${d.backstory ? ` · ${d.backstory}` : ''}
                         </div>
                     </div>
 
-                    <!-- БОЕВАЯ ПАНЕЛЬ (СВЕРХУ) -->
+                    <!-- БОЕВАЯ ПАНЕЛЬ -->
                     <div class="combat-bar">
                         <div class="combat-cell hp">
-                            <svg class="combat-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                            <div class="combat-dot"></div>
                             <div class="combat-label">Хиты</div>
                             <div class="combat-value-row">
-                                ${isOwner ? `<button onclick="adjustCombat('hp', -1)">−</button>` : ''}
+                                ${isOwner ? `<button class="adj" onclick="adjustCombat('hp', -1)">−</button>` : ''}
                                 <div class="combat-value">${isOwner ? `<input type="number" value="${d.combat.hp}" onchange="setCombat('hp', this.value)">` : d.combat.hp}</div>
-                                ${isOwner ? `<button onclick="adjustCombat('hp', 1)">+</button>` : ''}
+                                ${isOwner ? `<button class="adj" onclick="adjustCombat('hp', 1)">+</button>` : ''}
                             </div>
                         </div>
                         <div class="combat-cell ac">
-                            <svg class="combat-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                            <div class="combat-dot"></div>
                             <div class="combat-label">Броня</div>
                             <div class="combat-value-row">
-                                ${isOwner ? `<button onclick="adjustCombat('ac', -1)">−</button>` : ''}
+                                ${isOwner ? `<button class="adj" onclick="adjustCombat('ac', -1)">−</button>` : ''}
                                 <div class="combat-value">${isOwner ? `<input type="number" value="${d.combat.ac}" onchange="setCombat('ac', this.value)">` : d.combat.ac}</div>
-                                ${isOwner ? `<button onclick="adjustCombat('ac', 1)">+</button>` : ''}
+                                ${isOwner ? `<button class="adj" onclick="adjustCombat('ac', 1)">+</button>` : ''}
                             </div>
                         </div>
                         <div class="combat-cell init">
-                            <svg class="combat-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                            <div class="combat-dot"></div>
                             <div class="combat-label">Инициатива</div>
                             <div class="combat-value">${getMod(stats.dex)}</div>
                         </div>
-                        <div class="combat-cell speed">
-                            <svg class="combat-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        <div class="combat-cell spd">
+                            <div class="combat-dot"></div>
                             <div class="combat-label">Скорость</div>
                             <div class="combat-value-row">
-                                ${isOwner ? `<button onclick="adjustSpeed(-5)">−</button>` : ''}
+                                ${isOwner ? `<button class="adj" onclick="adjustSpeed(-5)">−</button>` : ''}
                                 <div class="combat-value">${isOwner ? `<input type="number" value="${d.speed}" onchange="setSpeed(this.value)">` : d.speed}</div>
-                                ${isOwner ? `<button onclick="adjustSpeed(5)">+</button>` : ''}
+                                ${isOwner ? `<button class="adj" onclick="adjustSpeed(5)">+</button>` : ''}
                             </div>
                         </div>
                         <div class="combat-cell caps">
-                            <svg class="combat-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2"/></svg>
+                            <div class="combat-dot"></div>
                             <div class="combat-label">Крышки</div>
                             <div class="combat-value-row">
-                                ${isOwner ? `<button onclick="adjustCombat('caps', -10)">−</button>` : ''}
+                                ${isOwner ? `<button class="adj" onclick="adjustCombat('caps', -10)">−</button>` : ''}
                                 <div class="combat-value">${isOwner ? `<input type="number" value="${d.combat.caps}" onchange="setCombat('caps', this.value)">` : d.combat.caps}</div>
-                                ${isOwner ? `<button onclick="adjustCombat('caps', 10)">+</button>` : ''}
+                                ${isOwner ? `<button class="adj" onclick="adjustCombat('caps', 10)">+</button>` : ''}
                             </div>
                         </div>
                     </div>
 
                     <!-- ВКЛАДКИ -->
                     <div class="tabs">
-                        <button class="tab-btn ${currentTab === 'lore' ? 'active' : ''}" data-tab="lore" onclick="switchTab('lore')">📖 Обзор</button>
-                        <button class="tab-btn ${currentTab === 'sheet' ? 'active' : ''}" data-tab="sheet" onclick="switchTab('sheet')">⚔️ Лист</button>
-                        <button class="tab-btn ${currentTab === 'inventory' ? 'active' : ''}" data-tab="inventory" onclick="switchTab('inventory')">🎒 Инвентарь</button>
-                        <button class="tab-btn ${currentTab === 'notes' ? 'active' : ''}" data-tab="notes" onclick="switchTab('notes')">📝 Заметки</button>
-                        <button class="tab-btn ${currentTab === 'lorefull' ? 'active' : ''}" data-tab="lorefull" onclick="switchTab('lorefull')">📚 Лор</button>
+                        <button class="tab-btn ${currentTab === 'sheet' ? 'active' : ''}" data-tab="sheet" onclick="switchTab('sheet')">Лист</button>
+                        <button class="tab-btn ${currentTab === 'inventory' ? 'active' : ''}" data-tab="inventory" onclick="switchTab('inventory')">Инвентарь</button>
+                        <button class="tab-btn ${currentTab === 'personality' ? 'active' : ''}" data-tab="personality" onclick="switchTab('personality')">Личность</button>
+                        <button class="tab-btn ${currentTab === 'notes' ? 'active' : ''}" data-tab="notes" onclick="switchTab('notes')">Заметки</button>
+                        <button class="tab-btn ${currentTab === 'lore' ? 'active' : ''}" data-tab="lore" onclick="switchTab('lore')">Лор</button>
                     </div>
 
-                    <!-- ==================== ВКЛАДКА: ОБЗОР ==================== -->
-                    <div id="tab-lore" class="tab-content ${currentTab === 'lore' ? 'active' : ''}">
-                        <div class="sheet-grid-2">
-                            <div>
-                                <div class="block">
-                                    <div class="block-title">Альтер-Эго</div>
-                                    <div style="margin-bottom:0.5rem;"><span style="color:var(--text-muted);">Тип:</span> ${d.gestalt || '—'}</div>
-                                    ${d.subclass ? `<div style="margin-bottom:0.5rem;"><span style="color:var(--text-muted);">Путь:</span> ${d.subclass}</div>` : ''}
-                                    ${d.trauma ? `<div class="lore-assistant-card" style="margin-top:1rem;"><p style="margin:0; font-style:italic;">"${d.trauma}"</p></div>` : ''}
-                                </div>
-                                ${d.trait ? `<div class="block"><div class="block-title">Черта</div><div class="chip-group"><span class="chip-btn active">${d.trait}</span></div></div>` : ''}
-                            </div>
-                            <div>
-                                <div class="block">
-                                    <div class="block-title">Идентичность</div>
-                                    <div style="margin-bottom:0.5rem;"><span style="color:var(--text-muted);">Раса:</span> ${d.race || '—'}</div>
-                                    ${d.subrace ? `<div style="margin-bottom:0.5rem;"><span style="color:var(--text-muted);">Подраса:</span> ${d.subrace}</div>` : ''}
-                                    <div><span style="color:var(--text-muted);">Предыстория:</span> ${d.backstory || '—'}</div>
-                                </div>
-                                <div class="block">
-                                    <div class="block-title">Владения</div>
-                                    <div style="margin-bottom:0.5rem;"><span style="color:var(--text-muted);">Языки:</span> ${d.languages.length ? d.languages.join(', ') : '—'}</div>
-                                    <div><span style="color:var(--text-muted);">Броня:</span> ${d.armorType}${d.armorName ? ` (${d.armorName})` : ''}</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- ==================== ВКЛАДКА: ЛИСТ ==================== -->
+                    <!-- ========== ЛИСТ ========== -->
                     <div id="tab-sheet" class="tab-content ${currentTab === 'sheet' ? 'active' : ''}">
                         <div class="sheet-grid-2">
                             <div>
@@ -519,39 +574,37 @@
                                                 <div class="abbr">${a.abbr}</div>
                                                 <div class="score">${isOwner ? `<input type="number" value="${stats[a.key]}" onchange="updateStat('${a.key}', this.value)">` : stats[a.key]}</div>
                                                 <div class="mod">${getMod(stats[a.key])}</div>
-                                                <div class="base">база ${d.base_stats[a.key]}</div>
                                             </div>
                                         `).join('')}
                                     </div>
                                 </div>
                                 
                                 <div class="block">
-                                    <div class="block-title">Тип брони</div>
-                                    <div class="chip-group" style="margin-bottom:0.7rem;">
+                                    <div class="block-title">Владение бронёй</div>
+                                    <div class="chip-group">
                                         ${ARMOR_TYPES.map(t => `
-                                            <button class="chip-btn ${d.armorType === t ? 'active' : ''}" onclick="${isOwner ? `setArmorType('${t}')` : ''}">${t}</button>
+                                            <button class="chip-btn ${d.armorProfs.includes(t) ? 'active' : ''}" onclick="${isOwner ? `toggleArmorProf('${t}')` : ''}">${t}</button>
                                         `).join('')}
                                     </div>
-                                    ${isOwner ? `
-                                        <input class="inline-edit" type="text" value="${d.armorName}" placeholder="Название брони (например, Кожаный доспех)" onchange="setArmorName(this.value)">
-                                    ` : (d.armorName ? `<div class="view-only view-value">${d.armorName}</div>` : '')}
+                                    ${isOwner 
+                                        ? `<input class="chip-btn" style="margin-top:0.6rem; width:100%; text-align:left; padding:0.4rem 0.7rem;" type="text" value="${d.armorName}" placeholder="Носимая броня (например, Кожаный доспех)" onchange="setArmorName(this.value)">`
+                                        : (d.armorName ? `<div style="margin-top:0.5rem; color:var(--text-muted); font-size:0.85rem;">Носит: ${d.armorName}</div>` : '')
+                                    }
                                 </div>
 
                                 <div class="block">
                                     <div class="block-title">
                                         <span>Языки</span>
-                                        ${isOwner ? `<button class="chip-btn add-btn" onclick="addLanguage()" style="font-size:0.75rem; padding:0.2rem 0.5rem;">+ Свой</button>` : ''}
+                                        ${isOwner ? `<button class="chip-btn add-btn" onclick="addLanguage()">+ Свой</button>` : ''}
                                     </div>
                                     <div class="chip-group">
                                         ${allLanguages.map(l => {
                                             const isCustom = !BASE_LANGUAGES.includes(l);
                                             const isActive = d.languages.includes(l);
-                                            return `
-                                                <button class="chip-btn ${isActive ? 'active' : ''}" onclick="${isOwner ? `toggleLanguage('${l}')` : ''}">
-                                                    ${l}
-                                                    ${isOwner && isCustom ? `<span class="remove-x" onclick="event.stopPropagation(); removeLanguage('${l}')">×</span>` : ''}
-                                                </button>
-                                            `;
+                                            return `<button class="chip-btn ${isActive ? 'active' : ''}" onclick="${isOwner ? `toggleLanguage('${l}')` : ''}">
+                                                ${l}
+                                                ${isOwner && isCustom ? `<span class="remove-x" onclick="event.stopPropagation(); removeLanguage('${l}')">×</span>` : ''}
+                                            </button>`;
                                         }).join('')}
                                     </div>
                                 </div>
@@ -574,10 +627,10 @@
                         </div>
                     </div>
 
-                    <!-- ==================== ВКЛАДКА: ИНВЕНТАРЬ ==================== -->
+                    <!-- ========== ИНВЕНТАРЬ ========== -->
                     <div id="tab-inventory" class="tab-content ${currentTab === 'inventory' ? 'active' : ''}">
                         <div class="block">
-                            <div class="block-title">Инвентарь</div>
+                            <div class="block-title">Снаряжение</div>
                             <div class="inv-stats">
                                 <span>Вес: <span class="val ${overload ? 'overload' : ''}">${totalWeight.toFixed(1)}</span> / ${capacity} кг</span>
                                 <span>Предметов: <span class="val">${d.inventory.length}</span></span>
@@ -585,13 +638,13 @@
                             <div id="inventory-list">
                                 ${d.inventory.map((item, i) => `
                                     <div class="inv-item ${item.equipped ? 'equipped' : ''} ${item.qty === 0 ? 'zero-qty' : ''}">
-                                        ${isOwner ? `<input type="checkbox" class="inv-equip-toggle" title="Экипировано" ${item.equipped ? 'checked' : ''} onchange="toggleEquip(${i})">` : ''}
+                                        ${isOwner ? `<input type="checkbox" class="inv-equip-toggle" title="Экипировано" ${item.equipped ? 'checked' : ''} onchange="toggleEquip(${i})">` : (item.equipped ? '<span style="color:var(--accent); font-size:0.7rem;">●</span>' : '')}
                                         <div class="inv-info">
                                             ${isOwner 
                                                 ? `<input type="text" class="inv-name-input" value="${item.name}" placeholder="Название" onchange="updateItemField(${i}, 'name', this.value)">
-                                                   <input type="text" class="inv-props-input" value="${item.properties}" placeholder="Свойства (например: +2 к урону)" onchange="updateItemField(${i}, 'properties', this.value)">`
-                                                : `<div class="inv-name-input" style="border:none; cursor:default;">${item.name}</div>
-                                                   ${item.properties ? `<div class="inv-props-input" style="border:none; cursor:default;">${item.properties}</div>` : ''}`
+                                                   <input type="text" class="inv-props-input" value="${item.properties}" placeholder="Свойства" onchange="updateItemField(${i}, 'properties', this.value)">`
+                                                : `<div style="font-size:0.88rem; font-weight:500;">${item.name}</div>
+                                                   ${item.properties ? `<div style="font-size:0.72rem; color:var(--text-muted); font-style:italic;">${item.properties}</div>` : ''}`
                                             }
                                         </div>
                                         <div class="inv-qty-controls">
@@ -603,7 +656,7 @@
                                         ${isOwner ? `<button class="inv-del" onclick="removeItem(${i})" title="Удалить">×</button>` : ''}
                                     </div>
                                 `).join('')}
-                                ${d.inventory.length === 0 ? '<p style="color:var(--text-muted); text-align:center; padding:1rem;">Пусто. Добавьте первый предмет.</p>' : ''}
+                                ${d.inventory.length === 0 ? '<p style="color:var(--text-muted); text-align:center; padding:0.8rem; font-size:0.88rem;">Пусто</p>' : ''}
                             </div>
                             ${isOwner ? `
                                 <div class="add-item-row">
@@ -614,67 +667,64 @@
                                 </div>
                             ` : ''}
                         </div>
+
+                        <div class="block">
+                            <div class="block-title">Мелкие предметы и записи</div>
+                            ${isOwner
+                                ? `<textarea class="inv-notes-area" placeholder="Здесь можно записать мелочь без количества: монеты, безделушки, записки..." onchange="updateInventoryNotes(this.value)">${d.inventoryNotes}</textarea>`
+                                : `<div style="white-space:pre-wrap; line-height:1.5; font-size:0.88rem;">${d.inventoryNotes || '<em style="color:var(--text-muted);">Пусто</em>'}</div>`
+                            }
+                        </div>
                     </div>
 
-                    <!-- ==================== ВКЛАДКА: ЗАМЕТКИ ==================== -->
+                    <!-- ========== ЛИЧНОСТЬ ========== -->
+                    <div id="tab-personality" class="tab-content ${currentTab === 'personality' ? 'active' : ''}">
+                        ${d.trauma ? `
+                            <div class="block">
+                                <div class="block-title">Якорь / Травма</div>
+                                <p style="font-style:italic; color:var(--text-muted); font-size:0.9rem; line-height:1.5; margin:0;">"${d.trauma}"</p>
+                            </div>
+                        ` : ''}
+                        
+                        <div class="block">
+                            <div class="block-title">Черты характера</div>
+                            ${renderRichEditor('personality-traits', d.personality.traits, 'Например: молчаливый, но преданный; не доверяет незнакомцам...')}
+                        </div>
+
+                        <div class="block">
+                            <div class="block-title">Идеалы</div>
+                            ${renderRichEditor('personality-ideals', d.personality.ideals, 'Ради чего персонаж готов рисковать?')}
+                        </div>
+
+                        <div class="block">
+                            <div class="block-title">Привязанности</div>
+                            ${renderRichEditor('personality-bonds', d.personality.bonds, 'Кого или что персонаж защищает?')}
+                        </div>
+
+                        <div class="block">
+                            <div class="block-title">Слабости</div>
+                            ${renderRichEditor('personality-flaws', d.personality.flaws, 'Что может его погубить? Чего он боится?')}
+                        </div>
+                    </div>
+
+                    <!-- ========== ЗАМЕТКИ ========== -->
                     <div id="tab-notes" class="tab-content ${currentTab === 'notes' ? 'active' : ''}">
                         <div class="notes-grid">
                             ${d.notes.map((note, i) => `
                                 <div class="note-block">
                                     <input type="text" class="note-title" value="${note.title || ''}" placeholder="Заголовок..." ${isOwner ? `onchange="updateNoteTitle(${i}, this.value)"` : 'readonly'}>
-                                    <div class="note-content" 
-                                         contenteditable="${isOwner}" 
-                                         data-idx="${i}" 
-                                         data-placeholder="Текст заметки... Можно использовать **жирный** (Ctrl+B) и ссылки."
-                                         ${isOwner ? `onblur="updateNoteContent(${i}, this.innerHTML)"` : ''}
-                                    >${note.content || ''}</div>
+                                    ${isOwner 
+                                        ? renderRichEditor('note-' + i, note.content, 'Текст заметки...')
+                                        : `<div style="padding:0.5rem; font-size:0.88rem; line-height:1.5;">${note.content || '<em style="color:var(--text-muted);">Пусто</em>'}</div>`
+                                    }
                                 </div>
                             `).join('')}
                         </div>
                     </div>
 
-                    <!-- ==================== ВКЛАДКА: ЛОР ==================== -->
-                    <div id="tab-lorefull" class="tab-content ${currentTab === 'lorefull' ? 'active' : ''}">
-                        <div class="lore-assistant-card">
-                            <h4>🧬 Раса: ${d.race || '—'}</h4>
-                            ${raceInfo ? `<p>${raceInfo.bonus}</p>` : '<p style="color:var(--text-muted);">Информация не найдена.</p>'}
-                            ${d.subrace && raceInfo?.subraces?.[d.subrace] ? `
-                                <div class="lore-sub">
-                                    <strong>Подраса: ${d.subrace}</strong>
-                                    <span>${raceInfo.subraces[d.subrace]}</span>
-                                </div>
-                            ` : ''}
-                        </div>
-
-                        <div class="lore-assistant-card">
-                            <h4>🌀 Альтер-Эго: ${d.gestalt || '—'}</h4>
-                            ${gestaltInfo ? `<p>Тип Гештальта: <strong style="color:var(--accent);">${gestaltInfo.label}</strong></p>` : '<p style="color:var(--text-muted);">Информация не найдена.</p>'}
-                            ${subclassInfo ? `
-                                <div class="lore-sub">
-                                    <strong>Путь: ${d.subclass}</strong>
-                                    <span>${subclassInfo}</span>
-                                </div>
-                            ` : ''}
-                        </div>
-
-                        <div class="lore-assistant-card">
-                            <h4>📜 Предыстория: ${d.backstory || '—'}</h4>
-                            ${backgroundBonus ? `<p>${backgroundBonus}</p>` : '<p style="color:var(--text-muted);">Информация не найдена.</p>'}
-                        </div>
-
-                        ${d.trait ? `
-                        <div class="lore-assistant-card">
-                            <h4>✨ Черта: ${d.trait}</h4>
-                            ${traitEffect ? `<p>${traitEffect}</p>` : '<p style="color:var(--text-muted);">Информация не найдена.</p>'}
-                        </div>
-                        ` : ''}
-
-                        ${d.trauma ? `
-                        <div class="lore-assistant-card">
-                            <h4>💔 Якорь / Травма</h4>
-                            <p style="font-style:italic;">"${d.trauma}"</p>
-                        </div>
-                        ` : ''}
+                    <!-- ========== ЛОР ========== -->
+                    <div id="tab-lore" class="tab-content ${currentTab === 'lore' ? 'active' : ''}">
+                        ${renderLore()}
                     </div>
                 </div>
             `;
@@ -682,79 +732,144 @@
             document.getElementById('character-view-container').innerHTML = html;
         }
 
+        // Rich editor helper
+        function renderRichEditor(id, content, placeholder) {
+            return `
+                <div class="rich-editor">
+                    <div class="rich-toolbar">
+                        <button onclick="fmt('${id}', 'bold')" title="Жирный"><b>B</b></button>
+                        <button onclick="fmt('${id}', 'italic')" title="Курсив"><i>I</i></button>
+                        <button onclick="fmt('${id}', 'underline')" title="Подчёркнутый"><u>U</u></button>
+                        <div class="sep"></div>
+                        <button onclick="fmt('${id}', 'insertUnorderedList')" title="Список">•</button>
+                        <button onclick="fmt('${id}', 'insertOrderedList')" title="Нумерация">1.</button>
+                        <div class="sep"></div>
+                        <button onclick="insertLink('${id}')" title="Ссылка">🔗</button>
+                        <button onclick="fmt('${id}', 'removeFormat')" title="Очистить">×</button>
+                    </div>
+                    <div class="rich-content" id="${id}" contenteditable="true" data-placeholder="${placeholder}" onblur="onRichBlur('${id}')">${content}</div>
+                </div>
+            `;
+        }
+
+        function renderLore() {
+            const d = charData.checklist_data;
+            let html = '';
+
+            // Раса
+            const race = loreData.race;
+            if (race) {
+                html += `<div class="lore-assistant-card">
+                    <h4>${race.title || d.race}</h4>
+                    <p>${race.description || (gameData.races[d.race]?.bonus || '')}</p>`;
+                if (d.subrace && race.subraces?.[d.subrace]) {
+                    html += `<div class="lore-sub"><strong>${d.subrace}</strong><span>${race.subraces[d.subrace]}</span></div>`;
+                } else if (d.subrace && gameData.races[d.race]?.subraces?.[d.subrace]) {
+                    html += `<div class="lore-sub"><strong>${d.subrace}</strong><span>${gameData.races[d.race].subraces[d.subrace]}</span></div>`;
+                }
+                if (race.lore) {
+                    html += `<div class="lore-sub"><strong>Лор</strong><span>${race.lore}</span></div>`;
+                }
+                html += `</div>`;
+            } else if (d.race && gameData.races[d.race]) {
+                html += `<div class="lore-assistant-card"><h4>${d.race}</h4><p>${gameData.races[d.race].bonus}</p></div>`;
+            }
+
+            // Гештальт
+            const gestalt = loreData.gestalt;
+            if (gestalt) {
+                html += `<div class="lore-assistant-card">
+                    <h4>${gestalt.title || d.gestalt}</h4>
+                    <p>${gestalt.description || ''}</p>`;
+                if (d.subclass && gestalt.subclasses?.[d.subclass]) {
+                    html += `<div class="lore-sub"><strong>${d.subclass}</strong><span>${gestalt.subclasses[d.subclass]}</span></div>`;
+                } else if (d.subclass && gameData.gestalts[d.gestalt]?.subclasses?.[d.subclass]) {
+                    html += `<div class="lore-sub"><strong>${d.subclass}</strong><span>${gameData.gestalts[d.gestalt].subclasses[d.subclass]}</span></div>`;
+                }
+                html += `</div>`;
+            } else if (d.gestalt && gameData.gestalts[d.gestalt]) {
+                html += `<div class="lore-assistant-card"><h4>${gameData.gestalts[d.gestalt].label}</h4><p>Информация о гештальте. Добавьте файл data/lore/gestalts/${d.gestalt}.json для подробного описания.</p></div>`;
+            }
+
+            // Предыстория
+            if (d.backstory && gameData.backgrounds[d.backstory]) {
+                html += `<div class="lore-assistant-card"><h4>Предыстория: ${d.backstory}</h4><p>${gameData.backgrounds[d.backstory]}</p></div>`;
+            }
+
+            // Черта
+            if (d.trait && gameData.traits[d.trait]) {
+                html += `<div class="lore-assistant-card"><h4>Черта: ${d.trait}</h4><p>${gameData.traits[d.trait]}</p></div>`;
+            }
+
+            if (!html) html = '<p style="color:var(--text-muted); text-align:center; padding:2rem;">Нет данных о лоре. Выберите расу и гештальт.</p>';
+            return html;
+        }
+
         // ==========================================
         // АВТОСОХРАНЕНИЕ
         // ==========================================
         async function saveToDb() {
             if (!isOwner) return;
-            const { error } = await supabaseClient.from('characters').update({ checklist_data: charData.checklist_data }).eq('id', charData.id);
-            if (error) console.error('Ошибка сохранения:', error);
+            const { error } = await supabaseClient.from('characters').update({ checklist_data: charData.checklist_data, name: charData.name }).eq('id', charData.id);
+            if (error) console.error('Ошибка:', error);
         }
 
         // ==========================================
-        // ОБРАБОТЧИКИ - БОЕВАЯ ПАНЕЛЬ
+        // БОЕВАЯ ПАНЕЛЬ
         // ==========================================
         function adjustCombat(key, delta) {
             charData.checklist_data.combat[key] = Math.max(0, (parseInt(charData.checklist_data.combat[key]) || 0) + delta);
             saveToDb();
             render();
         }
-
         function setCombat(key, value) {
             charData.checklist_data.combat[key] = Math.max(0, parseInt(value) || 0);
             saveToDb();
-            // Без рендера — значение уже отображается
         }
-
         function adjustSpeed(delta) {
             charData.checklist_data.speed = Math.max(0, (parseInt(charData.checklist_data.speed) || 0) + delta);
             saveToDb();
             render();
         }
-
         function setSpeed(value) {
             charData.checklist_data.speed = Math.max(0, parseInt(value) || 0);
             saveToDb();
         }
 
         // ==========================================
-        // ОБРАБОТЧИКИ - СТАТЫ И НАВЫКИ
+        // СТАТЫ / НАВЫКИ
         // ==========================================
         function updateStat(key, value) {
             charData.checklist_data.stats[key] = parseInt(value) || 10;
             saveToDb();
             render();
         }
-
         function cycleSkill(skillId) {
             const d = charData.checklist_data;
             const isExp = d.expertise.includes(skillId);
             const isProf = d.skills.includes(skillId);
-
             if (!isProf && !isExp) d.skills.push(skillId);
-            else if (isProf && !isExp) {
-                d.skills = d.skills.filter(id => id !== skillId);
-                d.expertise.push(skillId);
-            } else d.expertise = d.expertise.filter(id => id !== skillId);
-
+            else if (isProf && !isExp) { d.skills = d.skills.filter(id => id !== skillId); d.expertise.push(skillId); }
+            else d.expertise = d.expertise.filter(id => id !== skillId);
             saveToDb();
             render();
         }
 
         // ==========================================
-        // ОБРАБОТЧИКИ - БРОНЯ И ЯЗЫКИ
+        // БРОНЯ / ЯЗЫКИ
         // ==========================================
-        function setArmorType(type) {
-            charData.checklist_data.armorType = type;
+        function toggleArmorProf(type) {
+            let arr = charData.checklist_data.armorProfs;
+            if (arr.includes(type)) arr = arr.filter(t => t !== type);
+            else arr.push(type);
+            charData.checklist_data.armorProfs = arr;
             saveToDb();
             render();
         }
-
         function setArmorName(name) {
             charData.checklist_data.armorName = name;
             saveToDb();
         }
-
         function toggleLanguage(lang) {
             let arr = charData.checklist_data.languages;
             if (arr.includes(lang)) arr = arr.filter(l => l !== lang);
@@ -763,27 +878,24 @@
             saveToDb();
             render();
         }
-
         function addLanguage() {
-            const lang = prompt('Введите название языка:');
+            const lang = prompt('Название языка:');
             if (!lang || !lang.trim()) return;
-            const trimmed = lang.trim();
-            if (!charData.checklist_data.languages.includes(trimmed)) {
-                charData.checklist_data.languages.push(trimmed);
+            if (!charData.checklist_data.languages.includes(lang.trim())) {
+                charData.checklist_data.languages.push(lang.trim());
                 saveToDb();
                 render();
             }
         }
-
         function removeLanguage(lang) {
-            if (!confirm(`Удалить язык "${lang}"?`)) return;
+            if (!confirm(`Удалить "${lang}"?`)) return;
             charData.checklist_data.languages = charData.checklist_data.languages.filter(l => l !== lang);
             saveToDb();
             render();
         }
 
         // ==========================================
-        // ОБРАБОТЧИКИ - ИНВЕНТАРЬ
+        // ИНВЕНТАРЬ
         // ==========================================
         function addItem() {
             const name = document.getElementById('new-item-name').value.trim();
@@ -794,56 +906,104 @@
             saveToDb();
             render();
         }
-
         function adjustQty(idx, delta) {
-            const item = charData.checklist_data.inventory[idx];
-            item.qty = Math.max(0, item.qty + delta);
+            charData.checklist_data.inventory[idx].qty = Math.max(0, charData.checklist_data.inventory[idx].qty + delta);
             saveToDb();
             render();
         }
-
         function setQty(idx, value) {
-            const item = charData.checklist_data.inventory[idx];
-            item.qty = Math.max(0, parseInt(value) || 0);
+            charData.checklist_data.inventory[idx].qty = Math.max(0, parseInt(value) || 0);
             saveToDb();
         }
-
         function toggleEquip(idx) {
-            const item = charData.checklist_data.inventory[idx];
-            item.equipped = !item.equipped;
+            charData.checklist_data.inventory[idx].equipped = !charData.checklist_data.inventory[idx].equipped;
             saveToDb();
             render();
         }
-
         function updateItemField(idx, field, value) {
             charData.checklist_data.inventory[idx][field] = value;
             saveToDb();
-            // Без рендера для текстовых полей
         }
-
         function removeItem(idx) {
             if (!confirm('Удалить предмет?')) return;
             charData.checklist_data.inventory.splice(idx, 1);
             saveToDb();
             render();
         }
+        function updateInventoryNotes(value) {
+            charData.checklist_data.inventoryNotes = value;
+            saveToDb();
+        }
 
         // ==========================================
-        // ОБРАБОТЧИКИ - ЗАМЕТКИ
+        // ЗАМЕТКИ / RICH EDITOR
         // ==========================================
         function updateNoteTitle(idx, value) {
             charData.checklist_data.notes[idx].title = value;
             saveToDb();
         }
-
-        function updateNoteContent(idx, html) {
-            charData.checklist_data.notes[idx].content = html;
+        function fmt(id, command) {
+            document.getElementById(id).focus();
+            document.execCommand(command, false, null);
+        }
+        function insertLink(id) {
+            const url = prompt('URL ссылки:');
+            if (!url) return;
+            document.getElementById(id).focus();
+            document.execCommand('createLink', false, url);
+        }
+        function onRichBlur(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const html = el.innerHTML;
+            
+            if (id.startsWith('note-')) {
+                const idx = parseInt(id.replace('note-', ''));
+                charData.checklist_data.notes[idx].content = html;
+            } else if (id.startsWith('personality-')) {
+                const key = id.replace('personality-', '');
+                charData.checklist_data.personality[key] = html;
+            }
             saveToDb();
-            // Не рендерим - иначе потеряем позицию курсора
         }
 
         // ==========================================
-        // ВКЛАДКИ И РЕЖИМЫ
+        // НАСТРОЙКИ (МОДАЛКА)
+        // ==========================================
+        function openSettings() {
+            const d = charData.checklist_data;
+            document.getElementById('set-name').value = charData.name;
+            document.getElementById('set-race').value = d.race;
+            document.getElementById('set-subrace').value = d.subrace;
+            document.getElementById('set-backstory').value = d.backstory;
+            document.getElementById('set-gestalt').value = d.gestalt;
+            document.getElementById('set-subclass').value = d.subclass;
+            document.getElementById('set-trauma').value = d.trauma;
+            document.getElementById('set-size').value = d.size || 'Средний';
+            document.getElementById('settingsModal').classList.add('active');
+        }
+        function closeSettings() {
+            document.getElementById('settingsModal').classList.remove('active');
+        }
+        async function saveSettings() {
+            charData.name = document.getElementById('set-name').value;
+            const d = charData.checklist_data;
+            d.race = document.getElementById('set-race').value;
+            d.subrace = document.getElementById('set-subrace').value;
+            d.backstory = document.getElementById('set-backstory').value;
+            d.gestalt = document.getElementById('set-gestalt').value;
+            d.subclass = document.getElementById('set-subclass').value;
+            d.trauma = document.getElementById('set-trauma').value;
+            d.size = document.getElementById('set-size').value;
+            
+            await loadLore();
+            await saveToDb();
+            closeSettings();
+            render();
+        }
+
+        // ==========================================
+        // ВКЛАДКИ
         // ==========================================
         function switchTab(tab) {
             currentTab = tab;
@@ -851,12 +1011,6 @@
             document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
             document.getElementById('tab-' + tab).classList.add('active');
             document.querySelector(`.tab-btn[data-tab="${tab}"]`).classList.add('active');
-        }
-
-        function toggleGmMode() {
-            isGmMode = !isGmMode;
-            document.body.classList.toggle('gm-mode', isGmMode);
-            document.querySelector('.icon-btn').classList.toggle('active', isGmMode);
         }
     </script>
 </body>
