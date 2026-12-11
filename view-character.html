@@ -1370,4 +1370,268 @@ function removeAbility(idx) { showActionConfirm('Удалить способно
 function updateNoteTitle(idx, value) { charData.checklist_data.notes[idx].title = value; saveToDb(); }
 function fmt(id, command) { document.getElementById(id).focus(); document.execCommand(command, false, null); }
 
-function openLinkModal(editorId
+function openLinkModal(editorId) {
+    currentRichEditor = editorId;
+    document.getElementById('linkText').value = '';
+    document.getElementById('linkUrl').value = '';
+    document.getElementById('linkModal').classList.add('active');
+    setTimeout(() => document.getElementById('linkText').focus(), 100);
+}
+
+function closeLinkModal() {
+    document.getElementById('linkModal').classList.remove('active');
+    currentRichEditor = null;
+}
+
+function insertLink() {
+    const text = document.getElementById('linkText').value.trim();
+    const url = document.getElementById('linkUrl').value.trim();
+    if (!url || !currentRichEditor) { closeLinkModal(); return; }
+    const editor = document.getElementById(currentRichEditor);
+    if (!editor) { closeLinkModal(); return; }
+    editor.focus();
+    const sel = window.getSelection();
+    let range = (sel.rangeCount > 0) ? sel.getRangeAt(0) : null;
+    if (!range || !editor.contains(range.commonAncestorContainer)) {
+        range = document.createRange();
+        range.selectNodeContents(editor);
+        range.collapse(false);
+    }
+    const a = document.createElement('a');
+    a.href = url;
+    a.target = '_blank';
+    a.textContent = text || url;
+    a.style.color = 'var(--accent)';
+    range.deleteContents();
+    range.insertNode(a);
+    range.setStartAfter(a);
+    range.collapse(true);
+    sel.removeAllRanges();
+    sel.addRange(range);
+    onRichBlur(currentRichEditor);
+    closeLinkModal();
+}
+
+function onRichBlur(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const html = el.innerHTML;
+    if (id.startsWith('note-')) charData.checklist_data.notes[parseInt(id.replace('note-', ''))].content = html;
+    else if (id.startsWith('personality-')) charData.checklist_data.personality[id.replace('personality-', '')] = html;
+    else if (id === 'inventory-notes') charData.checklist_data.inventoryNotes = html;
+    else if (id === 'gm-notes') charData.checklist_data.gmNotes = html;
+    else if (id.startsWith('ability-')) charData.checklist_data.abilities[parseInt(id.replace('ability-', ''))].description = html;
+    saveToDb();
+}
+
+function openXpModal() {
+    document.getElementById('xp-amount').value = '';
+    document.getElementById('xpModal').classList.add('active');
+    setTimeout(() => document.getElementById('xp-amount').focus(), 100);
+}
+
+function closeXpModal() {
+    document.getElementById('xpModal').classList.remove('active');
+}
+
+async function changeXp(sign) {
+    const amount = parseInt(document.getElementById('xp-amount').value);
+    if (!amount || amount <= 0) { closeXpModal(); return; }
+    const d = charData.checklist_data;
+    const oldLevel = d.level;
+    d.xp = Math.max(0, (d.xp || 0) + sign * amount);
+    let newLevel = getLevelFromXp(d.xp);
+    if (newLevel > 20) newLevel = 20;
+    d.level = newLevel;
+    await saveToDb();
+    closeXpModal();
+    render();
+    if (newLevel > oldLevel) {
+        let msg = `🎉 Повышение до ${newLevel} уровня!`;
+        if (newLevel === 5 || newLevel === 9 || newLevel === 13 || newLevel === 17) {
+            msg += `<small>Бонус мастерства увеличен до +${getProficiencyBonus(newLevel)}</small>`;
+        } else {
+            msg += `<small>Не забудьте добавить хиты и способности</small>`;
+        }
+        showToast(msg);
+        showLevelOverlay(newLevel, true);
+    } else if (newLevel < oldLevel) {
+        showToast(`Уровень понижен до ${newLevel}`);
+        showLevelOverlay(newLevel, false);
+    }
+}
+
+function showLevelOverlay(level, isUp) {
+    const existing = document.getElementById('levelup-overlay');
+    if (existing) existing.remove();
+    const overlay = document.createElement('div');
+    overlay.id = 'levelup-overlay';
+    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:10002;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);animation:fadeIn 0.3s ease;';
+    const avatarHtml = `<div style="width:140px;height:140px;border-radius:50%;margin:0 auto;background:linear-gradient(135deg, rgba(180,138,217,0.3), rgba(180,138,217,0.05));border:3px solid var(--accent);box-shadow:0 0 40px var(--accent-glow);display:flex;align-items:center;justify-content:center;animation:pulse 2s ease-in-out infinite;"><svg viewBox="0 0 24 24" style="width:64px;height:64px;stroke:var(--accent);fill:none;stroke-width:1.5;"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>`;
+    const symbol = isUp ? '<div style="font-size:2.5rem;color:var(--accent);margin-top:0.5rem;animation:bounce 1s ease infinite;">↑</div>' : '<div style="font-size:2.2rem;color:#c44d2a;margin-top:0.5rem;">↓</div>';
+    const title = isUp ? `Уровень ${level}!` : `Уровень ${level}`;
+    const subtitle = isUp ? `Бонус мастерства: +${getProficiencyBonus(level)}` : 'Опыт был уменьшен';
+    overlay.innerHTML = `<div style="text-align:center;color:var(--text);max-width:320px;padding:1.5rem;animation:slideUp 0.4s ease;">${avatarHtml}${symbol}<h2 style="font-family:var(--font-heading);color:${isUp ? 'var(--accent)' : '#c44d2a'};margin:1rem 0 0.4rem;font-size:1.8rem;">${title}</h2><p style="color:var(--text-muted);font-size:0.95rem;">${subtitle}</p><button onclick="document.getElementById('levelup-overlay').remove()" style="margin-top:1.2rem;background:var(--accent);color:#fff;border:none;padding:0.6rem 1.6rem;border-radius:8px;cursor:pointer;font-weight:600;">Продолжить</button></div>`;
+    document.body.appendChild(overlay);
+    setTimeout(() => {
+        const el = document.getElementById('levelup-overlay');
+        if (el) {
+            el.style.animation = 'fadeOut 0.3s ease';
+            setTimeout(() => el.remove(), 300);
+        }
+    }, 6000);
+}
+
+function showToast(html) {
+    const toast = document.getElementById('toast');
+    toast.innerHTML = html;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3500);
+}
+
+function openSettings() {
+    if (!isOwner) return;
+    const d = charData.checklist_data;
+    document.getElementById('set-name').value = charData.name;
+    document.getElementById('set-maxhp').value = d.maxHp;
+    document.getElementById('set-race').value = d.race;
+    document.getElementById('set-subrace').value = d.subrace;
+    document.getElementById('set-backstory').value = d.backstory;
+    document.getElementById('set-gestalt').value = d.gestalt;
+    document.getElementById('set-subclass').value = d.subclass;
+    document.getElementById('set-trauma').value = d.trauma;
+    document.getElementById('set-size').value = d.size || 'Средний';
+    document.getElementById('settingsModal').classList.add('active');
+}
+
+function closeSettings() {
+    document.getElementById('settingsModal').classList.remove('active');
+}
+
+async function saveSettings() {
+    charData.name = document.getElementById('set-name').value;
+    const d = charData.checklist_data;
+    d.maxHp = Math.max(1, parseInt(document.getElementById('set-maxhp').value) || 10);
+    if (d.combat.hp > d.maxHp) d.combat.hp = d.maxHp;
+    d.race = document.getElementById('set-race').value;
+    d.subrace = document.getElementById('set-subrace').value;
+    d.backstory = document.getElementById('set-backstory').value;
+    d.gestalt = document.getElementById('set-gestalt').value;
+    d.subclass = document.getElementById('set-subclass').value;
+    d.trauma = document.getElementById('set-trauma').value;
+    d.size = document.getElementById('set-size').value;
+    await loadLore();
+    await saveToDb();
+    closeSettings();
+    render();
+}
+
+function switchTab(tab) {
+    currentTab = tab;
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    const btn = document.querySelector(`.tab-btn[data-tab="${tab}"]`);
+    if (btn) btn.classList.add('active');
+}
+
+function initTabDrag() {
+    const container = document.getElementById('tabsContainer');
+    if (!container) return;
+    let dragged = null;
+    let placeholder = null;
+    container.addEventListener('dragstart', e => {
+        if (e.target.classList.contains('tab-btn')) {
+            dragged = e.target;
+            e.target.style.opacity = '0.4';
+            placeholder = document.createElement('div');
+            placeholder.style.cssText = `width: ${e.target.offsetWidth}px; height: ${e.target.offsetHeight}px; background: rgba(180,138,217,0.1); border: 2px dashed var(--accent); border-radius: 4px;`;
+        }
+    });
+    container.addEventListener('dragend', e => {
+        if (e.target.classList.contains('tab-btn')) {
+            e.target.style.opacity = '';
+        }
+        if (placeholder) placeholder.remove();
+    });
+    container.addEventListener('dragover', e => {
+        e.preventDefault();
+        if (!placeholder || !dragged) return;
+        const target = e.target.closest('.tab-btn');
+        if (target && target !== dragged) {
+            const rect = target.getBoundingClientRect();
+            const after = e.clientX > rect.left + rect.width / 2;
+            if (after) target.after(placeholder);
+            else target.before(placeholder);
+        }
+    });
+    container.addEventListener('drop', e => {
+        e.preventDefault();
+        if (!dragged || !placeholder) return;
+        placeholder.replaceWith(dragged);
+        dragged.style.opacity = '';
+        saveTabOrder();
+    });
+    const saved = localStorage.getItem('alterEgo_tabOrder');
+    if (saved) {
+        try {
+            const order = JSON.parse(saved);
+            order.forEach(id => {
+                const btn = container.querySelector(`[data-tab="${id}"]`);
+                if (btn) container.appendChild(btn);
+            });
+        } catch {}
+    }
+}
+
+function saveTabOrder() {
+    const container = document.getElementById('tabsContainer');
+    if (!container) return;
+    const order = [...container.querySelectorAll('.tab-btn')].map(b => b.dataset.tab);
+    localStorage.setItem('alterEgo_tabOrder', JSON.stringify(order));
+}
+
+function toggleGMMode() {
+    document.body.classList.toggle('gm-mode');
+    const isGM = document.body.classList.contains('gm-mode');
+    localStorage.setItem('alterEgo_gmMode', isGM);
+    const btn = document.getElementById('gmToggleBtn');
+    if (btn) btn.innerHTML = isGM ? '👁️ Обычный режим' : '🔍 Режим Мастера';
+    render();
+}
+
+function spawnAshParticles() {
+    const hpFill = document.querySelector('.hp-bar-fill');
+    if (!hpFill) return;
+    hpFill.querySelectorAll('.ash-particle').forEach(p => p.remove());
+    const particleCount = 8;
+    for (let i = 0; i < particleCount; i++) {
+        const particle = document.createElement('div');
+        particle.classList.add('ash-particle');
+        const size = Math.random() * 3 + 1;
+        const left = Math.random() * 100;
+        const delay = Math.random() * 3;
+        const duration = Math.random() * 2 + 2;
+        particle.style.width = `${size}px`;
+        particle.style.height = `${size}px`;
+        particle.style.left = `${left}%`;
+        particle.style.bottom = '0';
+        particle.style.animationDelay = `${delay}s`;
+        particle.style.animationDuration = `${duration}s`;
+        hpFill.appendChild(particle);
+    }
+}
+</script>
+
+<!-- SVG-фильтр для эффекта неровного пепла -->
+<svg width="0" height="0" style="position: absolute;">
+    <defs>
+        <filter id="ash-edge" x="-5%" y="-20%" width="110%" height="150%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.05 0.15" numOctaves="3" result="noise" />
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="4" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+    </defs>
+</svg>
+
+</body>
+</html>
