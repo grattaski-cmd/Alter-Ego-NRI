@@ -13,16 +13,7 @@ body, html { overflow-x: hidden; width: 100%; }
 .sheet-container { max-width: 1000px; margin: 0 auto; padding-bottom: 3rem; width: 100%; }
 
 /* === ШАПКА === */
-.char-top-bar { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.5rem 0.7rem; margin-bottom: 0.7rem; display: flex; flex-direction: column; gap: 0.4rem; }
-.char-profile-row { display: flex; align-items: center; gap: 0.6rem; cursor: pointer; }
-.avatar-small { width: 36px; height: 36px; }
-.combat-stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.25rem; padding-top: 0.4rem; border-top: 1px solid var(--border); }
-.stat-mini-box { padding: 0.25rem 0.1rem; }
-.stat-mini-label { font-size: 0.45rem; }
-.stat-mini-value { font-size: 0.75rem; }
-.hp-row { padding: 0.3rem 0.4rem; margin-top: 0.3rem; gap: 0.4rem; }
-.hp-bar-bg { height: 8px; }
-.hp-buttons button { width: 22px; height: 22px; }
+.char-top-bar { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.8rem 1rem; margin-bottom: 1rem; display: flex; flex-direction: column; gap: 0.6rem; }
 .char-profile-row { display: flex; align-items: center; gap: 0.8rem; cursor: pointer; transition: opacity 0.2s; }
 .char-profile-row:hover { opacity: 0.8; }
 .avatar-small { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, rgba(180, 138, 217, 0.2), rgba(180, 138, 217, 0.05)); border: 2px solid var(--accent); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
@@ -38,11 +29,9 @@ body, html { overflow-x: hidden; width: 100%; }
 .stat-mini-label { font-size: 0.5rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); margin-bottom: 0.1rem; z-index: 1; white-space: nowrap; }
 .stat-mini-value { font-size: 0.85rem; font-weight: 700; color: var(--text); z-index: 1; display: flex; align-items: center; gap: 0.2rem; white-space: nowrap; }
 .stat-mini-value .ac-source { font-size: 0.55rem; color: var(--text-muted); font-weight: 400; }
-
 .stat-adj-btn { background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 0; opacity: 0.6; z-index: 1; line-height: 1; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
 .stat-adj-btn:hover { opacity: 1; color: var(--accent); transform: scale(1.15); }
 .stat-adj-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
-
 .stat-mini-box input { width: 32px; text-align: center; background: transparent; border: none; color: inherit; font-weight: 700; font-size: 0.85rem; font-family: inherit; padding: 0; }
 .stat-dot { width: 4px; height: 4px; border-radius: 50%; margin-bottom: 0.15rem; }
 .stat-mini-box.ac .stat-dot { background: #8ba8d4; }
@@ -50,7 +39,7 @@ body, html { overflow-x: hidden; width: 100%; }
 .stat-mini-box.spd .stat-dot { background: #88c0c9; }
 .stat-mini-box.caps .stat-dot { background: #d4c095; }
 
-/* === HP-БАР С ПЕПЛОМ === */
+/* === HP-БАР === */
 .hp-row { display: flex; align-items: center; gap: 0.5rem; padding: 0.45rem 0.6rem; background: rgba(0,0,0,0.15); border-radius: 8px; margin-top: 0.5rem; }
 .hp-badge { font-family: var(--font-heading); font-size: 0.75rem; color: var(--accent); font-weight: 700; min-width: 34px; text-align: center; background: var(--accent-glow); padding: 0.15rem 0.3rem; border-radius: 4px; flex-shrink: 0; letter-spacing: 0.05em; }
 .hp-bar-wrapper { flex-grow: 1; min-width: 0; }
@@ -63,7 +52,6 @@ body, html { overflow-x: hidden; width: 100%; }
 .ash-particle { position: absolute; background: rgba(255, 255, 255, 0.9); border-radius: 50%; pointer-events: none; animation: float-ash 3s infinite linear; }
 .hp-fill-low .ash-particle { background: rgba(255, 150, 100, 0.95); box-shadow: 0 0 4px rgba(255, 100, 50, 0.9); }
 @keyframes float-ash { 0% { transform: translateY(0) translateX(0) scale(0.5); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-18px) translateX(10px) scale(1); opacity: 0; } }
-
 .hp-text { font-size: 0.6rem; color: var(--text-muted); display: flex; justify-content: space-between; }
 .hp-text .hp-current { color: var(--text); font-weight: 600; }
 .hp-text .hp-max { opacity: 0.6; }
@@ -74,7 +62,6 @@ body, html { overflow-x: hidden; width: 100%; }
 .hp-buttons button svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2.5; stroke-linecap: round; }
 .hp-numbers-trigger { cursor: pointer; display: inline-flex; align-items: center; gap: 0.15rem; padding: 0.05rem 0.2rem; border-radius: 3px; transition: background 0.2s; }
 .hp-numbers-trigger:hover { background: rgba(180, 138, 217, 0.15); }
-
 .temp-hp-row { display: flex; align-items: center; gap: 0.3rem; margin-top: 0.3rem; font-size: 0.7rem; color: var(--text-muted); }
 .temp-hp-badge { background: rgba(136, 192, 201, 0.2); color: #88c0c9; padding: 0.1rem 0.4rem; border-radius: 4px; font-weight: 600; font-size: 0.65rem; }
 
@@ -82,7 +69,6 @@ body, html { overflow-x: hidden; width: 100%; }
 .inspiration-btn { background: transparent; border: 2px solid var(--border); color: var(--text-muted); width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-size: 1rem; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
 .inspiration-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 0 12px var(--accent-glow); }
 .inspiration-label { font-size: 0.75rem; color: var(--text-muted); }
-
 .conditions-row { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.5rem; }
 .condition-btn { background: rgba(0,0,0,0.2); border: 1px solid var(--border); color: var(--text-muted); padding: 0.2rem 0.5rem; border-radius: 12px; font-size: 0.65rem; cursor: pointer; transition: all 0.2s; }
 .condition-btn.active { background: rgba(224, 108, 117, 0.2); border-color: #e06c75; color: #e06c75; }
@@ -119,7 +105,6 @@ body, html { overflow-x: hidden; width: 100%; }
 .block-collapse-btn.collapsed svg { transform: rotate(-90deg); }
 .block-content { transition: max-height 0.3s ease; overflow: hidden; }
 .block-content.collapsed { max-height: 0 !important; }
-
 .sheet-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: start; width: 100%; }
 @media (max-width: 800px) { .sheet-grid-2 { grid-template-columns: 1fr; } }
 
@@ -133,17 +118,16 @@ body, html { overflow-x: hidden; width: 100%; }
 .skills-list { display: flex; flex-direction: column; gap: 1px; }
 .skill-row { display: grid; grid-template-columns: 12px 1fr auto auto; gap: 0.4rem; align-items: center; padding: 0.3rem; font-size: 0.8rem; border-radius: 4px; cursor: pointer; position: relative; }
 .skill-row:hover { background: rgba(180, 138, 217, 0.06); }
-.skill-dot { width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--text-muted); opacity: 0.3; }
+.skill-dot { width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--text-muted); opacity: 0.3; cursor: pointer; }
 .skill-row.prof .skill-dot { background: var(--accent); border-color: var(--accent); opacity: 1; }
 .skill-row.expertise .skill-dot { background: #e5c07b; border-color: #e5c07b; opacity: 1; }
-.skill-row .name { color: var(--text); }
+.skill-row .name { color: var(--text); cursor: pointer; }
 .skill-row.prof .name { font-weight: 500; }
 .skill-row.expertise .name { font-weight: 500; color: #e5c07b; }
 .skill-row .stat { font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase; }
 .skill-row .bonus { font-weight: 600; min-width: 24px; text-align: right; font-size: 0.75rem; }
 .skill-row.prof .bonus { color: var(--accent); }
 .skill-row.expertise .bonus { color: #e5c07b; }
-.skill-row .formula { font-size: 0.6rem; color: var(--text-muted); opacity: 0.7; min-width: 60px; text-align: right; }
 
 .chip-group { display: flex; flex-wrap: wrap; gap: 0.3rem; align-items: center; }
 .chip-btn { background: var(--bg-nav); border: 1px solid var(--border); color: var(--text-muted); padding: 0.3rem 0.6rem; border-radius: 15px; font-size: 0.75rem; cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 0.2rem; }
@@ -173,26 +157,11 @@ body, html { overflow-x: hidden; width: 100%; }
 .inv-name-input:focus, .inv-props-input:focus { border-color: var(--accent); background: rgba(0,0,0,0.15); }
 .inv-name-input:empty::before { content: 'Название'; color: var(--text-muted); opacity: 0.5; }
 .inv-props-input:empty::before { content: 'Свойства...'; color: var(--text-muted); opacity: 0.5; }
-.inv-controls-row { display: flex; align-items: center; gap: 0.5rem; flex-shrink: 0; margin-left: auto; }
 .inv-controls-row { display: flex; align-items: center; gap: 0.3rem; flex-shrink: 0; }
 .inv-qty-controls { display: flex; align-items: center; gap: 0.15rem; }
-.inv-qty-controls button { width: 22px; height: 22px; }
-.inv-qty-input, .num-input {
-    width: 36px;
-    text-align: center;
-    background: var(--bg-nav);
-    border: 1px solid var(--border);
-    color: var(--text);
-    border-radius: 3px;
-    font-family: inherit;
-    font-weight: 500;
-    padding: 1px 2px;
-    font-size: 0.75rem;
-}
-.inv-weight input { width: 42px; text-align: right; }
-.weapon-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 0.25rem; margin-top: 0.35rem; font-size: 0.68rem; }
-.weapon-stat { background: rgba(0,0,0,0.2); padding: 0.2rem 0.3rem; border-radius: 3px; text-align: center; }
-.weapon-stat-value input, .weapon-stat-value select { width: 100%; background: transparent; border: none; color: inherit; font-size: inherit; text-align: center; padding: 0; }
+.inv-qty-controls button { width: 22px; height: 22px; background: transparent; border: 1px solid var(--border); color: var(--text-muted); border-radius: 3px; cursor: pointer; font-size: 0.8rem; display: flex; align-items: center; justify-content: center; }
+.inv-qty-controls button:hover { border-color: var(--accent); color: var(--accent); }
+.inv-qty-input { width: 36px; text-align: center; background: var(--bg-nav); border: 1px solid var(--border); color: var(--text); border-radius: 3px; font-family: inherit; font-weight: 500; padding: 1px 2px; font-size: 0.75rem; }
 .inv-weight { font-size: 0.7rem; color: var(--text-muted); min-width: 40px; text-align: right; }
 .inv-del { background: transparent; border: none; color: #e06c75; cursor: pointer; font-size: 1.1rem; padding: 0 0.2rem; opacity: 0.5; }
 .inv-del:hover { opacity: 1; }
@@ -209,7 +178,6 @@ body, html { overflow-x: hidden; width: 100%; }
 .weapon-stat-value input { width: 100%; background: transparent; border: none; color: inherit; font-size: inherit; font-weight: inherit; font-family: inherit; padding: 0; text-align: center; }
 .shield-btn { background: rgba(139, 168, 212, 0.2); border: 1px solid #8ba8d4; color: #8ba8d4; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.7rem; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 0.2rem; }
 .shield-btn.active { background: #8ba8d4; color: #fff; }
-
 .component-item { border-left: 2px solid #88c0c9; }
 
 .rich-editor { background: var(--bg-nav); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 0.8rem; overflow: hidden; width: 100%; }
@@ -257,8 +225,8 @@ body, html { overflow-x: hidden; width: 100%; }
 .toast small { display: block; font-weight: 400; font-size: 0.75rem; opacity: 0.85; margin-top: 0.2rem; }
 
 .gm-only { display: none !important; }
-.gm-only { display: none; }
-body.gm-mode .gm-only { display: block; }
+body.gm-mode .gm-only { display: block !important; }
+body.gm-mode .gm-only-flex { display: flex !important; }
 .formula-input { width: 100%; background: rgba(180,138,217,0.08); border: 1px solid var(--border); border-radius: 3px; color: var(--text); font-size: 0.65rem; padding: 2px 4px; margin-top: 2px; font-family: monospace; }
 .formula-input:focus { border-color: var(--accent); outline: none; }
 .gm-toggle-btn { background: rgba(224, 108, 117, 0.1); border: 1px solid rgba(224, 108, 117, 0.3); color: #e06c75; margin-left: auto; }
@@ -279,6 +247,12 @@ body.gm-mode .gm-toggle-btn { background: #e06c75; color: #fff; border-color: #e
 .confirm-modal .confirm-buttons button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
 .confirm-modal .confirm-buttons button.danger { background: rgba(224, 108, 117, 0.2); color: #e06c75; border-color: #e06c75; }
 .confirm-modal .confirm-buttons button:hover { transform: translateY(-1px); }
+
+/* === АНИМАЦИИ === */
+@keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+@keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
 </style>
 </head>
 <body class="has-bottom-nav">
@@ -348,7 +322,7 @@ body.gm-mode .gm-toggle-btn { background: #e06c75; color: #fff; border-color: #e
     </div>
 </div>
 
-<!-- КАСТОМНАЯ МОДАЛКА ПОДТВЕРЖДЕНИЯ (вместо prompt/confirm) -->
+<!-- КАСТОМНАЯ МОДАЛКА ПОДТВЕРЖДЕНИЯ -->
 <div class="modal-overlay confirm-modal" id="confirmModal">
     <div class="modal-content">
         <button class="modal-close" onclick="closeConfirmModal()">×</button>
@@ -421,15 +395,15 @@ let currentTab = 'sheet';
 let supabaseClient = null;
 let gameData = { races: {}, gestalts: {}, backgrounds: {}, traits: {} };
 let loreData = { race: null, gestalt: null };
-let currentRichEditor = null; // для модалки ссылки
+let currentRichEditor = null;
 let confirmCallback = null;
+let currentWeaponIdx = null;
 
 const ARMOR_TYPES = ['Лёгкая', 'Средняя', 'Тяжёлая'];
 const BASE_LANGUAGES = ['Общий', 'Древний', 'Иномирный', 'Машинный', 'Шёпот Пустошей'];
 const CONDITIONS = ['Отравлен', 'Ослеплён', 'Оглушён', 'Испуган', 'Парализован', 'Окаменел', 'Схвачен', 'Невидим', 'Без сознания'];
 const XP_THRESHOLDS = [0, 300, 900, 2700, 6500, 14000, 23000, 34000, 48000, 64000, 85000, 100000, 120000, 140000, 165000, 195000, 225000, 265000, 305000, 355000];
 
-// === SVG ИКОНКИ ===
 const ICONS = {
     arrowUp: '<svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>',
     arrowDown: '<svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>',
@@ -565,7 +539,6 @@ function calculateAC() {
         sources = [`${equippedArmor.name} (${type})`];
     }
 
-    // Щиты: из оружия с hasShield или предметов инвентаря с isShield
     const shieldWeapon = d.weapons.find(w => w.equipped && w.hasShield);
     const shieldItem = d.inventory.find(i => i.equipped && i.isShield);
     const shield = shieldWeapon || shieldItem;
@@ -627,7 +600,8 @@ const ABILITIES = [{ key: 'str', abbr: 'СИЛ' }, { key: 'dex', abbr: 'ЛОВ' 
 
 function toggleBlockCollapse(blockId) {
     const content = document.getElementById(blockId);
-    const btn = content.previousElementSibling.querySelector('.block-collapse-btn');
+    if (!content) return;
+    const btn = content.previousElementSibling?.querySelector('.block-collapse-btn');
     if (content.classList.contains('collapsed')) {
         content.classList.remove('collapsed');
         content.style.maxHeight = content.scrollHeight + 'px';
@@ -645,10 +619,15 @@ function showConfirmModal(title, message, defaultValue, callback) {
     document.getElementById('confirmMessage').textContent = message;
     const input = document.getElementById('confirmInput');
     input.value = defaultValue !== undefined ? defaultValue : '';
+    input.style.display = '';
     document.getElementById('confirmModal').classList.add('active');
     setTimeout(() => input.focus(), 100);
     confirmCallback = callback;
     input.onkeypress = (e) => { if (e.key === 'Enter') submitConfirm(); };
+    const okBtn = document.getElementById('confirmOkBtn');
+    okBtn.textContent = 'OK';
+    okBtn.className = 'primary';
+    okBtn.onclick = submitConfirm;
 }
 function submitConfirm() {
     const value = document.getElementById('confirmInput').value;
@@ -660,7 +639,6 @@ function closeConfirmModal() {
     confirmCallback = null;
 }
 
-// === КАСТОМНАЯ МОДАЛКА ПОДТВЕРЖДЕНИЯ ДЕЙСТВИЯ (да/нет) ===
 function showActionConfirm(message, onYes) {
     document.getElementById('confirmTitle').textContent = 'Подтверждение';
     document.getElementById('confirmMessage').textContent = message;
@@ -669,19 +647,10 @@ function showActionConfirm(message, onYes) {
     okBtn.textContent = 'Да';
     okBtn.className = 'danger';
     document.getElementById('confirmModal').classList.add('active');
-    confirmCallback = (val) => { if (onYes) onYes(); };
     okBtn.onclick = () => { if (onYes) onYes(); closeConfirmModal(); };
-}
-function hideActionConfirm() {
-    document.getElementById('confirmInput').style.display = '';
-    const okBtn = document.getElementById('confirmOkBtn');
-    okBtn.textContent = 'OK';
-    okBtn.className = 'primary';
-    okBtn.onclick = submitConfirm;
 }
 
 function render() {
-    hideActionConfirm(); // сброс модалки
     const d = charData.checklist_data;
     const stats = d.stats;
     const totalWeight = getTotalWeight();
@@ -700,7 +669,6 @@ function render() {
     const xpPercent = level >= 20 ? 100 : Math.min(100, Math.max(0, (xpInLevel / xpToNext) * 100));
     const initiative = getMod(stats.dex);
     const { ac: calculatedAC, sources: acSources } = calculateAC();
-    // Синхронизируем отображаемый КД с расчётом (щиты и броня работают сразу)
     if (isOwner) charData.checklist_data.combat.ac = calculatedAC;
 
     const html = `
@@ -719,7 +687,6 @@ function render() {
                         <div class="stat-dot"></div>
                         <div class="stat-mini-label">КД</div>
                         <div class="stat-mini-value">${calculatedAC}</div>
-                        ${document.body.classList.contains('gm-mode') && isOwner ? `<div class="gm-only"><input class="formula-input" style="width:60px;font-size:0.6rem;" placeholder="формула" value="${d.acFormula || ''}" onchange="setAcFormula(this.value)"></div>` : ''}
                     </div>
                     <div class="stat-mini-box init">
                         <div class="stat-dot"></div>
@@ -751,9 +718,9 @@ function render() {
                         </div>
                     </div>
                     ${isOwner ? `<div class="hp-buttons">
-                        <button onclick="quickDamage(1)" title="-1">−</button>
+                        <button onclick="quickDamage(1)" title="-1">${ICONS.minus}</button>
                         <button onclick="quickDamage(5)" title="-5">5</button>
-                        <button onclick="quickHeal(1)" title="+1">+</button>
+                        <button onclick="quickHeal(1)" title="+1">${ICONS.plus}</button>
                         <button onclick="quickHeal(5)" title="+5">+5</button>
                     </div>` : ''}
                 </div>
@@ -814,7 +781,6 @@ function render() {
                                             <span class="name" onclick="${isOwner ? `toggleSave('${a.key}')` : ''}">${a.abbr}</span>
                                             <span class="stat">${a.key.toUpperCase()}</span>
                                             <span class="bonus">${display}</span>
-                                            ${document.body.classList.contains('gm-mode') && isOwner ? `<div class="gm-only" style="grid-column:1/-1;"><input class="formula-input" placeholder="Формула, напр. [STR]+[PROF]" value="${custom || (mod + (isProf ? '+' + prof : ''))}" onchange="setSaveFormula('${a.key}', this.value)"></div>` : ''}
                                         </div>`;
                                     }).join('')}
                                 </div>
@@ -857,15 +823,8 @@ function render() {
                                         <span class="name" onclick="${isOwner ? `cycleSkill('${s.id}')` : ''}">${s.name}</span>
                                         <span class="stat">${s.ruStat}</span>
                                         <span class="bonus">${custom ? (evalFormula(custom) ?? bonus) : bonus}</span>
-                                        ${document.body.classList.contains('gm-mode') && isOwner ? `<div class="gm-only" style="grid-column:1/-1;"><input class="formula-input" placeholder="Формула, напр. [DEX]+[PROF]" value="${custom || formula}" onchange="setSkillFormula('${s.id}', this.value)"></div>` : ''}
                                     </div>`;
                                 }).join('')}</div>
-                                ${document.body.classList.contains('gm-mode') ? `<div class="gm-only" style="margin-top: 0.5rem; font-size: 0.7rem; color: var(--text-muted); border-top: 1px dashed var(--border); padding-top: 0.5rem;">
-                                    <strong>Формулы D&D 5e:</strong><br>
-                                    Навык = мод. характеристики + бонус мастерства (если владеешь)<br>
-                                    Экспертиза = мод. характеристики + бонус мастерства × 2<br>
-                                    Бонус мастерства на ур. ${level}: +${profBonus}
-                                </div>` : ''}
                             </div>
                         </div>
                     </div>
@@ -885,7 +844,7 @@ function render() {
                                         ${isOwner
                                             ? `<div class="inv-name-input" contenteditable="true" data-idx="${i}" data-field="name" onblur="updateItemFieldDiv(this)">${escapeHtml(item.name)}</div>
                                                <div class="inv-props-input" contenteditable="true" data-idx="${i}" data-field="properties" onblur="updateItemFieldDiv(this)">${escapeHtml(item.properties)}</div>
-                                               ${isOwner ? `<div style="font-size: 0.65rem; color: var(--text-muted); margin-top: 2px; display:flex; gap:0.4rem; flex-wrap:wrap; align-items:center;">
+                                               <div style="font-size: 0.65rem; color: var(--text-muted); margin-top: 2px; display:flex; gap:0.4rem; flex-wrap:wrap; align-items:center;">
     <span>Тип брони:</span>
     <select onchange="updateItemField(${i}, 'armorType', this.value)" style="background:var(--bg-nav); border:1px solid var(--border); color:var(--text); border-radius:3px; font-size:0.65rem; padding:1px 3px;">
         <option value="">—</option>
@@ -895,16 +854,14 @@ function render() {
     </select>
     <span>База КД:</span>
     <input type="number" value="${item.armorBase || item.armorBonus || 0}" onchange="updateItemField(${i}, 'armorBase', this.value)" style="width:40px; background:transparent; border:1px solid var(--border); border-radius:3px; color:var(--text); font-size:0.65rem; padding:1px 3px; text-align:center;">
-</div>` : ''}`
+</div>`
                                             : `<div style="font-size:0.85rem; font-weight:500;">${item.name}</div><div style="font-size:0.7rem; color:var(--text-muted); font-style:italic;">${item.properties}</div>`}
                                     </div>
                                     <div class="inv-controls-row">
                                         <div class="inv-qty-controls">
                                             ${isOwner ? `<button onclick="adjustQty(${i}, -1)">−</button><input type="number" class="inv-qty-input" value="${item.qty}" onchange="setQty(${i}, this.value)"><button onclick="adjustQty(${i}, 1)">+</button>` : `<div style="color:var(--accent); font-weight:600; font-size:0.85rem;">x${item.qty}</div>`}
                                         </div>
-                                        <div class="inv-weight">
-    ${isOwner ? `<input type="number" step="0.1" value="${item.weight || 0}" onchange="updateItemWeight(${i}, this.value)" style="width:48px;background:transparent;border:1px solid var(--border);border-radius:3px;color:var(--text);text-align:right;font-size:0.7rem;padding:1px 2px;">` : ((item.weight || 0) * (item.qty || 0)).toFixed(1)} кг
-</div>
+                                        <div class="inv-weight">${((item.weight || 0) * (item.qty || 0)).toFixed(1)} кг</div>
                                         ${isOwner ? `<button class="inv-del" onclick="removeItem(${i})">×</button>` : ''}
                                     </div>
                                 </div>
@@ -933,7 +890,6 @@ function render() {
                                             ${isOwner ? `<div class="weapon-stat"><div class="weapon-stat-label"></div><div class="weapon-stat-value"><button class="chip-btn" style="font-size:0.65rem;padding:0.15rem 0.4rem;" onclick="openWeaponConfig(${i})">Настроить</button></div></div>` : ''}
                                         </div>
                                         <div class="weapon-formula" style="font-size:0.65rem; color:var(--text-muted); margin-top:0.3rem;" id="w-formula-${i}"></div>
-                                        ${document.body.classList.contains('gm-mode') && isOwner ? `<div class="gm-only"><input class="formula-input" placeholder="Формула урона, напр. 1d8+[STR]" value="${item.damageFormula || ''}" onchange="setWeaponDamageFormula(${i}, this.value)"></div>` : ''}
                                         ${item.hasShield ? `<div style="margin-top: 0.3rem;"><span class="shield-btn active">🛡️ Щит +${item.shieldBonus || 2} к КД</span></div>` : ''}
                                     </div>
                                     <div class="inv-controls-row">
@@ -990,9 +946,6 @@ function render() {
                     <div class="block-title">⚠ Якорь / Травма <button class="block-collapse-btn" onclick="toggleBlockCollapse('trauma-content')">${ICONS.chevronDown}</button></div>
                     <div class="block-content" id="trauma-content" style="max-height: 500px;">
                         <p style="font-style:italic; color:var(--text); font-size:0.9rem; line-height: 1.5; margin:0;">"${d.trauma}"</p>
-                        <div class="gm-only" style="margin-top: 0.8rem; padding-top: 0.8rem; border-top: 1px dashed rgba(180, 138, 217, 0.3); font-size: 0.8rem; color: #e06c75;">
-                            <strong>Для Мастера:</strong> Напомнить игроку о проверке МУД (Сл 12) при активации травмы.
-                        </div>
                     </div>
                 </div>` : ''}
                 <div class="block"><div class="block-title">Черты <button class="block-collapse-btn" onclick="toggleBlockCollapse('traits-content')">${ICONS.chevronDown}</button></div><div class="block-content" id="traits-content" style="max-height: 500px;">${isOwner ? renderRichEditor('personality-traits', d.personality.traits, 'Характер...') : `<div style="font-size:0.85rem;">${d.personality.traits || '<em style="color:var(--text-muted);">Пусто</em>'}</div>`}</div></div>
@@ -1050,10 +1003,10 @@ function render() {
     document.getElementById('character-view-container').innerHTML = html;
     spawnAshParticles();
     updateAllWeaponFormulas();
+    initTabDrag();
 }
 
-
-// === ПРОСТОЙ ОЦЕНЩИК ФОРМУЛ (в стиле LongStoryShort) ===
+// === ОЦЕНЩИК ФОРМУЛ ===
 function evalFormula(expr) {
     if (!expr || typeof expr !== 'string') return null;
     const d = charData?.checklist_data;
@@ -1061,24 +1014,17 @@ function evalFormula(expr) {
     const level = d.level || 1;
     const prof = getProficiencyBonus(level);
     const mods = {
-        STR: getModNum(d.stats.str),
-        DEX: getModNum(d.stats.dex),
-        CON: getModNum(d.stats.con),
-        INT: getModNum(d.stats.int),
-        WIS: getModNum(d.stats.wis),
-        CHA: getModNum(d.stats.cha),
-        PROF: prof,
-        LVL: level
+        STR: getModNum(d.stats.str), DEX: getModNum(d.stats.dex), CON: getModNum(d.stats.con),
+        INT: getModNum(d.stats.int), WIS: getModNum(d.stats.wis), CHA: getModNum(d.stats.cha),
+        PROF: prof, LVL: level
     };
     let s = expr.trim();
-    // dice notation left as-is for display
     if (/^\d+d\d+/i.test(s)) return s;
     s = s.replace(/\[(STR|DEX|CON|INT|WIS|CHA|PROF|LVL)\]/gi, (_, k) => mods[k.toUpperCase()] ?? 0);
     s = s.replace(/[^0-9+\-*/().\s]/g, '');
     try {
-        // eslint-disable-next-line no-new-func
-        const val = Function(`"use strict"; return (${s})`)();
-        return isNaN(val) ? null : Math.round(val * 100) / 100;
+        const val = new Function('return (' + s + ')')();
+        return isNaN(val) || !isFinite(val) ? null : Math.round(val * 100) / 100;
     } catch { return null; }
 }
 
@@ -1127,25 +1073,17 @@ function renderRichEditor(id, content, placeholder) {
     </div><div class="rich-content" id="${id}" contenteditable="true" data-placeholder="${placeholder}" onblur="onRichBlur('${id}')">${content}</div></div>`;
 }
 
-
 const GESTALT_ABILITIES = {
     'F': [
-        { level: 1, name: 'Проявление Воспоминания', desc: 'Бонусным действием потрать 1 Воспоминание, чтобы проявить Гештальт на 1 мин. Внутренний: +10 фт, +1d4 урона, Отход бонусным. Внешний: проекция (КД 13+Лов, хиты = половина макс., атаки).' },
-        { level: 2, name: 'След Прошлого', desc: 'После перемещения ≥15 фт и атаки — доп. 1d6. Преимущество на Скрытность, если проявлял Гештальт.' },
+        { level: 1, name: 'Проявление Воспоминания', desc: 'Бонусным действием потрать 1 Воспоминание, чтобы проявить Гештальт на 1 мин.' },
+        { level: 2, name: 'След Прошлого', desc: 'После перемещения ≥15 фт и атаки — доп. 1d6.' },
         { level: 5, name: 'Дополнительная атака', desc: 'Атакуешь дважды, когда используешь действие Атака.' },
-        { level: 7, name: 'Живое Воспоминание', desc: 'Усиление режимов (+1d6 урона / +15 фт). Сброс 1 Отзвука бонусным действием.' },
-        { level: 9, name: 'Углубление Отзвука', desc: 'Сильнее эффекты Отзвука. Критический удар по тебе даёт 1 Отзвук.' },
-        { level: 11, name: 'Тень Прошлого', desc: 'Переключение Тени бонусным. Метка Воспоминания (2 Восп., +1d8, нет провоц.).' },
-        { level: 15, name: 'Пережитое', desc: '1/длинный: реакцией полностью отменить урон, получить 2 Отзвука и невидимость.' },
-        { level: 20, name: 'Апофеоз Воспоминания', desc: '+3 макс. Воспоминаний. Мощный режим без штрафов Отзвука.' }
-    ],
-    'FB': [
-        { level: 4, name: 'Нож в Доверии', desc: 'Метка Близости: из скрытности/доверия +1d8. Преимущество на Обман/Убеждение. Тень Предателя: прятаться в лёгком укрытии.' },
-        { level: 7, name: 'Холодный Расчёт', desc: 'Пока есть Метка — доп. урон до 1d12, нет провоц., при попадании из доверия помеха на атаки цели.' },
-        { level: 11, name: 'Перепутье', desc: 'Можно сменить путь. Доп. урон Метки 1d12 постоянно. Парный эффект с Преданным.' },
-        { level: 15, name: 'Идеальный Удар', desc: '1/длинный: Метка без затраты, +2d8, первая атака из доверия — автокрит.' }
+        { level: 7, name: 'Живое Воспоминание', desc: 'Усиление режимов. Сброс 1 Отзвука бонусным действием.' },
+        { level: 9, name: 'Углубление Отзвука', desc: 'Сильнее эффекты Отзвука.' },
+        { level: 11, name: 'Тень Прошлого', desc: 'Переключение Тени бонусным.' },
+        { level: 15, name: 'Пережитое', desc: '1/длинный: реакцией полностью отменить урон.' },
+        { level: 20, name: 'Апофеоз Воспоминания', desc: '+3 макс. Воспоминаний.' }
     ]
-    // Добавь другие классы/подклассы по аналогии
 };
 
 function getGestaltAbilities(gestalt, subclass, level) {
@@ -1164,29 +1102,11 @@ function renderGestaltRisk() {
     const resourceMax = d.resourceMax || getProficiencyBonus(level) + 1;
 
     const riskData = {
-        'F': { name: 'Отзвук', resource: 'Воспоминания', effects: [
-            '1: помеха на спасброски Мудрости',
-            '2: скорость −10 фт + помеха на проверки Ловкости',
-            '3: в начале хода урон = уровню (психический)',
-            '4+: помеха на все атаки и спасброски до конца следующего хода'
-        ]},
-        'U': { name: 'Поглощение', resource: 'Узлы', effects: [
-            'Ур. 1: преимущество на Хар. связанные с привязанностью, помеха на МУД',
-            'Ур. 2–3: Связь начинает влиять на решения',
-            'Ур. 4–5: риск потери контроля / Разрыв Связи'
-        ]},
-        'E': { name: 'Поглощение / Срыв', resource: 'Эмоции', effects: [
-            'Сильные чувства усиливают и риск, и силу',
-            'На высоких уровнях — эмоциональный срыв'
-        ]},
-        'R': { name: 'Фрустрация', resource: 'Потенциал', effects: [
-            'Накапливается при нереализованных целях',
-            'Высокая фрустрация даёт бонусы, но риск срыва'
-        ]},
-        'M': { name: 'Диссоциация', resource: 'Весы (−3…+3)', effects: [
-            'Весы показывают внутренний раскол',
-            'Крайние значения: бонусы + риск потери контроля'
-        ]}
+        'F': { name: 'Отзвук', resource: 'Воспоминания', effects: ['1: помеха на спасброски Мудрости', '2: скорость −10 фт + помеха на проверки Ловкости', '3: в начале хода урон = уровню (психический)', '4+: помеха на все атаки и спасброски'] },
+        'U': { name: 'Поглощение', resource: 'Узлы', effects: ['Ур. 1: преимущество на Хар. связанные с привязанностью', 'Ур. 2–3: Связь начинает влиять на решения', 'Ур. 4–5: риск потери контроля'] },
+        'E': { name: 'Поглощение / Срыв', resource: 'Эмоции', effects: ['Сильные чувства усиливают и риск, и силу', 'На высоких уровнях — эмоциональный срыв'] },
+        'R': { name: 'Фрустрация', resource: 'Потенциал', effects: ['Накапливается при нереализованных целях', 'Высокая фрустрация даёт бонусы, но риск срыва'] },
+        'M': { name: 'Диссоциация', resource: 'Весы (−3…+3)', effects: ['Весы показывают внутренний раскол', 'Крайние значения: бонусы + риск потери контроля'] }
     };
 
     const info = riskData[g] || { name: 'Риск Гештальта', resource: 'Ресурс', effects: ['Выбери Гештальт в настройках'] };
@@ -1209,17 +1129,15 @@ function renderGestaltRisk() {
         <ul style="margin:0; padding-left:1.2rem; color:var(--text-muted); font-size:0.8rem; line-height:1.5;">
             ${info.effects.map(e => `<li>${e}</li>`).join('')}
         </ul>
-        ${g ? `<div style="margin-top:1rem;"><a href="class-geshtalt-${g.toLowerCase()}.html" target="_blank" style="color:var(--accent); font-size:0.85rem;">→ Полное описание класса ${g}</a></div>` : ''}
     </div>`;
 
-    // Карточки способностей по уровню
     const abs = getGestaltAbilities(g, subclass, level);
     if (abs.length) {
         html += `<div class="block"><div class="block-title">Способности (${abs.length})</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0.6rem;">`;
         abs.forEach(ab => {
             html += `<div class="ability-card-full" style="margin:0;padding:0.7rem;">
                 <div class="ability-name" style="font-size:0.85rem;">${ab.name}</div>
-                <div class="ability-source">Ур. ${ab.level}${ab.level > 1 && subclass && GESTALT_ABILITIES[subclass]?.some(s => s.name === ab.name) ? ' · ' + subclass : ''}</div>
+                <div class="ability-source">Ур. ${ab.level}</div>
                 <div class="ability-desc" style="font-size:0.75rem;">${ab.desc}</div>
             </div>`;
         });
@@ -1248,12 +1166,11 @@ function adjustRisk(delta) {
 function renderLore() {
     const d = charData.checklist_data;
     let html = '';
-    const raceLink = d.race ? `<a href="${d.race.toLowerCase().replace(/\s+/g, '-')}.html" target="_blank" style="color:var(--accent); font-size:0.8rem;">→ Страница расы</a>` : '';
-    if (loreData.race) html += `<div class="lore-assistant-card"><h4>${loreData.race.title || d.race}</h4><p>${loreData.race.description || ''}</p>${d.subrace && loreData.race.subraces?.[d.subrace] ? `<div class="lore-sub"><strong>${d.subrace}</strong><span>${loreData.race.subraces[d.subrace]}</span></div>` : ''} ${raceLink}</div>`;
-    else if (d.race) html += `<div class="lore-assistant-card"><h4>${d.race}${d.subrace ? ' · ' + d.subrace : ''}</h4><p>${gameData.races?.[d.race]?.bonus || 'Подробное описание на странице расы.'}</p>${raceLink}</div>`;
+    if (loreData.race) html += `<div class="lore-assistant-card"><h4>${loreData.race.title || d.race}</h4><p>${loreData.race.description || ''}</p>${d.subrace && loreData.race.subraces?.[d.subrace] ? `<div class="lore-sub"><strong>${d.subrace}</strong><span>${loreData.race.subraces[d.subrace]}</span></div>` : ''}</div>`;
+    else if (d.race) html += `<div class="lore-assistant-card"><h4>${d.race}${d.subrace ? ' · ' + d.subrace : ''}</h4><p>${gameData.races?.[d.race]?.bonus || 'Подробное описание на странице расы.'}</p></div>`;
     if (d.gestalt) {
         const g = d.gestalt.toUpperCase();
-        html += `<div class="lore-assistant-card"><h4>А. Гештальт ${g}${d.subclass ? ' · ' + d.subclass : ''}</h4><p>Искусственный дух на данных души. Сила из незакрытого цикла.</p><a href="class-geshtalt-${g.toLowerCase()}.html" target="_blank" style="color:var(--accent);">→ Полное описание класса</a></div>`;
+        html += `<div class="lore-assistant-card"><h4>А. Гештальт ${g}${d.subclass ? ' · ' + d.subclass : ''}</h4><p>Искусственный дух на данных души. Сила из незакрытого цикла.</p></div>`;
     }
     if (d.backstory) html += `<div class="lore-assistant-card"><h4>Предыстория: ${d.backstory}</h4><p>${gameData.backgrounds?.[d.backstory] || ''}</p></div>`;
     if (d.trait) html += `<div class="lore-assistant-card"><h4>Черта: ${d.trait}</h4><p>${gameData.traits?.[d.trait] || ''}</p></div>`;
@@ -1278,7 +1195,6 @@ function toggleCondition(condition) {
     saveToDb(); render();
 }
 
-// === HP С КАСТОМНОЙ МОДАЛКОЙ ===
 function damageHp() {
     showConfirmModal('Урон', 'Сколько урона получить?', '1', (val) => {
         const amount = parseInt(val);
@@ -1291,8 +1207,7 @@ function damageHp() {
             remaining -= tempDamage;
         }
         d.combat.hp = Math.max(0, d.combat.hp - remaining);
-        saveToDb();
-        render();
+        saveToDb(); render();
     });
 }
 function healHp() {
@@ -1301,8 +1216,7 @@ function healHp() {
         if (!amount || amount <= 0) return;
         const d = charData.checklist_data;
         d.combat.hp = Math.min(d.maxHp, d.combat.hp + amount);
-        saveToDb();
-        render();
+        saveToDb(); render();
     });
 }
 function setHpDirect() {
@@ -1311,8 +1225,7 @@ function setHpDirect() {
         if (isNaN(v)) return;
         const d = charData.checklist_data;
         d.combat.hp = Math.max(0, Math.min(d.maxHp, v));
-        saveToDb();
-        render();
+        saveToDb(); render();
     });
 }
 function quickDamage(amount) {
@@ -1324,67 +1237,30 @@ function quickDamage(amount) {
         remaining -= tempDamage;
     }
     d.combat.hp = Math.max(0, d.combat.hp - remaining);
-    saveToDb();
-    render();
+    saveToDb(); render();
 }
 function quickHeal(amount) {
     const d = charData.checklist_data;
     d.combat.hp = Math.min(d.maxHp, d.combat.hp + amount);
-    saveToDb();
-    render();
+    saveToDb(); render();
 }
 
 function updateStat(key, value) { charData.checklist_data.stats[key] = parseInt(value) || 10; saveToDb(); render(); }
-function setSkillFormula(skillId, value) {
-    const d = charData.checklist_data;
-    if (!d.skillFormulas) d.skillFormulas = {};
-    d.skillFormulas[skillId] = value.trim();
-    saveToDb();
-    render();
-}
 function cycleSkill(skillId) {
     const d = charData.checklist_data;
     const isExp = d.expertise.includes(skillId);
     const isProf = d.skills.includes(skillId);
     if (!isProf && !isExp) d.skills.push(skillId);
-    else if (isProf && !isExp) {
-        d.skills = d.skills.filter(id => id !== skillId);
-        d.expertise.push(skillId);
-    } else d.expertise = d.expertise.filter(id => id !== skillId);
-    saveToDb();
-    render();
-}
-function setAcFormula(value) {
-    charData.checklist_data.acFormula = value.trim();
-    saveToDb();
-    render();
+    else if (isProf && !isExp) { d.skills = d.skills.filter(id => id !== skillId); d.expertise.push(skillId); }
+    else d.expertise = d.expertise.filter(id => id !== skillId);
+    saveToDb(); render();
 }
 function toggleSave(key) {
     const d = charData.checklist_data;
     if (!d.saves) d.saves = [];
     if (d.saves.includes(key)) d.saves = d.saves.filter(k => k !== key);
     else d.saves.push(key);
-    saveToDb();
-    render();
-}
-function setSaveFormula(key, value) {
-    const d = charData.checklist_data;
-    if (!d.saveFormulas) d.saveFormulas = {};
-    d.saveFormulas[key] = value.trim();
-    saveToDb();
-    render();
-}
-function cycleSkill(skillId) {
-    const d = charData.checklist_data;
-    const isExp = d.expertise.includes(skillId);
-    const isProf = d.skills.includes(skillId);
-    if (!isProf && !isExp) d.skills.push(skillId);
-    else if (isProf && !isExp) {
-        d.skills = d.skills.filter(id => id !== skillId);
-        d.expertise.push(skillId);
-    } else d.expertise = d.expertise.filter(id => id !== skillId);
-    saveToDb();
-    render();
+    saveToDb(); render();
 }
 function toggleArmorProf(type) { let arr = charData.checklist_data.armorProfs; if (arr.includes(type)) arr = arr.filter(t => t !== type); else arr.push(type); charData.checklist_data.armorProfs = arr; saveToDb(); render(); }
 function setArmorName(name) { charData.checklist_data.armorName = name; saveToDb(); }
@@ -1398,18 +1274,13 @@ function addItem() { const name = document.getElementById('new-item-name').value
 function adjustQty(idx, delta) { charData.checklist_data.inventory[idx].qty = Math.max(0, charData.checklist_data.inventory[idx].qty + delta); saveToDb(); render(); }
 function setQty(idx, value) { charData.checklist_data.inventory[idx].qty = Math.max(0, parseInt(value) || 0); saveToDb(); render(); }
 function toggleEquip(idx) { charData.checklist_data.inventory[idx].equipped = !charData.checklist_data.inventory[idx].equipped; saveToDb(); render(); }
-
 function updateItemField(idx, field, value) {
     const item = charData.checklist_data.inventory[idx];
     if (!item) return;
-    if (field === 'armorBase' || field === 'armorBonus') item[field] = parseInt(value) || 0;
+    if (field === 'armorBase' || field === 'armorBonus' || field === 'acBonus') item[field] = parseInt(value) || 0;
     else item[field] = value;
-    saveToDb();
-    render();
+    saveToDb(); render();
 }
-
-function updateItemBonus(idx, value) { charData.checklist_data.inventory[idx].armorBonus = parseInt(value) || 0; saveToDb(); render(); }
-
 function updateItemFieldDiv(el) {
     const idx = parseInt(el.dataset.idx);
     const field = el.dataset.field;
@@ -1417,7 +1288,6 @@ function updateItemFieldDiv(el) {
     charData.checklist_data.inventory[idx][field] = value;
     saveToDb();
 }
-
 function removeItem(idx) { showActionConfirm('Удалить предмет?', () => { charData.checklist_data.inventory.splice(idx, 1); saveToDb(); render(); }); }
 
 function addWeapon() {
@@ -1426,7 +1296,7 @@ function addWeapon() {
         charData.checklist_data.weapons.push({
             name, qty: 1, weight: 2, equipped: false, properties: '',
             damage: '1d6', damageType: 'рубящий', attackBonus: '+0', range: '5 фт.',
-            hasShield: false, shieldBonus: 2
+            hasShield: false, shieldBonus: 2, ability: 'str', magicBonus: 0
         });
         saveToDb(); render();
     }
@@ -1434,13 +1304,15 @@ function addWeapon() {
 function adjustWeaponQty(idx, delta) { charData.checklist_data.weapons[idx].qty = Math.max(0, charData.checklist_data.weapons[idx].qty + delta); saveToDb(); render(); }
 function setWeaponQty(idx, value) { charData.checklist_data.weapons[idx].qty = Math.max(0, parseInt(value) || 0); saveToDb(); render(); }
 function toggleWeaponEquip(idx) { charData.checklist_data.weapons[idx].equipped = !charData.checklist_data.weapons[idx].equipped; saveToDb(); render(); }
-function setWeaponDamageFormula(idx, value) {
-    charData.checklist_data.weapons[idx].damageFormula = value.trim();
-    saveToDb();
-    render();
-}
 function toggleWeaponShield(idx) { charData.checklist_data.weapons[idx].hasShield = !charData.checklist_data.weapons[idx].hasShield; saveToDb(); render(); }
-let currentWeaponIdx = null;
+function updateWeaponFieldDiv(el) {
+    const idx = parseInt(el.dataset.weaponIdx);
+    const field = el.dataset.field;
+    const value = el.innerText.replace(/\n$/, '');
+    charData.checklist_data.weapons[idx][field] = value;
+    saveToDb();
+}
+function removeWeapon(idx) { showActionConfirm('Удалить оружие?', () => { charData.checklist_data.weapons.splice(idx, 1); saveToDb(); render(); }); }
 
 function openWeaponConfig(idx) {
     const w = charData.checklist_data.weapons[idx];
@@ -1471,27 +1343,14 @@ function saveWeaponConfig() {
     w.range = document.getElementById('wcfg-range').value.trim() || '5 фт.';
     w.shieldBonus = parseInt(document.getElementById('wcfg-shieldBonus').value) || 2;
     w.hasShield = document.getElementById('wcfg-hasShield').checked;
-    saveToDb();
-    closeWeaponConfig();
-    render();
+    saveToDb(); closeWeaponConfig(); render();
 }
-function updateWeaponFieldDiv(el) {
-    const idx = parseInt(el.dataset.weaponIdx);
-    const field = el.dataset.field;
-    const value = el.innerText.replace(/\n$/, '');
-    charData.checklist_data.weapons[idx][field] = value;
-    saveToDb();
-}
-function removeWeapon(idx) { showActionConfirm('Удалить оружие?', () => { charData.checklist_data.weapons.splice(idx, 1); saveToDb(); render(); }); }
 
 function addComponent() {
     const name = document.getElementById('new-component-name').value.trim();
     const weight = parseFloat(document.getElementById('new-component-weight').value) || 0.1;
     const qty = parseInt(document.getElementById('new-component-qty').value) || 1;
-    if (name) {
-        charData.checklist_data.components.push({ name, qty, weight, description: '' });
-        saveToDb(); render();
-    }
+    if (name) { charData.checklist_data.components.push({ name, qty, weight, description: '' }); saveToDb(); render(); }
 }
 function adjustComponentQty(idx, delta) { charData.checklist_data.components[idx].qty = Math.max(0, charData.checklist_data.components[idx].qty + delta); saveToDb(); render(); }
 function setComponentQty(idx, value) { charData.checklist_data.components[idx].qty = Math.max(0, parseInt(value) || 0); saveToDb(); render(); }
@@ -1502,286 +1361,13 @@ function updateComponentFieldDiv(el) {
     charData.checklist_data.components[idx][field] = value;
     saveToDb();
 }
-
-function updateItemWeight(idx, value) {
-    charData.checklist_data.inventory[idx].weight = parseFloat(value) || 0;
-    saveToDb();
-    render();
-}
-function updateWeaponWeight(idx, value) {
-    charData.checklist_data.weapons[idx].weight = parseFloat(value) || 0;
-    saveToDb();
-    render();
-}
-function updateComponentWeight(idx, value) {
-    charData.checklist_data.components[idx].weight = parseFloat(value) || 0;
-    saveToDb();
-    render();
-}
-
 function removeComponent(idx) { showActionConfirm('Удалить компонент?', () => { charData.checklist_data.components.splice(idx, 1); saveToDb(); render(); }); }
 
-function addAbility() {
-    charData.checklist_data.abilities.push({ name: 'Новая способность', source: '', description: '', usage: '' });
-    saveToDb(); render();
-}
-function updateAbility(idx, field, value) {
-    charData.checklist_data.abilities[idx][field] = value;
-    saveToDb();
-}
+function addAbility() { charData.checklist_data.abilities.push({ name: 'Новая способность', source: '', description: '', usage: '' }); saveToDb(); render(); }
+function updateAbility(idx, field, value) { charData.checklist_data.abilities[idx][field] = value; saveToDb(); }
 function removeAbility(idx) { showActionConfirm('Удалить способность?', () => { charData.checklist_data.abilities.splice(idx, 1); saveToDb(); render(); }); }
 
 function updateNoteTitle(idx, value) { charData.checklist_data.notes[idx].title = value; saveToDb(); }
 function fmt(id, command) { document.getElementById(id).focus(); document.execCommand(command, false, null); }
 
-// === ССЫЛКИ В РЕДАКТОРЕ ===
-function openLinkModal(editorId) {
-    currentRichEditor = editorId;
-    document.getElementById('linkText').value = '';
-    document.getElementById('linkUrl').value = '';
-    document.getElementById('linkModal').classList.add('active');
-    setTimeout(() => document.getElementById('linkText').focus(), 100);
-}
-function closeLinkModal() {
-    document.getElementById('linkModal').classList.remove('active');
-    currentRichEditor = null;
-}
-function insertLink() {
-    const text = document.getElementById('linkText').value.trim();
-    const url = document.getElementById('linkUrl').value.trim();
-    if (!url || !currentRichEditor) { closeLinkModal(); return; }
-    const editor = document.getElementById(currentRichEditor);
-    if (!editor) { closeLinkModal(); return; }
-    editor.focus();
-    const sel = window.getSelection();
-    let range = (sel.rangeCount > 0) ? sel.getRangeAt(0) : null;
-    if (!range || !editor.contains(range.commonAncestorContainer)) {
-        range = document.createRange();
-        range.selectNodeContents(editor);
-        range.collapse(false);
-    }
-    const a = document.createElement('a');
-    a.href = url;
-    a.target = '_blank';
-    a.textContent = text || url;
-    a.style.color = 'var(--accent)';
-    range.deleteContents();
-    range.insertNode(a);
-    range.setStartAfter(a);
-    range.collapse(true);
-    sel.removeAllRanges();
-    sel.addRange(range);
-    onRichBlur(currentRichEditor);
-    closeLinkModal();
-}
-
-function onRichBlur(id) {
-    const el = document.getElementById(id);
-    if (!el) return;
-    const html = el.innerHTML;
-    if (id.startsWith('note-')) charData.checklist_data.notes[parseInt(id.replace('note-', ''))].content = html;
-    else if (id.startsWith('personality-')) charData.checklist_data.personality[id.replace('personality-', '')] = html;
-    else if (id === 'inventory-notes') charData.checklist_data.inventoryNotes = html;
-    else if (id === 'gm-notes') charData.checklist_data.gmNotes = html;
-    else if (id.startsWith('ability-')) charData.checklist_data.abilities[parseInt(id.replace('ability-', ''))].description = html;
-    saveToDb();
-}
-
-function openXpModal() {
-    document.getElementById('xp-amount').value = '';
-    document.getElementById('xpModal').classList.add('active');
-    setTimeout(() => document.getElementById('xp-amount').focus(), 100);
-}
-function closeXpModal() { document.getElementById('xpModal').classList.remove('active'); }
-
-async function changeXp(sign) {
-    const amount = parseInt(document.getElementById('xp-amount').value);
-    if (!amount || amount <= 0) { closeXpModal(); return; }
-    const d = charData.checklist_data;
-    const oldLevel = d.level;
-    d.xp = Math.max(0, (d.xp || 0) + sign * amount);
-    let newLevel = getLevelFromXp(d.xp);
-    if (newLevel > 20) newLevel = 20;
-    d.level = newLevel;
-    await saveToDb();
-    closeXpModal();
-    render();
-    if (newLevel > oldLevel) {
-        let msg = `🎉 Повышение до ${newLevel} уровня!`;
-        if (newLevel === 5 || newLevel === 9 || newLevel === 13 || newLevel === 17) {
-            msg += `<small>Бонус мастерства увеличен до +${getProficiencyBonus(newLevel)}</small>`;
-        } else {
-            msg += `<small>Не забудьте добавить хиты и способности</small>`;
-        }
-        showToast(msg);
-        showLevelOverlay(newLevel, true);
-    } else if (newLevel < oldLevel) {
-        showToast(`Уровень понижен до ${newLevel}`);
-        showLevelOverlay(newLevel, false);
-    }
-}
-function showLevelOverlay(level, isUp) {
-    const existing = document.getElementById('levelup-overlay');
-    if (existing) existing.remove();
-    const overlay = document.createElement('div');
-    overlay.id = 'levelup-overlay';
-    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.82);z-index:10002;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);';
-    const avatarHtml = `
-        <div style="width:140px;height:140px;border-radius:50%;margin:0 auto;background:linear-gradient(135deg, rgba(180,138,217,0.25), rgba(180,138,217,0.05));border:3px solid var(--accent);box-shadow:0 0 30px var(--accent-glow);display:flex;align-items:center;justify-content:center;">
-            <svg viewBox="0 0 24 24" style="width:64px;height:64px;stroke:var(--accent);fill:none;stroke-width:1.5;">
-                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
-            </svg>
-        </div>
-    `;
-    const symbol = isUp ? '' : '<div style="font-size:2.2rem;color:#c44d2a;margin-top:0.5rem;">↓</div>';
-    const title = isUp ? `Уровень ${level}!` : `Уровень ${level}`;
-    const subtitle = isUp ? `Бонус мастерства: +${getProficiencyBonus(level)}` : 'Опыт был уменьшен';
-    overlay.innerHTML = `
-        <div style="text-align:center;color:var(--text);max-width:320px;padding:1.5rem;">
-            ${avatarHtml}
-            ${symbol}
-            <h2 style="font-family:var(--font-heading);color:${isUp ? 'var(--accent)' : '#c44d2a'};margin:1rem 0 0.4rem;font-size:1.6rem;">${title}</h2>
-            <p style="color:var(--text-muted);font-size:0.9rem;">${subtitle}</p>
-            <button onclick="document.getElementById('levelup-overlay').remove()" style="margin-top:1.2rem;background:var(--accent);color:#fff;border:none;padding:0.55rem 1.4rem;border-radius:8px;cursor:pointer;font-weight:600;">Продолжить</button>
-        </div>
-    `;
-    document.body.appendChild(overlay);
-    setTimeout(() => { const el = document.getElementById('levelup-overlay'); if (el) el.remove(); }, 8000);
-}
-
-function showToast(html) {
-    const toast = document.getElementById('toast');
-    toast.innerHTML = html;
-    toast.classList.add('show');
-    setTimeout(() => toast.classList.remove('show'), 3500);
-}
-
-function openSettings() {
-    if (!isOwner) return;
-    const d = charData.checklist_data;
-    document.getElementById('set-name').value = charData.name;
-    document.getElementById('set-maxhp').value = d.maxHp;
-    document.getElementById('set-race').value = d.race;
-    document.getElementById('set-subrace').value = d.subrace;
-    document.getElementById('set-backstory').value = d.backstory;
-    document.getElementById('set-gestalt').value = d.gestalt;
-    document.getElementById('set-subclass').value = d.subclass;
-    document.getElementById('set-trauma').value = d.trauma;
-    document.getElementById('set-size').value = d.size || 'Средний';
-    document.getElementById('settingsModal').classList.add('active');
-}
-function closeSettings() { document.getElementById('settingsModal').classList.remove('active'); }
-async function saveSettings() {
-    charData.name = document.getElementById('set-name').value;
-    const d = charData.checklist_data;
-    d.maxHp = Math.max(1, parseInt(document.getElementById('set-maxhp').value) || 10);
-    if (d.combat.hp > d.maxHp) d.combat.hp = d.maxHp;
-    d.race = document.getElementById('set-race').value;
-    d.subrace = document.getElementById('set-subrace').value;
-    d.backstory = document.getElementById('set-backstory').value;
-    d.gestalt = document.getElementById('set-gestalt').value;
-    d.subclass = document.getElementById('set-subclass').value;
-    d.trauma = document.getElementById('set-trauma').value;
-    d.size = document.getElementById('set-size').value;
-    await loadLore();
-    await saveToDb();
-    closeSettings();
-    render();
-}
-function switchTab(tab) { currentTab = tab; document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active')); document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active')); document.getElementById('tab-' + tab).classList.add('active'); document.querySelector(`.tab-btn[data-tab="${tab}"]`).classList.add('active'); }
-
-// === ПЕРЕТАСКИВАНИЕ ВКЛАДОК ===
-function initTabDrag() {
-    const container = document.getElementById('tabsContainer');
-    if (!container) return;
-    let dragged = null;
-    container.addEventListener('dragstart', e => {
-        if (e.target.classList.contains('tab-btn')) {
-            dragged = e.target;
-            e.target.style.opacity = '0.5';
-        }
-    });
-    container.addEventListener('dragend', e => {
-        if (e.target.classList.contains('tab-btn')) e.target.style.opacity = '';
-    });
-    container.addEventListener('dragover', e => e.preventDefault());
-    container.addEventListener('drop', e => {
-        e.preventDefault();
-        if (!dragged) return;
-        const target = e.target.closest('.tab-btn');
-        if (target && target !== dragged) {
-            const rect = target.getBoundingClientRect();
-            const after = e.clientX > rect.left + rect.width / 2;
-            if (after) target.after(dragged); else target.before(dragged);
-            saveTabOrder();
-        }
-    });
-    // restore order
-    const saved = localStorage.getItem('alterEgo_tabOrder');
-    if (saved) {
-        try {
-            const order = JSON.parse(saved);
-            order.forEach(id => {
-                const btn = container.querySelector(`[data-tab="${id}"]`);
-                if (btn) container.appendChild(btn);
-            });
-        } catch {}
-    }
-}
-function saveTabOrder() {
-    const container = document.getElementById('tabsContainer');
-    const order = [...container.querySelectorAll('.tab-btn')].map(b => b.dataset.tab);
-    localStorage.setItem('alterEgo_tabOrder', JSON.stringify(order));
-}
-
-// Call after render
-const origRender = render;
-render = function() {
-    origRender();
-    setTimeout(initTabDrag, 50);
-};
-
-function toggleGMMode() {
-    document.body.classList.toggle('gm-mode');
-    const isGM = document.body.classList.contains('gm-mode');
-    localStorage.setItem('alterEgo_gmMode', isGM);
-    const btn = document.getElementById('gmToggleBtn');
-    if (btn) btn.innerHTML = isGM ? '👁️ Обычный режим' : '🔍 Режим Мастера';
-    render(); // перерисовать, чтобы показать формулы
-}
-
-function spawnAshParticles() {
-    const hpFill = document.querySelector('.hp-bar-fill');
-    if (!hpFill) return;
-    hpFill.querySelectorAll('.ash-particle').forEach(p => p.remove());
-    const particleCount = 8;
-    for (let i = 0; i < particleCount; i++) {
-        const particle = document.createElement('div');
-        particle.classList.add('ash-particle');
-        const size = Math.random() * 3 + 1;
-        const left = Math.random() * 100;
-        const delay = Math.random() * 3;
-        const duration = Math.random() * 2 + 2;
-        particle.style.width = `${size}px`;
-        particle.style.height = `${size}px`;
-        particle.style.left = `${left}%`;
-        particle.style.bottom = '0';
-        particle.style.animationDelay = `${delay}s`;
-        particle.style.animationDuration = `${duration}s`;
-        hpFill.appendChild(particle);
-    }
-}
-</script>
-
-<!-- SVG-фильтр для эффекта неровного пепла -->
-<svg width="0" height="0" style="position: absolute;">
-    <defs>
-        <filter id="ash-edge" x="-5%" y="-20%" width="110%" height="150%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.05 0.15" numOctaves="3" result="noise" />
-            <feDisplacementMap in="SourceGraphic" in2="noise" scale="4" xChannelSelector="R" yChannelSelector="G" />
-        </filter>
-    </defs>
-</svg>
-
-</body>
-</html>
+function openLinkModal(editorId
