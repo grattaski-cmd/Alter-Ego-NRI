@@ -1027,6 +1027,163 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
     }
 }
 
+
+/* ═══ ФИКС КНОПОК В ШАПКЕ ═══ */
+.profile-actions {
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    max-width: none;
+    width: auto;
+}
+.btn-icon {
+    flex-shrink: 0;
+}
+.profile-info {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+/* ═══ СТАТИСТИКА — ВЕРТИКАЛЬНО НА ТЕЛЕФОНЕ ═══ */
+@media (max-width: 700px) {
+    .profile-stats {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    .stat-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        text-align: left;
+        padding: 0.7rem 1rem;
+    }
+    .stat-card .stat-num {
+        font-size: 1.3rem;
+        margin-right: 0.8rem;
+    }
+    .stat-card .stat-lbl {
+        margin-top: 0;
+        flex: 1;
+    }
+    .limit-bar {
+        margin-top: 0;
+        width: 60px;
+        flex-shrink: 0;
+    }
+}
+
+/* ═══ МОДАЛКА ДОСТИЖЕНИЙ — ПОЛНАЯ ПЕРЕСБОРКА ═══ */
+.modal-overlay {
+    align-items: center !important;
+    padding: 1rem !important;
+}
+
+.achievements-modal {
+    margin: 0 !important;
+    max-height: calc(100vh - 2rem) !important;
+    width: 100% !important;
+    max-width: 760px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+    position: relative;
+}
+
+.ach-header {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 1rem 1.2rem !important;
+    border-bottom: 1px solid var(--border) !important;
+    flex-shrink: 0 !important;
+    position: relative !important;
+    gap: 0.6rem;
+    margin: 0 !important;
+    text-align: left !important;
+}
+
+.ach-header h2 {
+    margin: 0 !important;
+    font-size: 1.05rem !important;
+    text-align: left !important;
+    color: var(--accent) !important;
+    font-family: var(--font-heading) !important;
+}
+
+.ach-header-right {
+    display: flex !important;
+    align-items: center !important;
+    gap: 0.6rem !important;
+    flex-shrink: 0 !important;
+}
+
+.ach-counter {
+    font-size: 0.85rem !important;
+    color: var(--accent) !important;
+    font-weight: 600 !important;
+    background: var(--accent-glow) !important;
+    padding: 0.2rem 0.7rem !important;
+    border-radius: 20px !important;
+    white-space: nowrap !important;
+}
+
+.ach-close {
+    width: 34px !important;
+    height: 34px !important;
+    background: rgba(255,255,255,0.06) !important;
+    border: 1px solid var(--border) !important;
+    color: var(--text-muted) !important;
+    border-radius: 50% !important;
+    cursor: pointer !important;
+    font-size: 1.4rem !important;
+    line-height: 1 !important;
+    padding: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+    transition: all 0.2s !important;
+    position: static !important;
+    margin: 0 !important;
+}
+
+.ach-close:hover {
+    background: rgba(224,108,117,0.15) !important;
+    border-color: #e06c75 !important;
+    color: #e06c75 !important;
+}
+
+.achievements-modal .badges-filters {
+    padding: 0.8rem 1.2rem !important;
+    flex-shrink: 0 !important;
+    border-bottom: 1px solid var(--border) !important;
+}
+
+.achievements-modal .badges-grid {
+    flex: 1 !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    padding: 1rem 1.2rem 1.2rem !important;
+}
+
+@media (max-width: 500px) {
+    .ach-header {
+        padding: 0.9rem 1rem !important;
+    }
+    .ach-close {
+        width: 30px !important;
+        height: 30px !important;
+        font-size: 1.2rem !important;
+    }
+    .achievements-modal .badges-filters {
+        padding: 0.6rem 1rem !important;
+    }
+    .achievements-modal .badges-grid {
+        padding: 0.8rem !important;
+    }
+}
+
     
 </style>
 </head>
@@ -1257,17 +1414,20 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 
 <!-- ═══ TOAST ═══ -->
 <div class="toast" id="toast"></div>
+
+    
 <!-- ═══ МОДАЛКА ДОСТИЖЕНИЙ ═══ -->
     
-<div class="modal-content achievements-modal">
-    <div class="ach-header">
-        <h2>Достижения</h2>
-        <div class="ach-header-right">
-            <span class="ach-counter" id="achCounter">0 / 0</span>
-            <button class="ach-close" onclick="closeAchievements()" aria-label="Закрыть">×</button>
+
+<div class="modal-overlay" id="achievementsModal">
+    <div class="modal-content achievements-modal">
+        <div class="ach-header">
+            <h2>Достижения</h2>
+            <div class="ach-header-right">
+                <span class="ach-counter" id="achCounter">0 / 0</span>
+                <button class="ach-close" onclick="closeAchievements()" aria-label="Закрыть">×</button>
+            </div>
         </div>
-    </div>
-    
         <div class="badges-filters">
             <button class="badges-filter active" data-filter="all" onclick="setBadgesFilter('all')">Все <span class="filter-count" id="countAll"></span></button>
             <button class="badges-filter" data-filter="earned" onclick="setBadgesFilter('earned')">Полученные <span class="filter-count" id="countEarned"></span></button>
@@ -1277,6 +1437,7 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
         <div class="badges-grid" id="badgesGrid"></div>
     </div>
 </div>
+    
 
 <!-- ═══ ACHIEVEMENT TOAST ═══ -->
 <div class="achievement-toast" id="achievementToast"></div>
@@ -1383,7 +1544,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     updateStats();
 
     document.getElementById('deleteCharConfirm').addEventListener('input', onDeleteCharInput);
-    document.getElementById('deleteAccountConfirm').addEventListener('input', onDeleteAccountInput);
     document.getElementById('achievementsModal').addEventListener('click', (e) => {
     if (e.target === e.currentTarget) closeAchievements();
 });
