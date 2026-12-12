@@ -2413,20 +2413,64 @@ function toggleCondition(name) {
 // ═══════════════════════════════════════════════════════════════════
 // ПОРТРЕТ
 // ═══════════════════════════════════════════════════════════════════
+function resizeImage(file, maxW = 400, maxH = 400) {
+    return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+            let { width, height } = img;
+            const ratio = Math.min(maxW / width, maxH / height, 1);
+            width = Math.round(width * ratio);
+            height = Math.round(height * ratio);
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+            canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('toBlob failed')), 'image/webp', 0.85);
+        };
+        img.onerror = () => reject(new Error('Image load failed'));
+        img.src = URL.createObjectURL(file);
+    });
+}
+
 async function uploadPortrait(event) {
     const file = event.target.files[0];
     if (!file || !supabaseClient || !charData) return;
-    const ext = file.name.split('.').pop();
-    const path = `${charData.id}.${ext}`;
-    const { error } = await supabaseClient.storage.from('portraits').upload(path, file, { upsert: true });
-    if (error) { showToast('Ошибка загрузки портрета'); console.error(error); return; }
-    const { data } = supabaseClient.storage.from('portraits').getPublicUrl(path);
-    charData.checklist_data.portraitUrl = data.publicUrl;
-    addLog(`Обновлён портрет`);
-    await saveToDb();
-    render();
-    showToast('Портрет обновлён');
-    event.target.value = '';
+    if (!['image/png', 'image/jpeg', 'image/webp', 'image/gif'].includes(file.type)) {
+        showToast('Только изображения (PNG, JPG, WebP, GIF)');
+        return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+        showToast('Файл больше 5 МБ');
+        return;
+    }
+    showToast('Загрузка портрета...');
+    try {
+        const resized = await resizeImage(file, 400, 400);
+        const path = `${charData.id}.webp`;
+        const { error: upErr } = await supabaseClient.storage.from('portraits').upload(path, resized, {
+            upsert: true,
+            contentType: 'image/webp',
+            cacheControl: '3600'
+        });
+        if (upErr) throw upErr;
+        const { data: { publicUrl } } = supabaseClient.storage.from('portraits').getPublicUrl(path);
+        const finalUrl = publicUrl + '?t=' + Date.now();
+        charData.checklist_data.portraitUrl = finalUrl;
+        charData.avatar_url = finalUrl; // чтобы подтягивалось в профиле
+        addLog(`Обновлён портрет`);
+        // Сохраняем и checklist, и отдельное поле avatar_url
+        await supabaseClient.from('characters').update({
+            checklist_data: charData.checklist_data,
+            avatar_url: finalUrl
+        }).eq('id', charData.id);
+        render();
+        showToast('Портрет обновлён');
+    } catch (err) {
+        console.error(err);
+        showToast('Ошибка загрузки портрета: ' + (err.message || err));
+    } finally {
+        event.target.value = '';
+    }
 }
 
 // ═══════════════════════════════════════════════════════════════════
