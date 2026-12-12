@@ -1384,6 +1384,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     document.getElementById('deleteCharConfirm').addEventListener('input', onDeleteCharInput);
     document.getElementById('deleteAccountConfirm').addEventListener('input', onDeleteAccountInput);
+    document.getElementById('achievementsModal').addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) closeAchievements();
+});
 
     // Уведомления о новых бейджах
     if (newBadges.length > 0) {
