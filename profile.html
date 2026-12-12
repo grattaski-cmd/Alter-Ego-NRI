@@ -1185,6 +1185,47 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 }
 
     
+/* ═══ ФИКС МОДАЛОК: ЦЕНТРИРОВАНИЕ, СКРОЛЛ, КРЕСТИК ВСЕГДА ДОСТУПЕН ═══ */
+.modal-overlay {
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 1rem !important;
+    overflow: hidden !important;
+}
+.modal-content {
+    max-height: 85vh !important;
+    overflow-y: auto !important;
+    margin: 0 !important;
+    max-width: 400px !important;
+    position: relative;
+}
+.achievements-modal {
+    max-width: 680px !important;
+    max-height: 80vh !important;
+}
+.ach-header {
+    position: sticky !important;
+    top: 0 !important;
+    background: var(--bg-card) !important;
+    z-index: 20 !important;
+}
+.ach-close, .modal-close {
+    z-index: 30 !important;
+    pointer-events: auto !important;
+}
+/* Уменьшаем внутренние отступы настроек */
+.modal-section {
+    padding-top: 0.8rem !important;
+    margin-top: 0.8rem !important;
+}
+.modal-field {
+    margin-bottom: 0.5rem !important;
+}
+.modal-field input,
+.modal-field select,
+.modal-field textarea {
+    padding: 0.45rem 0.6rem !important;
+}
 </style>
 </head>
 <body class="has-bottom-nav">
@@ -1546,6 +1587,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('deleteCharConfirm').addEventListener('input', onDeleteCharInput);
     document.getElementById('achievementsModal').addEventListener('click', (e) => {
     if (e.target === e.currentTarget) closeAchievements();
+});
+document.getElementById('settingsModal').addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) closeSettings();
+});
+document.getElementById('deleteCharModal').addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) closeDeleteChar();
+});
+document.getElementById('deleteAccountModal').addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) closeDeleteAccount();
 });
 
     // Уведомления о новых бейджах
