@@ -1634,7 +1634,7 @@ function renderBadges() {
     const premiumCount = entries.filter(([id, b]) => b.premium).length;
     const totalCount = entries.length;
 
-    document.getElementById('achCounter').textContent = ${earnedCount} / ${totalCount};
+    document.getElementById('achCounter').textContent = `${earnedCount} / ${totalCount}`;
     document.getElementById('countAll').textContent = totalCount;
     document.getElementById('countEarned').textContent = earnedCount;
     document.getElementById('countAvailable').textContent = availableCount;
@@ -1661,20 +1661,20 @@ function renderBadges() {
     grid.innerHTML = filtered.map(([id, b]) => {
         const isEarned = earned.includes(id);
         const isSelected = profile.main_badge === id;
-        let cls = badge-card ${b.rarity};
+        let cls = `badge-card ${b.rarity}`;
         if (isEarned) cls += ' earned';
         else if (b.premium) cls += ' premium';
         else cls += ' locked';
         if (isSelected) cls += ' selected';
 
-        return <div class="${cls}" ${isEarned ? onclick="setMainBadge('${id}')" : ''}>
-            ${b.premium && !isEarned ? <div class="badge-lock">${SVG_ICONS.lock}</div> : ''}
-            ${isSelected ? <div class="badge-selected-mark">★</div> : ''}
+        return `<div class="${cls}" ${isEarned ? `onclick="setMainBadge('${id}')"` : ''}>
+            ${b.premium && !isEarned ? `<div class="badge-lock">${SVG_ICONS.lock}</div>` : ''}
+            ${isSelected ? `<div class="badge-selected-mark">★</div>` : ''}
             <div class="badge-icon">${SVG_ICONS[b.icon] || ''}</div>
             <div class="badge-name">${escapeHtml(b.name)}</div>
             <div class="badge-desc">${escapeHtml(b.desc)}</div>
-            ${b.premium && !isEarned ? <div class="badge-progress">Премиум</div> : ''}
-        </div>;
+            ${b.premium && !isEarned ? `<div class="badge-progress">Премиум</div>` : ''}
+        </div>`;
     }).join('');
 }
 
