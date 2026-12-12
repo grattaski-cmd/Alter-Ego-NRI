@@ -7,6 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
 <style>
 body, html { overflow-x: hidden; width: 100%; }
 *, *::before, *::after { box-sizing: border-box; }
@@ -608,6 +609,44 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
     animation: spin 0.9s linear infinite;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+    .profile-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.15rem 0.55rem;
+    border-radius: 12px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 1px solid transparent;
+    font-family: var(--font-body);
+    letter-spacing: 0.02em;
+    user-select: none;
+    background: transparent;
+    line-height: 1.5;
+    max-width: 100%;
+}
+.profile-badge svg {
+    width: 12px !important;
+    height: 12px !important;
+    min-width: 12px;
+    min-height: 12px;
+    max-width: 12px;
+    max-height: 12px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    flex-shrink: 0;
+}
+.profile-badge.legendary {
+    background: linear-gradient(135deg, rgba(212,160,32,0.25), rgba(160,112,32,0.25));
+    color: #e5c07b;
+    border-color: rgba(212,160,32,0.6);
+    box-shadow: 0 0 8px rgba(212,160,32,0.3);
+}
+    
 </style>
 </head>
 <body class="has-bottom-nav">
