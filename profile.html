@@ -1607,13 +1607,18 @@ async function confirmDeleteChar() {
 // ═══════════════════════════════════════════════════════════════════
 // ДОСТИЖЕНИЯ
 // ═══════════════════════════════════════════════════════════════════
-function openAchievements() {
+
+    function openAchievements() {
     currentBadgesTab = 'all';
-   document.querySelectorAll('.badges-filter').forEach(t => t.classList.toggle('active', t.dataset.filter === 'all'));
+    document.querySelectorAll('.badges-filter').forEach(t => t.classList.toggle('active', t.dataset.filter === 'all'));
+    renderBadges();
+    document.getElementById('achievementsModal').classList.add('active');
 }
+
 function closeAchievements() {
     document.getElementById('achievementsModal').classList.remove('active');
 }
+
 function setBadgesFilter(filter) {
     currentBadgesTab = filter;
     document.querySelectorAll('.badges-filter').forEach(t => t.classList.toggle('active', t.dataset.filter === filter));
@@ -1629,7 +1634,6 @@ function renderBadges() {
     const premiumCount = entries.filter(([id, b]) => b.premium).length;
     const totalCount = entries.length;
 
-    // Счётчики
     document.getElementById('achCounter').textContent = ${earnedCount} / ${totalCount};
     document.getElementById('countAll').textContent = totalCount;
     document.getElementById('countEarned').textContent = earnedCount;
@@ -1641,7 +1645,6 @@ function renderBadges() {
     else if (currentBadgesTab === 'available') filtered = entries.filter(([id, b]) => !earned.includes(id) && !b.premium);
     else if (currentBadgesTab === 'premium') filtered = entries.filter(([id, b]) => b.premium);
 
-    // Сортировка: полученные сверху
     filtered.sort((a, b) => {
         const aE = earned.includes(a[0]) ? 0 : 1;
         const bE = earned.includes(b[0]) ? 0 : 1;
@@ -1672,26 +1675,6 @@ function renderBadges() {
             <div class="badge-desc">${escapeHtml(b.desc)}</div>
             ${b.premium && !isEarned ? <div class="badge-progress">Премиум</div> : ''}
         </div>;
-    }).join('');
-}
-    
-    grid.innerHTML = filtered.map(([id, b]) => {
-        const isEarned = earned.includes(id);
-        const isSelected = profile.main_badge === id;
-        let cls = `badge-card ${b.rarity}`;
-        if (isEarned) cls += ' earned';
-        else if (b.premium) cls += ' premium';
-        else cls += ' locked';
-        if (isSelected) cls += ' selected';
-        
-        return `<div class="${cls}" ${isEarned ? `onclick="setMainBadge('${id}')"` : ''}>
-            ${b.premium && !isEarned ? `<div class="badge-lock">${SVG_ICONS.lock}</div>` : ''}
-            ${isSelected ? `<div class="badge-selected-mark">★</div>` : ''}
-            <div class="badge-icon">${SVG_ICONS[b.icon] || ''}</div>
-            <div class="badge-name">${escapeHtml(b.name)}</div>
-            <div class="badge-desc">${escapeHtml(b.desc)}</div>
-            ${b.premium && !isEarned ? `<div class="badge-progress">Премиум</div>` : ''}
-        </div>`;
     }).join('');
 }
 
