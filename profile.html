@@ -2128,9 +2128,9 @@ async function handleAvatarUpload(e) {
     showLoading(true);
     try {
         const resized = await resizeImage(file, 400, 400);
-        const path = `${user.id}/account.webp`;
+        const path = `${user.id}/account.jpg`;
         const { error: upErr } = await sb.storage.from('avatars').upload(path, resized, {
-            upsert: true, contentType: 'image/webp', cacheControl: '3600'
+            upsert: true, contentType: 'image/jpeg', cacheControl: '3600'
         });
         if (upErr) throw upErr;
         const { data: { publicUrl } } = sb.storage.from('avatars').getPublicUrl(path);
@@ -2164,7 +2164,7 @@ function resizeImage(file, maxW, maxH) {
             canvas.width = width;
             canvas.height = height;
             canvas.getContext('2d').drawImage(img, 0, 0, width, height);
-            canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('toBlob failed')), 'image/webp', 0.85);
+            canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('toBlob failed')), 'image/jpeg', 0.85);
         };
         img.onerror = () => reject(new Error('Image load failed'));
         img.src = URL.createObjectURL(file);
