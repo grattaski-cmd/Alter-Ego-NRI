@@ -1580,6 +1580,147 @@ function escapeAttr(s) {
     if (!s) return '';
     return String(s).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
+
+/* ═══ BADGE (главный значок в шапке) ═══ */
+.profile-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.15rem 0.55rem;
+    border-radius: 12px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 1px solid transparent;
+    font-family: var(--font-body);
+    letter-spacing: 0.02em;
+    user-select: none;
+}
+.profile-badge:hover { transform: translateY(-1px); }
+.profile-badge svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 2; }
+.profile-badge.common { background: rgba(136,136,136,0.2); color: #b0b0b0; border-color: rgba(136,136,136,0.4); }
+.profile-badge.rare { background: rgba(139,168,212,0.2); color: #8ba8d4; border-color: rgba(139,168,212,0.5); }
+.profile-badge.epic { background: rgba(180,138,217,0.2); color: var(--accent); border-color: rgba(180,138,217,0.5); }
+.profile-badge.legendary { background: linear-gradient(135deg, rgba(212,160,32,0.25), rgba(160,112,32,0.25)); color: #e5c07b; border-color: rgba(212,160,32,0.6); box-shadow: 0 0 8px rgba(212,160,32,0.3); }
+
+/* ═══ МОДАЛКА ДОСТИЖЕНИЙ ═══ */
+.badges-tabs {
+    display: flex; gap: 0.3rem; margin-bottom: 1rem;
+    border-bottom: 1px solid var(--border); padding-bottom: 0.3rem;
+    flex-wrap: wrap;
+}
+.badges-tab {
+    background: transparent; border: none; color: var(--text-muted);
+    padding: 0.4rem 0.8rem; cursor: pointer; font-family: inherit;
+    font-size: 0.8rem; border-radius: 6px; transition: all 0.2s;
+}
+.badges-tab:hover { color: var(--text); background: rgba(180,138,217,0.08); }
+.badges-tab.active { color: var(--accent); background: var(--accent-glow); }
+
+.badges-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 0.6rem;
+    max-height: 55vh;
+    overflow-y: auto;
+    padding: 0.2rem;
+}
+.badge-card {
+    background: rgba(0,0,0,0.2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.8rem 0.5rem;
+    text-align: center;
+    transition: all 0.2s;
+    position: relative;
+    cursor: default;
+    display: flex;
+    flex-direction: column;
+}
+.badge-card.earned { cursor: pointer; border-color: rgba(180,138,217,0.4); }
+.badge-card.earned:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+    box-shadow: 0 4px 15px rgba(180,138,217,0.3);
+}
+.badge-card.locked { opacity: 0.55; filter: grayscale(0.7); }
+.badge-card.selected {
+    border-color: #e5c07b;
+    background: rgba(229,192,123,0.1);
+    box-shadow: 0 0 15px rgba(229,192,123,0.3);
+}
+.badge-card.premium {
+    background: linear-gradient(135deg, rgba(180,138,217,0.05), rgba(0,0,0,0.3));
+    border-style: dashed;
+    border-color: rgba(180,138,217,0.4);
+    opacity: 0.6;
+}
+
+.badge-icon {
+    width: 42px; height: 42px; margin: 0 auto 0.5rem;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(0,0,0,0.3);
+}
+.badge-icon svg {
+    width: 22px; height: 22px; stroke: currentColor; fill: none;
+    stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.badge-card.common .badge-icon { color: #b0b0b0; border: 1px solid rgba(136,136,136,0.3); }
+.badge-card.rare .badge-icon { color: #8ba8d4; border: 1px solid rgba(139,168,212,0.4); }
+.badge-card.epic .badge-icon { color: var(--accent); border: 1px solid rgba(180,138,217,0.5); box-shadow: 0 0 10px rgba(180,138,217,0.3); }
+.badge-card.legendary .badge-icon { color: #e5c07b; border: 1px solid rgba(212,160,32,0.6); box-shadow: 0 0 10px rgba(212,160,32,0.4); }
+
+.badge-name {
+    font-size: 0.75rem; font-weight: 600; color: var(--text);
+    margin-bottom: 0.2rem; line-height: 1.2;
+}
+.badge-desc {
+    font-size: 0.65rem; color: var(--text-muted);
+    line-height: 1.3; margin-bottom: 0.3rem;
+    min-height: 1.7em; flex-grow: 1;
+}
+.badge-progress {
+    font-size: 0.65rem; color: var(--accent);
+    font-weight: 600; margin-top: auto;
+}
+.badge-lock {
+    position: absolute; top: 0.3rem; right: 0.3rem;
+    width: 14px; height: 14px; opacity: 0.7;
+}
+.badge-lock svg { width: 100%; height: 100%; stroke: #e06c75; fill: none; stroke-width: 2.5; }
+.badge-selected-mark {
+    position: absolute; top: 0.3rem; left: 0.3rem;
+    color: #e5c07b; font-size: 0.75rem; font-weight: 700;
+}
+
+/* ═══ ACHIEVEMENT TOAST ═══ */
+.achievement-toast {
+    position: fixed;
+    top: 80px; left: 50%;
+    transform: translateX(-50%) translateY(-150px);
+    background: linear-gradient(135deg, #d4a020, #a07020);
+    color: #fff;
+    padding: 0.8rem 1.4rem;
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(212,160,32,0.5);
+    z-index: 10002;
+    opacity: 0;
+    transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    text-align: center;
+    pointer-events: none;
+    max-width: 90%;
+}
+.achievement-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.achievement-toast .ach-title {
+    font-size: 0.65rem; text-transform: uppercase;
+    letter-spacing: 0.12em; opacity: 0.9; margin-bottom: 0.3rem;
+}
+.achievement-toast .ach-name {
+    font-family: var(--font-heading);
+    font-size: 1.05rem; font-weight: 700;
+}
 </script>
 </body>
 </html>
