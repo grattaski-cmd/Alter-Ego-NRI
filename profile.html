@@ -869,63 +869,198 @@ let profile = null;
 let characters = [];
 let currentFilter = 'all';
 let currentSort = 'date';
+let currentBadgesTab = 'all';
 let pendingDeleteCharId = null;
 let pendingDeleteCharName = null;
 const MAX_CHARS = 20;
 
 // ═══════════════════════════════════════════════════════════════════
+// SVG ИКОНКИ
+// ═══════════════════════════════════════════════════════════════════
+const SVG_ICONS = {
+    // Toast иконки
+    success: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+    error: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
+    warning: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
+    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+    link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
+    mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>',
+    lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+    sparkle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8 6.1 1.9-6.1 1.9L12 18l-1.9-5.4-6.1-1.9 6.1-1.9z"/></svg>',
+    trophy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"/></svg>',
+    
+    // Иконки бейджей
+    crown: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h20l-2-10-5 5-3-8-3 8-5-5z"/><line x1="2" y1="22" x2="22" y2="22"/></svg>',
+    flag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>',
+    package: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 9.4L7.5 4.21"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>',
+    library: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M16 6l4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/></svg>',
+    globe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
+    scroll: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h12a2 2 0 0 0 2-2v-2H10v2a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v3h4"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/></svg>',
+    trending_up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>',
+    star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+    award: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>',
+    eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>',
+    calendar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+    moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+    palette: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125 0-.945.75-1.688 1.65-1.688H16c3.314 0 6-2.686 6-6 0-4.42-4.5-8-10-8z"/></svg>',
+    heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>',
+    gem: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l4 6-10 13L2 9z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/></svg>',
+    pumpkin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="14" rx="8" ry="7"/><path d="M12 7V3"/><path d="M9 9c-2 0-3 3-3 5s1 5 3 5"/><path d="M15 9c2 0 3 3 3 5s-1 5-3 5"/></svg>',
+    tree: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L8 10h8z"/><path d="M9 10l-3 6h12l-3-6"/><line x1="12" y1="16" x2="12" y2="22"/></svg>'
+};
+
+// ═══════════════════════════════════════════════════════════════════
+// СЛОВАРЬ ДОСТИЖЕНИЙ
+// ═══════════════════════════════════════════════════════════════════
+const BADGES = {
+    // Бесплатные (automatic)
+    founder: { name: 'Основатель', desc: 'Один из первых 100', icon: 'crown', rarity: 'legendary', premium: false },
+    first_char: { name: 'Первый шаг', desc: 'Создал первого персонажа', icon: 'flag', rarity: 'common', premium: false },
+    collector_5: { name: 'Коллекционер', desc: '5 персонажей', icon: 'package', rarity: 'rare', premium: false },
+    collector_10: { name: 'Собиратель судеб', desc: '10 персонажей', icon: 'library', rarity: 'epic', premium: false },
+    public_5: { name: 'Открытая книга', desc: '5 публичных персонажей', icon: 'globe', rarity: 'rare', premium: false },
+    storyteller: { name: 'Рассказчик', desc: 'Заполнил личность полностью', icon: 'scroll', rarity: 'rare', premium: false },
+    lvl_5: { name: 'Восходящий', desc: 'Персонаж 5-го уровня', icon: 'trending_up', rarity: 'common', premium: false },
+    lvl_10: { name: 'Опытный', desc: 'Персонаж 10-го уровня', icon: 'star', rarity: 'rare', premium: false },
+    lvl_20: { name: 'Легенда', desc: 'Персонаж 20-го уровня', icon: 'award', rarity: 'legendary', premium: false },
+    gm_ready: { name: 'Друг Мастера', desc: '3+ персонажа с мастерами', icon: 'eye', rarity: 'rare', premium: false },
+    long_liver: { name: 'Ветеран', desc: 'Аккаунт старше года', icon: 'calendar', rarity: 'rare', premium: false },
+    night_owl: { name: 'Полуночник', desc: 'Создал персонажа ночью', icon: 'moon', rarity: 'common', premium: false },
+    decorator: { name: 'Декоратор', desc: 'Аватар аккаунта и персонажа', icon: 'palette', rarity: 'common', premium: false },
+    
+    // Premium (locked)
+    supporter: { name: 'Supporter', desc: 'Подписка Boosty/Patreon', icon: 'heart', rarity: 'epic', premium: true },
+    patron: { name: 'Patron', desc: 'Средний тир подписки', icon: 'star', rarity: 'epic', premium: true },
+    master_tier: { name: 'Master', desc: 'Высший тир подписки', icon: 'gem', rarity: 'legendary', premium: true },
+    season_halloween: { name: 'Хэллоуин 2026', desc: 'Сезонный значок', icon: 'pumpkin', rarity: 'epic', premium: true },
+    season_newyear: { name: 'Новый год 2026', desc: 'Сезонный значок', icon: 'tree', rarity: 'epic', premium: true }
+};
+
+// ═══════════════════════════════════════════════════════════════════
 // ИНИЦИАЛИЗАЦИЯ
 // ═══════════════════════════════════════════════════════════════════
 document.addEventListener('DOMContentLoaded', async () => {
-    if (!window.supabase) {
-        console.error('Supabase не загружен');
-        return;
-    }
+    if (!window.supabase) { console.error('Supabase не загружен'); return; }
     sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
 
     const { data: { session } } = await sb.auth.getSession();
-    if (!session) {
-        window.location.href = 'index.html';
-        return;
-    }
+    if (!session) { window.location.href = 'index.html'; return; }
     user = session.user;
 
     await loadProfile();
     await loadCharacters();
+    
+    // Проверяем достижения
+    const newBadges = await checkAchievements();
 
     renderProfile();
     renderCharacters();
     updateStats();
 
-    // Слушатели
     document.getElementById('deleteCharConfirm').addEventListener('input', onDeleteCharInput);
     document.getElementById('deleteAccountConfirm').addEventListener('input', onDeleteAccountInput);
 
-    // Кнопка "Выйти" в шапке профиля
-    const logoutBtns = document.querySelectorAll('.btn-icon');
-    logoutBtns.forEach(btn => {
-        if (btn.title === 'Выйти' || btn.getAttribute('onclick')?.includes('handleLogout')) {
-            btn.onclick = handleLogout;
+    // Уведомления о новых бейджах
+    if (newBadges.length > 0) {
+        for (const badgeId of newBadges) {
+            await showAchievementToast(badgeId);
         }
-    });
+    }
 });
 
 async function loadProfile() {
     const { data, error } = await sb.from('profiles').select('*').eq('id', user.id).single();
-    if (error) {
-        console.error('Ошибка загрузки профиля:', error);
-        return;
-    }
+    if (error) { console.error('Ошибка профиля:', error); return; }
     profile = data;
 }
 
 async function loadCharacters() {
     const { data, error } = await sb.from('characters').select('*').eq('user_id', user.id);
-    if (error) {
-        console.error('Ошибка загрузки персонажей:', error);
-        return;
-    }
+    if (error) { console.error('Ошибка персонажей:', error); return; }
     characters = data || [];
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// ПРОВЕРКА ДОСТИЖЕНИЙ
+// ═══════════════════════════════════════════════════════════════════
+async function checkAchievements() {
+    const current = Array.isArray(profile.achievements) ? [...profile.achievements] : [];
+    const before = [...current];
+    const earned = [];
+    
+    // Вспомогательная функция
+    const add = (id, condition) => {
+        if (condition && !current.includes(id)) {
+            current.push(id);
+            earned.push(id);
+        }
+    };
+    
+    // Граф
+    add('first_char', characters.length >= 1);
+    add('collector_5', characters.length >= 5);
+    add('collector_10', characters.length >= 10);
+    
+    const publicCount = characters.filter(c => {
+        const cd = c.checklist_data || {};
+        const p = cd.privacy || (c.is_public === false ? 'private' : 'public');
+        return p === 'public';
+    }).length;
+    add('public_5', publicCount >= 5);
+    
+    // Максимальный уровень
+    let maxLevel = 0;
+    characters.forEach(c => {
+        const lvl = c.checklist_data?.level || 1;
+        if (lvl > maxLevel) maxLevel = lvl;
+    });
+    add('lvl_5', maxLevel >= 5);
+    add('lvl_10', maxLevel >= 10);
+    add('lvl_20', maxLevel >= 20);
+    
+    // Рассказчик
+    const hasFullPersonality = characters.some(c => {
+        const p = c.checklist_data?.personality || {};
+        return p.traits && p.ideals && p.bonds && p.flaws;
+    });
+    add('storyteller', hasFullPersonality);
+    
+    // Друг Мастера
+    const gmCount = characters.filter(c => {
+        const gm = c.gm_emails || c.checklist_data?.gmEmails || [];
+        return gm.length > 0;
+    }).length;
+    add('gm_ready', gmCount >= 3);
+    
+    // Ветеран
+    if (profile.created_at) {
+        const days = (Date.now() - new Date(profile.created_at).getTime()) / (1000 * 60 * 60 * 24);
+        add('long_liver', days >= 365);
+    }
+    
+    // Полуночник
+    const nightOwl = characters.some(c => {
+        if (!c.created_at) return false;
+        const h = new Date(c.created_at).getHours();
+        return h >= 2 && h < 5;
+    });
+    add('night_owl', nightOwl);
+    
+    // Декоратор
+    if (profile.avatar_url) {
+        const hasCharAvatar = characters.some(c => c.avatar_url);
+        add('decorator', hasCharAvatar);
+    }
+    
+    // Сохраняем если изменилось
+    if (earned.length > 0) {
+        await sb.from('profiles').update({ achievements: current }).eq('id', user.id);
+        profile.achievements = current;
+    }
+    
+    return earned;
 }
 
 // ═══════════════════════════════════════════════════════════════════
@@ -940,13 +1075,8 @@ function renderProfile() {
     document.getElementById('profileDiscriminator').textContent = '#' + disc;
     document.getElementById('profileStatus').textContent = profile.status || '';
 
-    // Бейдж основателя
-    if (profile.is_founder) {
-        document.getElementById('profileFounderBadge').innerHTML =
-            '<span class="badge-founder">👑 Основатель</span>';
-    } else {
-        document.getElementById('profileFounderBadge').innerHTML = '';
-    }
+    // Главный бейдж
+    renderMainBadge();
 
     // Аватар
     const av = document.getElementById('profileAvatar');
@@ -961,66 +1091,84 @@ function renderProfile() {
         letter.textContent = name.charAt(0).toUpperCase();
     }
 
-    // Мета
     const regDate = profile.created_at
         ? new Date(profile.created_at).toLocaleDateString('ru-RU', { year: 'numeric', month: 'long', day: 'numeric' })
         : '—';
     document.getElementById('profileMeta').innerHTML = `
         <span>
-            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
             С нами с ${regDate}
         </span>
     `;
 }
 
-function renderCharacters() {
-    let filtered = characters.slice();
-
-    // Фильтр
-    if (currentFilter === 'public') {
-        filtered = filtered.filter(c => getCharPrivacy(c) === 'public');
-    } else if (currentFilter === 'private') {
-        filtered = filtered.filter(c => getCharPrivacy(c) === 'private');
-    } else if (currentFilter === 'gm') {
-        filtered = filtered.filter(c => getCharPrivacy(c) === 'gm');
-    }
-
-    // Сортировка
-    if (currentSort === 'date') {
-        filtered.sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
-    } else if (currentSort === 'name') {
-        filtered.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ru'));
-    } else if (currentSort === 'level') {
-        filtered.sort((a, b) => (b.checklist_data?.level || 1) - (a.checklist_data?.level || 1));
-    }
-
-    const grid = document.getElementById('charactersGrid');
-
-    if (filtered.length === 0) {
-        if (characters.length === 0) {
-            grid.innerHTML = `
-                <div class="empty-state" style="grid-column: 1/-1;">
-                    <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                    <h3>Пока нет персонажей</h3>
-                    <p>Создайте первого героя и начните свою историю в мире Альтер-Эго.</p>
-                    <button class="create-btn" onclick="goToCreate()" style="margin: 0 auto;">
-                        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                        Создать персонажа
-                    </button>
-                </div>
-            `;
+function renderMainBadge() {
+    const el = document.getElementById('profileMainBadge');
+    if (!el) return;
+    
+    const badgeId = profile.main_badge;
+    
+    if (!badgeId || !BADGES[badgeId]) {
+        // Если не выбран — но есть основатель, показываем его
+        if (profile.is_founder) {
+            el.innerHTML = renderBadgePill('founder');
+            el.querySelector('.profile-badge').onclick = () => openAchievements();
         } else {
-            grid.innerHTML = `
-                <div class="empty-state" style="grid-column: 1/-1;">
-                    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                    <h3>Нет персонажей с таким фильтром</h3>
-                    <p>Попробуйте другой фильтр или снимите его.</p>
-                </div>
-            `;
+            el.innerHTML = '';
         }
         return;
     }
+    
+    el.innerHTML = renderBadgePill(badgeId);
+    el.querySelector('.profile-badge').onclick = () => openAchievements();
+}
 
+function renderBadgePill(badgeId) {
+    const b = BADGES[badgeId];
+    if (!b) return '';
+    return `<button class="profile-badge ${b.rarity}" title="${escapeHtml(b.name)}">
+        ${SVG_ICONS[b.icon] || ''}
+        <span>${escapeHtml(b.name)}</span>
+    </button>`;
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// ОТРИСОВКА ПЕРСОНАЖЕЙ
+// ═══════════════════════════════════════════════════════════════════
+function renderCharacters() {
+    let filtered = characters.slice();
+    
+    if (currentFilter === 'public') filtered = filtered.filter(c => getCharPrivacy(c) === 'public');
+    else if (currentFilter === 'private') filtered = filtered.filter(c => getCharPrivacy(c) === 'private');
+    else if (currentFilter === 'gm') filtered = filtered.filter(c => getCharPrivacy(c) === 'gm');
+    
+    if (currentSort === 'date') filtered.sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+    else if (currentSort === 'name') filtered.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ru'));
+    else if (currentSort === 'level') filtered.sort((a, b) => (b.checklist_data?.level || 1) - (a.checklist_data?.level || 1));
+    
+    const grid = document.getElementById('charactersGrid');
+    
+    if (filtered.length === 0) {
+        if (characters.length === 0) {
+            grid.innerHTML = `<div class="empty-state" style="grid-column: 1/-1;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <h3>Пока нет персонажей</h3>
+                <p>Создайте первого героя и начните свою историю в мире Альтер-Эго.</p>
+                <button class="create-btn" onclick="goToCreate()" style="margin: 0 auto;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    Создать персонажа
+                </button>
+            </div>`;
+        } else {
+            grid.innerHTML = `<div class="empty-state" style="grid-column: 1/-1;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <h3>Нет персонажей с таким фильтром</h3>
+                <p>Попробуйте другой фильтр.</p>
+            </div>`;
+        }
+        return;
+    }
+    
     grid.innerHTML = filtered.map(c => renderCharCard(c)).join('');
 }
 
@@ -1030,61 +1178,51 @@ function renderCharCard(c) {
     const privacy = getCharPrivacy(c);
     const avatarUrl = c.avatar_url || null;
     const initial = (c.name || '?').charAt(0).toUpperCase();
-
+    
     const privacyBadge = privacy === 'public'
-        ? `<span class="mini-badge public"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>Публичный</span>`
+        ? `<span class="mini-badge public">${SVG_ICONS.globe}Публичный</span>`
         : privacy === 'private'
-        ? `<span class="mini-badge private"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Приватный</span>`
-        : `<span class="mini-badge gm"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>Для мастера</span>`;
-
+        ? `<span class="mini-badge private">${SVG_ICONS.lock}Приватный</span>`
+        : `<span class="mini-badge gm">${SVG_ICONS.eye}Для мастера</span>`;
+    
     const raceLine = [cd.race, cd.subrace].filter(Boolean).join(' · ');
     const gestaltLine = cd.gestalt ? `Гештальт ${cd.gestalt.toUpperCase()}${cd.subclass ? ' · ' + cd.subclass : ''}` : '';
     const subtitle = [raceLine, gestaltLine].filter(Boolean).join(' · ') || 'Без описания';
-
-    const created = c.created_at
-        ? new Date(c.created_at).toLocaleDateString('ru-RU', { day: '2-digit', month: 'short', year: 'numeric' })
-        : '';
-
-    const avatarStyle = avatarUrl
-        ? `style="background-image: url('${escapeAttr(avatarUrl)}'); color: transparent;"`
-        : '';
-
-    return `
-        <div class="char-card" data-id="${c.id}">
-            <div class="char-card-top">
-                <div class="char-avatar" ${avatarStyle}>
-                    ${!avatarUrl ? initial : ''}
+    const created = c.created_at ? new Date(c.created_at).toLocaleDateString('ru-RU', { day: '2-digit', month: 'short', year: 'numeric' }) : '';
+    const avatarStyle = avatarUrl ? `style="background-image: url('${escapeAttr(avatarUrl)}'); color: transparent;"` : '';
+    
+    return `<div class="char-card" data-id="${c.id}">
+        <div class="char-card-top">
+            <div class="char-avatar" ${avatarStyle}>${!avatarUrl ? initial : ''}</div>
+            <div class="char-info">
+                <div class="char-name">
+                    <span style="overflow:hidden;text-overflow:ellipsis;">${escapeHtml(c.name || 'Без имени')}</span>
+                    <span class="level-pill">Ур. ${level}</span>
                 </div>
-                <div class="char-info">
-                    <div class="char-name">
-                        <span style="overflow:hidden;text-overflow:ellipsis;">${escapeHtml(c.name || 'Без имени')}</span>
-                        <span class="level-pill">Ур. ${level}</span>
-                    </div>
-                    <div class="char-subtitle">${escapeHtml(subtitle)}</div>
-                    <div class="char-badges">${privacyBadge}</div>
-                </div>
-            </div>
-            ${created ? `<div class="char-date">Создан ${created}</div>` : ''}
-            <div class="char-actions">
-                <button class="char-action-btn" onclick="openChar(${c.id})" title="Открыть лист">
-                    <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                    <span>Открыть</span>
-                </button>
-                <button class="char-action-btn" onclick="duplicateChar(${c.id})" title="Дублировать">
-                    <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                    <span>Копия</span>
-                </button>
-                <button class="char-action-btn" onclick="shareChar(${c.id})" title="Скопировать ссылку">
-                    <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-                    <span>Ссылка</span>
-                </button>
-                <button class="char-action-btn danger" onclick="openDeleteChar(${c.id})" title="Удалить">
-                    <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-                    <span>Удалить</span>
-                </button>
+                <div class="char-subtitle">${escapeHtml(subtitle)}</div>
+                <div class="char-badges">${privacyBadge}</div>
             </div>
         </div>
-    `;
+        ${created ? `<div class="char-date">Создан ${created}</div>` : ''}
+        <div class="char-actions">
+            <button class="char-action-btn" onclick="openChar(${c.id})" title="Открыть">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <span>Открыть</span>
+            </button>
+            <button class="char-action-btn" onclick="duplicateChar(${c.id})" title="Дублировать">
+                ${SVG_ICONS.copy}
+                <span>Копия</span>
+            </button>
+            <button class="char-action-btn" onclick="shareChar(${c.id})" title="Ссылка">
+                ${SVG_ICONS.link}
+                <span>Ссылка</span>
+            </button>
+            <button class="char-action-btn danger" onclick="openDeleteChar(${c.id})" title="Удалить">
+                ${SVG_ICONS.trash}
+                <span>Удалить</span>
+            </button>
+        </div>
+    </div>`;
 }
 
 function getCharPrivacy(c) {
@@ -1093,35 +1231,22 @@ function getCharPrivacy(c) {
     return c.is_public === false ? 'private' : 'public';
 }
 
-// ═══════════════════════════════════════════════════════════════════
-// СТАТИСТИКА
-// ═══════════════════════════════════════════════════════════════════
 function updateStats() {
     const total = characters.length;
     const publicCount = characters.filter(c => getCharPrivacy(c) === 'public').length;
-
     document.getElementById('statPublic').textContent = publicCount;
     document.getElementById('statTotal').textContent = total;
-
+    
     const limitEl = document.getElementById('statLimit');
     const limitBar = document.getElementById('limitBarFill');
     const percent = Math.min(100, (total / MAX_CHARS) * 100);
-
     limitEl.textContent = `${total} / ${MAX_CHARS}`;
     limitEl.classList.remove('limit-warn', 'limit-full');
     limitBar.classList.remove('warn', 'full');
-
-    if (total >= MAX_CHARS) {
-        limitEl.classList.add('limit-full');
-        limitBar.classList.add('full');
-    } else if (total >= MAX_CHARS - 3) {
-        limitEl.classList.add('limit-warn');
-        limitBar.classList.add('warn');
-    }
-
+    if (total >= MAX_CHARS) { limitEl.classList.add('limit-full'); limitBar.classList.add('full'); }
+    else if (total >= MAX_CHARS - 3) { limitEl.classList.add('limit-warn'); limitBar.classList.add('warn'); }
     limitBar.style.width = percent + '%';
-
-    // Кнопка «Создать» блокируется при достижении лимита
+    
     const createBtn = document.getElementById('createBtn');
     if (total >= MAX_CHARS) {
         createBtn.disabled = true;
@@ -1132,50 +1257,40 @@ function updateStats() {
     }
 }
 
-// ═══════════════════════════════════════════════════════════════════
-// ФИЛЬТР / СОРТИРОВКА
-// ═══════════════════════════════════════════════════════════════════
 function setFilter(f) {
     currentFilter = f;
     document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.filter === f));
     renderCharacters();
 }
-function setSort(s) {
-    currentSort = s;
-    renderCharacters();
-}
+function setSort(s) { currentSort = s; renderCharacters(); }
 
 // ═══════════════════════════════════════════════════════════════════
 // ДЕЙСТВИЯ С ПЕРСОНАЖАМИ
 // ═══════════════════════════════════════════════════════════════════
 function goToCreate() {
     if (characters.length >= MAX_CHARS) {
-        showToast(`⚠️ Достигнут лимит ${MAX_CHARS} персонажей<small>Удалите одного, чтобы создать нового</small>`, 'error');
+        showToast('Достигнут лимит 20 персонажей<small>Удалите одного, чтобы создать нового</small>', 'warning');
         return;
     }
     window.location.href = 'create-character.html';
 }
-
-function openChar(id) {
-    window.location.href = `view-character.html?id=${id}`;
-}
+function openChar(id) { window.location.href = `view-character.html?id=${id}`; }
 
 async function shareChar(id) {
     const url = `${window.location.origin}${window.location.pathname.replace(/profile\.html$/, '')}view-character.html?id=${id}`;
     try {
         await navigator.clipboard.writeText(url);
-        showToast('🔗 Ссылка скопирована');
+        showToast('Ссылка скопирована', 'success');
     } catch (e) {
-        // Fallback для старых браузеров
         const ta = document.createElement('textarea');
         ta.value = url;
         document.body.appendChild(ta);
         ta.select();
         try {
             document.execCommand('copy');
-            showToast('🔗 Ссылка скопирована');
+            showToast('Ссылка скопирована', 'success');
         } catch {
-            showToast('⚠️ Не удалось скопировать', 'error');
+            showToast('Не удалось скопировать', 'error');
         }
         document.body.removeChild(ta);
     }
@@ -1183,16 +1298,14 @@ async function shareChar(id) {
 
 async function duplicateChar(id) {
     if (characters.length >= MAX_CHARS) {
-        showToast(`⚠️ Достигнут лимит ${MAX_CHARS} персонажей`, 'error');
+        showToast('Достигнут лимит 20 персонажей', 'warning');
         return;
     }
     const original = characters.find(c => c.id === id);
     if (!original) return;
-
     const cd = JSON.parse(JSON.stringify(original.checklist_data || {}));
     cd.privacy = 'private';
     delete cd.avatar_url;
-
     const newChar = {
         user_id: user.id,
         name: (original.name || 'Без имени') + ' (копия)',
@@ -1200,16 +1313,12 @@ async function duplicateChar(id) {
         gm_emails: [],
         checklist_data: cd
     };
-
     const { data, error } = await sb.from('characters').insert([newChar]).select().single();
-    if (error) {
-        showToast('⚠️ Ошибка дублирования: ' + error.message, 'error');
-        return;
-    }
+    if (error) { showToast('Ошибка дублирования: ' + error.message, 'error'); return; }
     characters.push(data);
     renderCharacters();
     updateStats();
-    showToast('📋 Персонаж дублирован<small>Новая копия приватная</small>');
+    showToast('Персонаж дублирован<small>Новая копия приватная</small>', 'copy');
 }
 
 function openDeleteChar(id) {
@@ -1217,109 +1326,167 @@ function openDeleteChar(id) {
     if (!char) return;
     pendingDeleteCharId = id;
     pendingDeleteCharName = char.name || '';
-
     document.getElementById('deleteCharConfirm').value = '';
     document.getElementById('deleteCharBtn').disabled = true;
     document.getElementById('deleteCharModal').classList.add('active');
     setTimeout(() => document.getElementById('deleteCharConfirm').focus(), 100);
 }
-
 function closeDeleteChar() {
     document.getElementById('deleteCharModal').classList.remove('active');
     pendingDeleteCharId = null;
     pendingDeleteCharName = null;
 }
-
 function onDeleteCharInput(e) {
-    const val = e.target.value.trim();
-    const btn = document.getElementById('deleteCharBtn');
-    btn.disabled = val !== pendingDeleteCharName;
+    document.getElementById('deleteCharBtn').disabled = e.target.value.trim() !== pendingDeleteCharName;
 }
-
 async function confirmDeleteChar() {
     if (!pendingDeleteCharId) return;
     const btn = document.getElementById('deleteCharBtn');
     btn.disabled = true;
     btn.textContent = 'Удаление...';
-
     const charToDelete = characters.find(c => c.id === pendingDeleteCharId);
-
-    // Удаляем аватар из storage (если есть)
     if (charToDelete?.avatar_url) {
         try {
             const path = extractAvatarPath(charToDelete.avatar_url);
             if (path) await sb.storage.from('avatars').remove([path]);
-        } catch (e) { console.warn('Не удалось удалить аватар:', e); }
+        } catch (e) { console.warn('Аватар не удалён:', e); }
     }
-
     const { error } = await sb.from('characters').delete().eq('id', pendingDeleteCharId);
-
     if (error) {
-        showToast('⚠️ Ошибка удаления: ' + error.message, 'error');
+        showToast('Ошибка удаления: ' + error.message, 'error');
         btn.disabled = false;
         btn.textContent = 'Удалить';
         return;
     }
-
-    // Анимация удаления
     const card = document.querySelector(`.char-card[data-id="${pendingDeleteCharId}"]`);
     if (card) card.classList.add('removing');
-
     characters = characters.filter(c => c.id !== pendingDeleteCharId);
     closeDeleteChar();
+    setTimeout(() => { renderCharacters(); updateStats(); }, 300);
+    showToast('Персонаж удалён', 'trash');
+}
 
-    setTimeout(() => {
-        renderCharacters();
-        updateStats();
-    }, 300);
+// ═══════════════════════════════════════════════════════════════════
+// ДОСТИЖЕНИЯ
+// ═══════════════════════════════════════════════════════════════════
+function openAchievements() {
+    currentBadgesTab = 'all';
+    document.querySelectorAll('.badges-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === 'all'));
+    renderBadges();
+    document.getElementById('achievementsModal').classList.add('active');
+}
+function closeAchievements() {
+    document.getElementById('achievementsModal').classList.remove('active');
+}
+function setBadgesTab(tab) {
+    currentBadgesTab = tab;
+    document.querySelectorAll('.badges-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+    renderBadges();
+}
+function renderBadges() {
+    const earned = Array.isArray(profile.achievements) ? profile.achievements : [];
+    const grid = document.getElementById('badgesGrid');
+    const entries = Object.entries(BADGES);
+    
+    let filtered = entries;
+    if (currentBadgesTab === 'earned') filtered = entries.filter(([id]) => earned.includes(id));
+    else if (currentBadgesTab === 'locked') filtered = entries.filter(([id]) => !earned.includes(id) && !BADGES[id].premium);
+    
+    if (filtered.length === 0) {
+        grid.innerHTML = '<p style="text-align:center;color:var(--text-muted);font-size:0.85rem;padding:1rem;grid-column:1/-1;">Нет бейджей в этой категории</p>';
+        return;
+    }
+    
+    grid.innerHTML = filtered.map(([id, b]) => {
+        const isEarned = earned.includes(id);
+        const isSelected = profile.main_badge === id;
+        let cls = `badge-card ${b.rarity}`;
+        if (isEarned) cls += ' earned';
+        else if (b.premium) cls += ' premium';
+        else cls += ' locked';
+        if (isSelected) cls += ' selected';
+        
+        return `<div class="${cls}" ${isEarned ? `onclick="setMainBadge('${id}')"` : ''}>
+            ${b.premium && !isEarned ? `<div class="badge-lock">${SVG_ICONS.lock}</div>` : ''}
+            ${isSelected ? `<div class="badge-selected-mark">★</div>` : ''}
+            <div class="badge-icon">${SVG_ICONS[b.icon] || ''}</div>
+            <div class="badge-name">${escapeHtml(b.name)}</div>
+            <div class="badge-desc">${escapeHtml(b.desc)}</div>
+            ${b.premium && !isEarned ? `<div class="badge-progress">Премиум</div>` : ''}
+        </div>`;
+    }).join('');
+}
 
-    showToast('🗑️ Персонаж удалён');
+async function setMainBadge(badgeId) {
+    const earned = Array.isArray(profile.achievements) ? profile.achievements : [];
+    if (!earned.includes(badgeId)) return;
+    
+    // Если уже выбран — снимаем
+    const newBadge = profile.main_badge === badgeId ? null : badgeId;
+    
+    const { error } = await sb.from('profiles').update({ main_badge: newBadge }).eq('id', user.id);
+    if (error) { showToast('Ошибка: ' + error.message, 'error'); return; }
+    
+    profile.main_badge = newBadge;
+    renderMainBadge();
+    renderBadges();
+    showToast(newBadge ? 'Значок установлен' : 'Значок снят', 'success');
+}
+
+async function showAchievementToast(badgeId) {
+    const b = BADGES[badgeId];
+    if (!b) return;
+    const toast = document.getElementById('achievementToast');
+    toast.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:center;gap:0.5rem;margin-bottom:0.3rem;">
+            <div style="width:20px;height:20px;">${SVG_ICONS[b.icon] || ''}</div>
+            <div class="ach-title" style="margin:0;">Достижение получено</div>
+        </div>
+        <div class="ach-name">${escapeHtml(b.name)}</div>
+    `;
+    toast.classList.add('show');
+    await new Promise(r => setTimeout(r, 3500));
+    toast.classList.remove('show');
+    await new Promise(r => setTimeout(r, 300));
 }
 
 // ═══════════════════════════════════════════════════════════════════
 // АВАТАР
 // ═══════════════════════════════════════════════════════════════════
-function triggerAvatarUpload() {
-    document.getElementById('avatarFileInput').click();
-}
+function triggerAvatarUpload() { document.getElementById('avatarFileInput').click(); }
 
 async function handleAvatarUpload(e) {
     const file = e.target.files?.[0];
     if (!file) return;
-
     if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
-        showToast('⚠️ Только PNG, JPG или WebP', 'error');
+        showToast('Только PNG, JPG или WebP', 'warning');
         return;
     }
     if (file.size > 2 * 1024 * 1024) {
-        showToast('⚠️ Файл больше 2 МБ', 'error');
+        showToast('Файл больше 2 МБ', 'warning');
         return;
     }
-
     showLoading(true);
-
     try {
         const resized = await resizeImage(file, 400, 400);
         const path = `${user.id}/account.webp`;
         const { error: upErr } = await sb.storage.from('avatars').upload(path, resized, {
-            upsert: true,
-            contentType: 'image/webp',
-            cacheControl: '3600'
+            upsert: true, contentType: 'image/webp', cacheControl: '3600'
         });
         if (upErr) throw upErr;
-
         const { data: { publicUrl } } = sb.storage.from('avatars').getPublicUrl(path);
         const finalUrl = publicUrl + '?t=' + Date.now();
-
         const { error: dbErr } = await sb.from('profiles').update({ avatar_url: finalUrl }).eq('id', user.id);
         if (dbErr) throw dbErr;
-
         profile.avatar_url = finalUrl;
         renderProfile();
-        showToast('✨ Аватар обновлён');
+        showToast('Аватар обновлён', 'sparkle');
+        // Проверяем Decorator
+        const newBadges = await checkAchievements();
+        for (const b of newBadges) await showAchievementToast(b);
     } catch (err) {
         console.error(err);
-        showToast('⚠️ Ошибка загрузки аватара', 'error');
+        showToast('Ошибка загрузки аватара', 'error');
     } finally {
         showLoading(false);
         e.target.value = '';
@@ -1334,17 +1501,11 @@ function resizeImage(file, maxW, maxH) {
             const ratio = Math.min(maxW / width, maxH / height, 1);
             width = Math.round(width * ratio);
             height = Math.round(height * ratio);
-
             const canvas = document.createElement('canvas');
             canvas.width = width;
             canvas.height = height;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, width, height);
-
-            canvas.toBlob(blob => {
-                if (blob) resolve(blob);
-                else reject(new Error('Canvas toBlob failed'));
-            }, 'image/webp', 0.85);
+            canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+            canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('toBlob failed')), 'image/webp', 0.85);
         };
         img.onerror = () => reject(new Error('Image load failed'));
         img.src = URL.createObjectURL(file);
@@ -1359,7 +1520,7 @@ function extractAvatarPath(url) {
 }
 
 // ═══════════════════════════════════════════════════════════════════
-// НАСТРОЙКИ АККАУНТА
+// НАСТРОЙКИ
 // ═══════════════════════════════════════════════════════════════════
 function openSettings() {
     document.getElementById('setNickname').value = profile.display_name || '';
@@ -1372,133 +1533,60 @@ function openSettings() {
     document.getElementById('setEmailPassword').value = '';
     document.getElementById('settingsModal').classList.add('active');
 }
-
-function closeSettings() {
-    document.getElementById('settingsModal').classList.remove('active');
-}
+function closeSettings() { document.getElementById('settingsModal').classList.remove('active'); }
 
 async function saveProfileInfo() {
     const nickname = document.getElementById('setNickname').value.trim();
     const status = document.getElementById('setStatus').value.trim();
-
-    if (!nickname) {
-        showToast('⚠️ Никнейм не может быть пустым', 'error');
-        return;
-    }
-    if (nickname.length < 2 || nickname.length > 30) {
-        showToast('⚠️ Никнейм: 2–30 символов', 'error');
-        return;
-    }
-    if (!/^[a-zA-Zа-яА-ЯёЁ0-9 _\-]+$/.test(nickname)) {
-        showToast('⚠️ Только буквы, цифры, пробел, дефис, подчёркивание', 'error');
-        return;
-    }
-    if (status.length > 100) {
-        showToast('⚠️ Статус: до 100 символов', 'error');
-        return;
-    }
-
+    if (!nickname) { showToast('Никнейм не может быть пустым', 'warning'); return; }
+    if (nickname.length < 2 || nickname.length > 30) { showToast('Никнейм: 2–30 символов', 'warning'); return; }
+    if (!/^[a-zA-Zа-яА-ЯёЁ0-9 _\-]+$/.test(nickname)) { showToast('Только буквы, цифры, пробел, дефис, подчёркивание', 'warning'); return; }
+    if (status.length > 100) { showToast('Статус: до 100 символов', 'warning'); return; }
     showLoading(true);
     const { error } = await sb.from('profiles').update({ display_name: nickname, status }).eq('id', user.id);
     showLoading(false);
-
-    if (error) {
-        showToast('⚠️ Ошибка: ' + error.message, 'error');
-        return;
-    }
-
+    if (error) { showToast('Ошибка: ' + error.message, 'error'); return; }
     profile.display_name = nickname;
     profile.status = status;
     renderProfile();
-    showToast('✨ Профиль обновлён');
+    showToast('Профиль обновлён', 'sparkle');
 }
 
 async function changePassword() {
     const oldPw = document.getElementById('setOldPassword').value;
     const newPw = document.getElementById('setNewPassword').value;
     const confirmPw = document.getElementById('setConfirmPassword').value;
-
-    if (!oldPw || !newPw) {
-        showToast('⚠️ Заполните оба поля', 'error');
-        return;
-    }
-    if (newPw.length < 6) {
-        showToast('⚠️ Пароль: минимум 6 символов', 'error');
-        return;
-    }
-    if (newPw !== confirmPw) {
-        showToast('⚠️ Пароли не совпадают', 'error');
-        return;
-    }
-    if (oldPw === newPw) {
-        showToast('⚠️ Новый пароль совпадает с текущим', 'error');
-        return;
-    }
-
+    if (!oldPw || !newPw) { showToast('Заполните оба поля', 'warning'); return; }
+    if (newPw.length < 6) { showToast('Пароль: минимум 6 символов', 'warning'); return; }
+    if (newPw !== confirmPw) { showToast('Пароли не совпадают', 'warning'); return; }
+    if (oldPw === newPw) { showToast('Новый пароль совпадает с текущим', 'warning'); return; }
     showLoading(true);
-
-    // Проверка текущего пароля
     const { error: signErr } = await sb.auth.signInWithPassword({ email: user.email, password: oldPw });
-    if (signErr) {
-        showLoading(false);
-        showToast('⚠️ Текущий пароль неверный', 'error');
-        return;
-    }
-
-    // Смена пароля
+    if (signErr) { showLoading(false); showToast('Текущий пароль неверный', 'error'); return; }
     const { error } = await sb.auth.updateUser({ password: newPw });
     showLoading(false);
-
-    if (error) {
-        showToast('⚠️ Ошибка: ' + error.message, 'error');
-        return;
-    }
-
+    if (error) { showToast('Ошибка: ' + error.message, 'error'); return; }
     document.getElementById('setOldPassword').value = '';
     document.getElementById('setNewPassword').value = '';
     document.getElementById('setConfirmPassword').value = '';
-    showToast('🔒 Пароль изменён');
+    showToast('Пароль изменён', 'lock');
 }
 
 async function changeEmail() {
     const newEmail = document.getElementById('setNewEmail').value.trim();
     const pw = document.getElementById('setEmailPassword').value;
-
-    if (!newEmail || !pw) {
-        showToast('⚠️ Заполните оба поля', 'error');
-        return;
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) {
-        showToast('⚠️ Некорректный email', 'error');
-        return;
-    }
-    if (newEmail === user.email) {
-        showToast('⚠️ Email совпадает с текущим', 'error');
-        return;
-    }
-
+    if (!newEmail || !pw) { showToast('Заполните оба поля', 'warning'); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) { showToast('Некорректный email', 'warning'); return; }
+    if (newEmail === user.email) { showToast('Email совпадает с текущим', 'warning'); return; }
     showLoading(true);
-
-    // Проверка пароля
     const { error: signErr } = await sb.auth.signInWithPassword({ email: user.email, password: pw });
-    if (signErr) {
-        showLoading(false);
-        showToast('⚠️ Пароль неверный', 'error');
-        return;
-    }
-
-    // Смена email
+    if (signErr) { showLoading(false); showToast('Пароль неверный', 'error'); return; }
     const { error } = await sb.auth.updateUser({ email: newEmail });
     showLoading(false);
-
-    if (error) {
-        showToast('⚠️ Ошибка: ' + error.message, 'error');
-        return;
-    }
-
+    if (error) { showToast('Ошибка: ' + error.message, 'error'); return; }
     document.getElementById('setNewEmail').value = '';
     document.getElementById('setEmailPassword').value = '';
-    showToast('📧 Письмо отправлено<small>Подтвердите новый email по ссылке</small>');
+    showToast('Письмо отправлено<small>Подтвердите новый email по ссылке</small>', 'mail');
 }
 
 // ═══════════════════════════════════════════════════════════════════
@@ -1511,26 +1599,16 @@ function openDeleteAccount() {
     document.getElementById('deleteAccountModal').classList.add('active');
     setTimeout(() => document.getElementById('deleteAccountConfirm').focus(), 100);
 }
-
-function closeDeleteAccount() {
-    document.getElementById('deleteAccountModal').classList.remove('active');
-}
-
+function closeDeleteAccount() { document.getElementById('deleteAccountModal').classList.remove('active'); }
 function onDeleteAccountInput(e) {
-    const val = e.target.value.trim();
-    const btn = document.getElementById('deleteAccountBtn');
-    btn.disabled = val !== 'УДАЛИТЬ';
+    document.getElementById('deleteAccountBtn').disabled = e.target.value.trim() !== 'УДАЛИТЬ';
 }
-
 async function confirmDeleteAccount() {
     const btn = document.getElementById('deleteAccountBtn');
     btn.disabled = true;
     btn.textContent = 'Удаление...';
-
     showLoading(true);
-
     try {
-        // 1. Удалить всех персонажей + их аватары
         for (const c of characters) {
             if (c.avatar_url) {
                 const path = extractAvatarPath(c.avatar_url);
@@ -1538,30 +1616,19 @@ async function confirmDeleteAccount() {
             }
         }
         await sb.from('characters').delete().eq('user_id', user.id);
-
-        // 2. Удалить аватар аккаунта
         if (profile.avatar_url) {
             const path = extractAvatarPath(profile.avatar_url);
             if (path) await sb.storage.from('avatars').remove([path]).catch(() => {});
         }
-
-        // 3. Удалить профиль
         await sb.from('profiles').delete().eq('id', user.id);
-
-        // 4. Удалить auth.users через RPC
         const { error: rpcErr } = await sb.rpc('delete_own_account');
-        if (rpcErr) {
-            console.error('RPC delete failed:', rpcErr);
-            // Даже если auth не удалился — всё равно разлогиниваем
-        }
-
-        // 5. Выход и редирект
+        if (rpcErr) console.error('RPC delete failed:', rpcErr);
         await sb.auth.signOut();
         window.location.href = 'index.html';
     } catch (err) {
         console.error(err);
         showLoading(false);
-        showToast('⚠️ Ошибка удаления: ' + err.message, 'error');
+        showToast('Ошибка удаления: ' + err.message, 'error');
         btn.disabled = false;
         btn.textContent = 'Удалить навсегда';
     }
@@ -1576,16 +1643,40 @@ async function handleLogout() {
 }
 
 // ═══════════════════════════════════════════════════════════════════
-// UI: ЗАГРУЗКА И ТОСТЫ
+// UI: ЗАГРУЗКА И TOAST (С SVG!)
 // ═══════════════════════════════════════════════════════════════════
 function showLoading(on) {
     document.getElementById('loadingOverlay').classList.toggle('active', on);
 }
+
 function showToast(html, type) {
+    let resolvedType = type;
+    let cleanText = html;
+
+    // Автоопределение типа по эмодзи в старых вызовах
+    if (!resolvedType) {
+        if (/^⚠️?/.test(html)) { resolvedType = 'warning'; cleanText = html.replace(/^⚠️?\s*/, ''); }
+        else if (/^🗑️?/.test(html)) { resolvedType = 'trash'; cleanText = html.replace(/^🗑️?\s*/, ''); }
+        else if (/^🔒/.test(html)) { resolvedType = 'lock'; cleanText = html.replace(/^🔒\s*/, ''); }
+        else if (/^📧/.test(html)) { resolvedType = 'mail'; cleanText = html.replace(/^📧\s*/, ''); }
+        else if (/^🔗/.test(html)) { resolvedType = 'link'; cleanText = html.replace(/^🔗\s*/, ''); }
+        else if (/^📋/.test(html)) { resolvedType = 'copy'; cleanText = html.replace(/^📋\s*/, ''); }
+        else if (/^✨/.test(html)) { resolvedType = 'sparkle'; cleanText = html.replace(/^✨\s*/, ''); }
+        else if (/^(🎉|🏆)/.test(html)) { resolvedType = 'achievement'; cleanText = html.replace(/^(🎉|🏆)\s*/, ''); }
+        else { resolvedType = 'success'; }
+    } else {
+        // Если явно передан тип (обычно 'error'), тоже чистим эмодзи на всякий случай
+        cleanText = html.replace(/^(⚠️?|🗑️?|🔒|📧|🔗|📋|✨|🎉|🏆)\s*/, '');
+    }
+
+    const iconSvg = SVG_ICONS[resolvedType] || SVG_ICONS.info;
     const toast = document.getElementById('toast');
-    toast.innerHTML = html;
+    toast.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;gap:0.5rem;">
+        <div style="width:18px;height:18px;flex-shrink:0;">${iconSvg}</div>
+        <div style="text-align:left;">${cleanText}</div>
+    </div>`;
     toast.className = 'toast';
-    if (type) toast.classList.add(type);
+    if (resolvedType === 'error' || resolvedType === 'warning') toast.classList.add('error');
     toast.classList.add('show');
     clearTimeout(window._toastTimer);
     window._toastTimer = setTimeout(() => toast.classList.remove('show'), 3500);
@@ -1601,147 +1692,6 @@ function escapeHtml(s) {
 function escapeAttr(s) {
     if (!s) return '';
     return String(s).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-}
-
-/* ═══ BADGE (главный значок в шапке) ═══ */
-.profile-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    padding: 0.15rem 0.55rem;
-    border-radius: 12px;
-    font-size: 0.7rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.2s;
-    border: 1px solid transparent;
-    font-family: var(--font-body);
-    letter-spacing: 0.02em;
-    user-select: none;
-}
-.profile-badge:hover { transform: translateY(-1px); }
-.profile-badge svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 2; }
-.profile-badge.common { background: rgba(136,136,136,0.2); color: #b0b0b0; border-color: rgba(136,136,136,0.4); }
-.profile-badge.rare { background: rgba(139,168,212,0.2); color: #8ba8d4; border-color: rgba(139,168,212,0.5); }
-.profile-badge.epic { background: rgba(180,138,217,0.2); color: var(--accent); border-color: rgba(180,138,217,0.5); }
-.profile-badge.legendary { background: linear-gradient(135deg, rgba(212,160,32,0.25), rgba(160,112,32,0.25)); color: #e5c07b; border-color: rgba(212,160,32,0.6); box-shadow: 0 0 8px rgba(212,160,32,0.3); }
-
-/* ═══ МОДАЛКА ДОСТИЖЕНИЙ ═══ */
-.badges-tabs {
-    display: flex; gap: 0.3rem; margin-bottom: 1rem;
-    border-bottom: 1px solid var(--border); padding-bottom: 0.3rem;
-    flex-wrap: wrap;
-}
-.badges-tab {
-    background: transparent; border: none; color: var(--text-muted);
-    padding: 0.4rem 0.8rem; cursor: pointer; font-family: inherit;
-    font-size: 0.8rem; border-radius: 6px; transition: all 0.2s;
-}
-.badges-tab:hover { color: var(--text); background: rgba(180,138,217,0.08); }
-.badges-tab.active { color: var(--accent); background: var(--accent-glow); }
-
-.badges-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-    gap: 0.6rem;
-    max-height: 55vh;
-    overflow-y: auto;
-    padding: 0.2rem;
-}
-.badge-card {
-    background: rgba(0,0,0,0.2);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 0.8rem 0.5rem;
-    text-align: center;
-    transition: all 0.2s;
-    position: relative;
-    cursor: default;
-    display: flex;
-    flex-direction: column;
-}
-.badge-card.earned { cursor: pointer; border-color: rgba(180,138,217,0.4); }
-.badge-card.earned:hover {
-    transform: translateY(-2px);
-    border-color: var(--accent);
-    box-shadow: 0 4px 15px rgba(180,138,217,0.3);
-}
-.badge-card.locked { opacity: 0.55; filter: grayscale(0.7); }
-.badge-card.selected {
-    border-color: #e5c07b;
-    background: rgba(229,192,123,0.1);
-    box-shadow: 0 0 15px rgba(229,192,123,0.3);
-}
-.badge-card.premium {
-    background: linear-gradient(135deg, rgba(180,138,217,0.05), rgba(0,0,0,0.3));
-    border-style: dashed;
-    border-color: rgba(180,138,217,0.4);
-    opacity: 0.6;
-}
-
-.badge-icon {
-    width: 42px; height: 42px; margin: 0 auto 0.5rem;
-    border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    background: rgba(0,0,0,0.3);
-}
-.badge-icon svg {
-    width: 22px; height: 22px; stroke: currentColor; fill: none;
-    stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
-}
-.badge-card.common .badge-icon { color: #b0b0b0; border: 1px solid rgba(136,136,136,0.3); }
-.badge-card.rare .badge-icon { color: #8ba8d4; border: 1px solid rgba(139,168,212,0.4); }
-.badge-card.epic .badge-icon { color: var(--accent); border: 1px solid rgba(180,138,217,0.5); box-shadow: 0 0 10px rgba(180,138,217,0.3); }
-.badge-card.legendary .badge-icon { color: #e5c07b; border: 1px solid rgba(212,160,32,0.6); box-shadow: 0 0 10px rgba(212,160,32,0.4); }
-
-.badge-name {
-    font-size: 0.75rem; font-weight: 600; color: var(--text);
-    margin-bottom: 0.2rem; line-height: 1.2;
-}
-.badge-desc {
-    font-size: 0.65rem; color: var(--text-muted);
-    line-height: 1.3; margin-bottom: 0.3rem;
-    min-height: 1.7em; flex-grow: 1;
-}
-.badge-progress {
-    font-size: 0.65rem; color: var(--accent);
-    font-weight: 600; margin-top: auto;
-}
-.badge-lock {
-    position: absolute; top: 0.3rem; right: 0.3rem;
-    width: 14px; height: 14px; opacity: 0.7;
-}
-.badge-lock svg { width: 100%; height: 100%; stroke: #e06c75; fill: none; stroke-width: 2.5; }
-.badge-selected-mark {
-    position: absolute; top: 0.3rem; left: 0.3rem;
-    color: #e5c07b; font-size: 0.75rem; font-weight: 700;
-}
-
-/* ═══ ACHIEVEMENT TOAST ═══ */
-.achievement-toast {
-    position: fixed;
-    top: 80px; left: 50%;
-    transform: translateX(-50%) translateY(-150px);
-    background: linear-gradient(135deg, #d4a020, #a07020);
-    color: #fff;
-    padding: 0.8rem 1.4rem;
-    border-radius: 12px;
-    box-shadow: 0 10px 40px rgba(212,160,32,0.5);
-    z-index: 10002;
-    opacity: 0;
-    transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-    text-align: center;
-    pointer-events: none;
-    max-width: 90%;
-}
-.achievement-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-.achievement-toast .ach-title {
-    font-size: 0.65rem; text-transform: uppercase;
-    letter-spacing: 0.12em; opacity: 0.9; margin-bottom: 0.3rem;
-}
-.achievement-toast .ach-name {
-    font-family: var(--font-heading);
-    font-size: 1.05rem; font-weight: 700;
 }
 </script>
 </body>
