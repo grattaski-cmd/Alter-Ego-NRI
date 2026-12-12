@@ -646,6 +646,205 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
     border-color: rgba(212,160,32,0.6);
     box-shadow: 0 0 8px rgba(212,160,32,0.3);
 }
+
+    /* ═══ МОДАЛКА ДОСТИЖЕНИЙ ═══ */
+.achievements-modal {
+    max-width: 760px;
+    padding: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    max-height: 90vh;
+}
+.ach-header {
+    padding: 1.2rem 1.4rem 0.8rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+}
+.ach-header h2 {
+    margin: 0;
+    text-align: left;
+    font-size: 1.1rem;
+}
+.ach-counter {
+    font-size: 0.85rem;
+    color: var(--accent);
+    font-weight: 600;
+    background: var(--accent-glow);
+    padding: 0.2rem 0.7rem;
+    border-radius: 20px;
+    white-space: nowrap;
+}
+.badges-filters {
+    display: flex;
+    gap: 0.3rem;
+    padding: 0.8rem 1.4rem;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+}
+.badges-filter {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 0.4rem 0.8rem;
+    border-radius: 20px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.8rem;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+.badges-filter:hover { color: var(--text); border-color: var(--accent); }
+.badges-filter.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+}
+.filter-count {
+    font-size: 0.7rem;
+    opacity: 0.85;
+    background: rgba(0,0,0,0.2);
+    padding: 0.05rem 0.4rem;
+    border-radius: 10px;
+}
+.badges-filter.active .filter-count {
+    background: rgba(255,255,255,0.25);
+}
+
+/* ═══ СЕТКА ═══ */
+.badges-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 0.7rem;
+    padding: 1rem 1.4rem 1.4rem;
+    overflow-y: auto;
+    flex: 1;
+}
+@media (max-width: 500px) {
+    .badges-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.5rem;
+        padding: 0.8rem;
+    }
+    .ach-header { padding: 0.9rem 1rem 0.7rem; }
+    .badges-filters { padding: 0.6rem 1rem; }
+    .badges-filter { font-size: 0.72rem; padding: 0.3rem 0.6rem; }
+}
+
+/* ═══ КАРТОЧКА БЕЙДЖА ═══ */
+.badge-card {
+    background: rgba(0,0,0,0.2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem 0.7rem;
+    text-align: center;
+    position: relative;
+    transition: all 0.2s;
+    display: flex;
+    flex-direction: column;
+    min-height: 165px;
+}
+.badge-card.earned {
+    cursor: pointer;
+    border-color: rgba(180,138,217,0.4);
+}
+.badge-card.earned:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+    box-shadow: 0 6px 20px rgba(180,138,217,0.3);
+}
+.badge-card.locked {
+    opacity: 0.45;
+    filter: grayscale(0.6);
+}
+.badge-card.premium {
+    background: linear-gradient(135deg, rgba(180,138,217,0.06), rgba(0,0,0,0.3));
+    border-style: dashed;
+    border-color: rgba(180,138,217,0.4);
+    opacity: 0.55;
+}
+.badge-card.selected {
+    border-color: #e5c07b;
+    background: rgba(229,192,123,0.08);
+    box-shadow: 0 0 15px rgba(229,192,123,0.25);
+    opacity: 1;
+    filter: none;
+}
+
+.badge-icon {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 0.7rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,0.3);
+    flex-shrink: 0;
+}
+.badge-icon svg {
+    width: 26px !important;
+    height: 26px !important;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.badge-card.common .badge-icon { color: #b0b0b0; border: 1px solid rgba(136,136,136,0.3); }
+.badge-card.rare .badge-icon { color: #8ba8d4; border: 1px solid rgba(139,168,212,0.4); }
+.badge-card.epic .badge-icon { color: var(--accent); border: 1px solid rgba(180,138,217,0.5); box-shadow: 0 0 10px rgba(180,138,217,0.3); }
+.badge-card.legendary .badge-icon { color: #e5c07b; border: 1px solid rgba(212,160,32,0.6); box-shadow: 0 0 10px rgba(212,160,32,0.4); }
+
+.badge-name {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 0.25rem;
+    line-height: 1.25;
+}
+.badge-desc {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    line-height: 1.3;
+    margin-bottom: 0.3rem;
+    flex-grow: 1;
+}
+.badge-progress {
+    font-size: 0.65rem;
+    color: var(--accent);
+    font-weight: 600;
+    margin-top: auto;
+}
+.badge-lock {
+    position: absolute;
+    top: 0.4rem;
+    right: 0.4rem;
+    width: 14px;
+    height: 14px;
+    opacity: 0.7;
+}
+.badge-lock svg {
+    width: 100% !important;
+    height: 100% !important;
+    stroke: #e06c75;
+    fill: none;
+    stroke-width: 2.5;
+}
+.badge-selected-mark {
+    position: absolute;
+    top: 0.4rem;
+    left: 0.5rem;
+    color: #e5c07b;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
     
 </style>
 </head>
@@ -881,13 +1080,17 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
 <div class="toast" id="toast"></div>
 <!-- ═══ МОДАЛКА ДОСТИЖЕНИЙ ═══ -->
 <div class="modal-overlay" id="achievementsModal">
-    <div class="modal-content" style="max-width: 620px;">
+    <div class="modal-content achievements-modal">
         <button class="modal-close" onclick="closeAchievements()">×</button>
-        <h2>🏆 Достижения</h2>
-        <div class="badges-tabs">
-            <button class="badges-tab active" data-tab="all" onclick="setBadgesTab('all')">Все</button>
-            <button class="badges-tab" data-tab="earned" onclick="setBadgesTab('earned')">Полученные</button>
-            <button class="badges-tab" data-tab="locked" onclick="setBadgesTab('locked')">Неполученные</button>
+        <div class="ach-header">
+            <h2>Достижения</h2>
+            <span class="ach-counter" id="achCounter">0 / 0</span>
+        </div>
+        <div class="badges-filters">
+            <button class="badges-filter active" data-filter="all" onclick="setBadgesFilter('all')">Все <span class="filter-count" id="countAll"></span></button>
+            <button class="badges-filter" data-filter="earned" onclick="setBadgesFilter('earned')">Полученные <span class="filter-count" id="countEarned"></span></button>
+            <button class="badges-filter" data-filter="available" onclick="setBadgesFilter('available')">Доступные <span class="filter-count" id="countAvailable"></span></button>
+            <button class="badges-filter" data-filter="premium" onclick="setBadgesFilter('premium')">Премиум <span class="filter-count" id="countPremium"></span></button>
         </div>
         <div class="badges-grid" id="badgesGrid"></div>
     </div>
@@ -1409,31 +1612,71 @@ async function confirmDeleteChar() {
 // ═══════════════════════════════════════════════════════════════════
 function openAchievements() {
     currentBadgesTab = 'all';
-    document.querySelectorAll('.badges-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === 'all'));
-    renderBadges();
-    document.getElementById('achievementsModal').classList.add('active');
+   document.querySelectorAll('.badges-filter').forEach(t => t.classList.toggle('active', t.dataset.filter === 'all'));
 }
 function closeAchievements() {
     document.getElementById('achievementsModal').classList.remove('active');
 }
-function setBadgesTab(tab) {
-    currentBadgesTab = tab;
-    document.querySelectorAll('.badges-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+function setBadgesFilter(filter) {
+    currentBadgesTab = filter;
+    document.querySelectorAll('.badges-filter').forEach(t => t.classList.toggle('active', t.dataset.filter === filter));
     renderBadges();
 }
+
 function renderBadges() {
     const earned = Array.isArray(profile.achievements) ? profile.achievements : [];
-    const grid = document.getElementById('badgesGrid');
     const entries = Object.entries(BADGES);
-    
+
+    const earnedCount = entries.filter(([id]) => earned.includes(id)).length;
+    const availableCount = entries.filter(([id, b]) => !earned.includes(id) && !b.premium).length;
+    const premiumCount = entries.filter(([id, b]) => b.premium).length;
+    const totalCount = entries.length;
+
+    // Счётчики
+    document.getElementById('achCounter').textContent = ${earnedCount} / ${totalCount};
+    document.getElementById('countAll').textContent = totalCount;
+    document.getElementById('countEarned').textContent = earnedCount;
+    document.getElementById('countAvailable').textContent = availableCount;
+    document.getElementById('countPremium').textContent = premiumCount;
+
     let filtered = entries;
     if (currentBadgesTab === 'earned') filtered = entries.filter(([id]) => earned.includes(id));
-    else if (currentBadgesTab === 'locked') filtered = entries.filter(([id]) => !earned.includes(id) && !BADGES[id].premium);
-    
+    else if (currentBadgesTab === 'available') filtered = entries.filter(([id, b]) => !earned.includes(id) && !b.premium);
+    else if (currentBadgesTab === 'premium') filtered = entries.filter(([id, b]) => b.premium);
+
+    // Сортировка: полученные сверху
+    filtered.sort((a, b) => {
+        const aE = earned.includes(a[0]) ? 0 : 1;
+        const bE = earned.includes(b[0]) ? 0 : 1;
+        return aE - bE;
+    });
+
+    const grid = document.getElementById('badgesGrid');
+
     if (filtered.length === 0) {
-        grid.innerHTML = '<p style="text-align:center;color:var(--text-muted);font-size:0.85rem;padding:1rem;grid-column:1/-1;">Нет бейджей в этой категории</p>';
+        grid.innerHTML = '<p style="text-align:center;color:var(--text-muted);font-size:0.85rem;padding:2rem;grid-column:1/-1;">Здесь пока пусто</p>';
         return;
     }
+
+    grid.innerHTML = filtered.map(([id, b]) => {
+        const isEarned = earned.includes(id);
+        const isSelected = profile.main_badge === id;
+        let cls = badge-card ${b.rarity};
+        if (isEarned) cls += ' earned';
+        else if (b.premium) cls += ' premium';
+        else cls += ' locked';
+        if (isSelected) cls += ' selected';
+
+        return <div class="${cls}" ${isEarned ? onclick="setMainBadge('${id}')" : ''}>
+            ${b.premium && !isEarned ? <div class="badge-lock">${SVG_ICONS.lock}</div> : ''}
+            ${isSelected ? <div class="badge-selected-mark">★</div> : ''}
+            <div class="badge-icon">${SVG_ICONS[b.icon] || ''}</div>
+            <div class="badge-name">${escapeHtml(b.name)}</div>
+            <div class="badge-desc">${escapeHtml(b.desc)}</div>
+            ${b.premium && !isEarned ? <div class="badge-progress">Премиум</div> : ''}
+        </div>;
+    }).join('');
+}
     
     grid.innerHTML = filtered.map(([id, b]) => {
         const isEarned = earned.includes(id);
