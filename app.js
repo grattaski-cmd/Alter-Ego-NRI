@@ -2,12 +2,9 @@
 (function() {
     'use strict';
 
-    // Ставим флажок для умного загрузчика в main.js
     window.__appJsLoaded = true;
 
-    // ЖДЕМ, ПОКА СТРАНИЦА ПОЛНОСТЬЮ ЗАГРУЗИТСЯ
-    document.addEventListener('DOMContentLoaded', function() {
-        
+    function initApp() {
         // 1. Защита, если Supabase не загрузился
         if (!window.supabase) {
             console.error('[Alter-Ego] Supabase не загрузился.');
@@ -18,6 +15,18 @@
         const supabase = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
         let currentUser = null;
         let isRegisterMode = false;
+
+        // ... весь остальной код, который сейчас находится внутри DOMContentLoaded
+        // (injectAuthModal, обработчики, updateUI, onAuthStateChange и т.д.)
+    }
+
+    // Запускаем сразу, если DOM уже готов, иначе ждём события
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+        initApp();
+    }
+})();
 
         // ============================================================
         // АВТОМАТИЧЕСКАЯ ВСТАВКА МОДАЛЬНОГО ОКНА
