@@ -2452,7 +2452,7 @@ async function uploadPortrait(event) {
     showToast('Загрузка портрета...');
     try {
         const resized = await resizeImage(file, 400, 400);
-const path = `\( {charData.user_id}/char- \){charData.id}.jpg`;
+const path = charData.user_id + '/char-' + charData.id + '.jpg';
 const { error: upErr } = await supabaseClient.storage.from('avatars').upload(path, resized, {
     upsert: true,
     contentType: 'image/jpeg',
