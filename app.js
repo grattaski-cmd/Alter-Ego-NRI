@@ -5,8 +5,9 @@
     window.__appJsLoaded = true;
 
     function initApp() {
-        if (!window.supabase) {
-            console.error('[Alter-Ego] Supabase не загрузился.');
+        if (!window.supabase || !window.SUPABASE_URL || !window.SUPABASE_ANON_KEY) {
+            console.error('[Alter-Ego] Supabase или ключи не готовы.');
+            setTimeout(initApp, 200);
             return;
         }
 
@@ -175,10 +176,21 @@
             currentUser = session?.user || null;
             updateUI();
         });
+
         supabase.auth.getSession().then(({ data: { session } }) => {
             currentUser = session?.user || null;
             updateUI();
-        });
+        }).catch(() => {});
+
+        // Повторная проверка через 300мс — ловит гонку с localStorage
+        setTimeout(() => {
+            supabase.auth.getSession().then(({ data: { session } }) => {
+                if (session?.user && !currentUser) {
+                    currentUser = session.user;
+                    updateUI();
+                }
+            }).catch(() => {});
+        }, 300);
 
         async function loadComments() {
             const commentsList = document.getElementById('comments-list');
