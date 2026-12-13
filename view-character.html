@@ -2439,7 +2439,7 @@ function resizeImage(file, maxW = 400, maxH = 400) {
 }
 
 async function uploadPortrait(event) {
-    const file = event.target.files[0];
+    const file = event.target.files?.[0];
     if (!file || !supabaseClient || !charData) return;
     if (!['image/png', 'image/jpeg', 'image/webp', 'image/gif'].includes(file.type)) {
         showToast('Только изображения (PNG, JPG, WebP, GIF)');
@@ -2452,14 +2452,15 @@ async function uploadPortrait(event) {
     showToast('Загрузка портрета...');
     try {
         const resized = await resizeImage(file, 400, 400);
-        const path = `${charData.id}.jpg`;
-        const { error: upErr } = await supabaseClient.storage.from('portraits').upload(path, resized, {
+        // Тот же бакет, что и у аватарок профиля
+        const path = `\( {charData.user_id}/char- \){charData.id}.jpg`;
+        const { error: upErr } = await supabaseClient.storage.from('avatars').upload(path, resized, {
             upsert: true,
             contentType: 'image/jpeg',
             cacheControl: '3600'
         });
         if (upErr) throw upErr;
-        const { data: { publicUrl } } = supabaseClient.storage.from('portraits').getPublicUrl(path);
+        const { data: { publicUrl } } = supabaseClient.storage.from('avatars').getPublicUrl(path);
         const finalUrl = publicUrl + '?t=' + Date.now();
         charData.checklist_data.portraitUrl = finalUrl;
         charData.avatar_url = finalUrl;
