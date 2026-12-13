@@ -848,29 +848,27 @@ input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
     
 
 /* ═══ ФИКС ГОРИЗОНТАЛЬНОГО СКРОЛЛА ═══ */
-.profile-info {
-    flex: 1 1 200px;
-    min-width: 0;
-    overflow: hidden;
-}
-.profile-name {
-    max-width: 100%;
-    overflow: hidden;
-}
-.profile-name > span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    max-width: 100%;
-}
-.profile-badge {
-    max-width: 100%;
-    overflow: hidden;
-}
-.profile-badge span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+@media (max-width: 500px) {
+    .profile-info {
+        flex: 1 1 auto;
+        min-width: 120px;
+        overflow: visible;
+    }
+    .profile-name {
+        overflow: visible;
+        white-space: normal;
+        font-size: 1.1rem;
+    }
+    .profile-name > span,
+    .profile-badge span {
+        white-space: normal;
+        overflow: visible;
+        text-overflow: unset;
+    }
+    .profile-badge {
+        overflow: visible;
+        max-width: none;
+    }
 }
 .profile-actions {
     max-width: 100%;
