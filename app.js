@@ -16,18 +16,6 @@
         let currentUser = null;
         let isRegisterMode = false;
 
-        // ... весь остальной код, который сейчас находится внутри DOMContentLoaded
-        // (injectAuthModal, обработчики, updateUI, onAuthStateChange и т.д.)
-    }
-
-    // Запускаем сразу, если DOM уже готов, иначе ждём события
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initApp);
-    } else {
-        initApp();
-    }
-})();
-
         // ============================================================
         // АВТОМАТИЧЕСКАЯ ВСТАВКА МОДАЛЬНОГО ОКНА
         // ============================================================
@@ -138,7 +126,6 @@
             let errorMsg = '';
 
             if (isRegisterMode) {
-                // Вычисляем базовый URL для редиректа (чтобы работало из любой папки)
                 const currentPath = window.location.pathname;
                 const dirPath = currentPath.substring(0, currentPath.lastIndexOf('/') + 1);
                 const rootPath = dirPath.includes('/en/') ? dirPath.replace('en/', '') : dirPath;
@@ -155,7 +142,6 @@
                 if (error) {
                     errorMsg = 'Ошибка: ' + error.message;
                 } else {
-                    // УСПЕШНАЯ РЕГИСТРАЦИЯ
                     authModalTitle.textContent = 'Письмо отправлено';
                     authModalDesc.style.display = 'none';
                     authForm.style.display = 'none';
@@ -186,7 +172,6 @@
                     };
                 }
             } else {
-                // ВХОД
                 const { error } = await supabase.auth.signInWithPassword({ email, password });
                 if (error) errorMsg = 'Ошибка: Неверный email или пароль.';
                 else closeAuthModal();
@@ -205,10 +190,9 @@
         // ============================================================
         document.addEventListener('click', (e) => {
             const authBtn = e.target.closest('#authBtn');
-            const profileBtn = e.target.closest('#profileBtn'); // Нижняя панель
-            const desktopProfileBtn = e.target.closest('#desktopProfileBtn'); // Верхнее меню
+            const profileBtn = e.target.closest('#profileBtn');
+            const desktopProfileBtn = e.target.closest('#desktopProfileBtn');
             
-            // Кнопка "Войти/Выйти"
             if (authBtn) {
                 e.preventDefault();
                 if (currentUser) {
@@ -218,7 +202,6 @@
                 }
             }
             
-            // Кнопка профиля (и на ПК, и на мобильном)
             if (profileBtn || desktopProfileBtn) {
                 e.preventDefault();
                 if (!currentUser) {
@@ -231,7 +214,7 @@
         });
 
         // ============================================================
-        // ОБНОВЛЕНИЕ ИНТЕРФЕЙСА (БЕЗ ПРЫЖКОВ)
+        // ОБНОВЛЕНИЕ ИНТЕРФЕЙСА
         // ============================================================
         function updateUI() {
             const authBtn = document.getElementById('authBtn');
@@ -239,17 +222,15 @@
 
             if (currentUser) {
                 if (authBtn) authBtn.textContent = 'Выйти';
-                // Показываем профиль, сохраняя место в меню
                 if (desktopProfileBtn) desktopProfileBtn.style.visibility = 'visible';
             } else {
                 if (authBtn) authBtn.textContent = 'Войти';
-                // Прячем профиль, но место остается
                 if (desktopProfileBtn) desktopProfileBtn.style.visibility = 'hidden';
             }
         }
 
         // ============================================================
-        // ПРОВЕРКА СЕССИИ ПРИ ЗАГРУЗКЕ И СЛЕЖЕНИЕ ЗА ИЗМЕНЕНИЯМИ
+        // ПРОВЕРКА СЕССИИ И СЛЕЖЕНИЕ ЗА ИЗМЕНЕНИЯМИ
         // ============================================================
         supabase.auth.onAuthStateChange((_event, session) => {
             currentUser = session?.user || null;
@@ -266,7 +247,7 @@
         // ============================================================
         async function loadComments() {
             const commentsList = document.getElementById('comments-list');
-            if (!commentsList) return; // Если блока нет — выходим
+            if (!commentsList) return;
 
             const { data, error } = await supabase.from('comments').select('*').order('created_at', { ascending: false });
             
@@ -307,8 +288,13 @@
             }
         });
 
-        // Запускаем загрузку комментариев
         loadComments();
+    }
 
-    }); // Конец DOMContentLoaded
+    // Запускаем сразу, если DOM уже готов, иначе ждём события
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+        initApp();
+    }
 })();
