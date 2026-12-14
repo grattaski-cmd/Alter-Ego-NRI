@@ -4,6 +4,14 @@ window.__newsJsLoaded = true;
 (function () {
     'use strict';
 
+    // Превращает опасные символы в безвредный текст (защита от внедрения кода)
+    function escapeHtml(value) {
+        return String(value ?? '')
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+
     document.addEventListener('DOMContentLoaded', async function () {
         const container = document.getElementById('news-container');
         if (!container) return;
@@ -57,10 +65,10 @@ window.__newsJsLoaded = true;
                     <a href="news.html" class="news-card">
                         <div class="news-meta">
                             <span class="news-date">${date}</span>
-                            <span class="news-tag">${tag}</span>
+                            <span class="news-tag">${escapeHtml(tag)}</span>
                         </div>
-                        <h3>${item.title}</h3>
-                        <p>${preview}</p>
+                        <h3>${escapeHtml(item.title)}</h3>
+                        <p>${escapeHtml(preview)}</p>
                     </a>
                 `;
             }).join('');

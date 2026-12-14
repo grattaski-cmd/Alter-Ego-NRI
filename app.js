@@ -4,9 +4,28 @@
 
     window.__appJsLoaded = true;
 
+    // Защита: превращает опасные символы (< > & " ') в безвредный текст,
+    // чтобы чужой комментарий не мог превратиться в код на странице.
+    function escapeHtml(value) {
+        return String(value ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    // Сколько раз мы уже пробовали запуститься (чтобы не повторять вечно)
+    let initAttempts = 0;
+    const MAX_INIT_ATTEMPTS = 50; // 50 попыток × 0,2 с = 10 секунд
+
     function initApp() {
         if (!window.supabase || !window.SUPABASE_URL || !window.SUPABASE_ANON_KEY) {
-            console.error('[Alter-Ego] Supabase или ключи не готовы.');
+            initAttempts++;
+            if (initAttempts >= MAX_INIT_ATTEMPTS) {
+                console.error('[Alter-Ego] Supabase не загрузился. Вход и комментарии недоступны.');
+                return;
+            }
             setTimeout(initApp, 200);
             return;
         }
@@ -200,9 +219,9 @@
             if (!data.length) { commentsList.innerHTML = '<p class="comment-empty">Пока нет комментариев. Будьте первым!</p>'; return; }
             commentsList.innerHTML = data.map(c => `
                 <div class="comment-item">
-                    <span class="comment-author">${c.author_email || 'Аноним'}</span>
+                    <span class="comment-author">${escapeHtml(c.author_email || 'Аноним')}</span>
                     <span class="comment-date">${new Date(c.created_at).toLocaleString('ru-RU')}</span>
-                    <p>${c.content}</p>
+                    <p>${escapeHtml(c.content)}</p>
                 </div>`).join('');
         }
         const commentForm = document.getElementById('comment-form');
