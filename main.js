@@ -207,28 +207,68 @@ function loadScript(src) {
     (function() {
         var breadcrumbContainer = document.getElementById('breadcrumbs');
         if (!breadcrumbContainer) return;
-        var path = window.location.pathname;
-        var page = path.split('/').pop() || 'index.html';
-        var pageNames = {
-            'index.html': 'Главная',
-            'races.html': 'Расы',
-            'alt-gestalt.html': 'А. Гештальт',
-            'true-gestalt.html': 'И. Гештальт',
-            'classes.html': 'Классы',
-            'class-geshtalt-u.html': 'А. Гештальт U',
-            'class-geshtalt-e.html': 'А. Гештальт E',
-            'class-geshtalt-r.html': 'А. Гештальт R',
-            'class-geshtalt-f.html': 'А. Гештальт F',
-            'class-geshtalt-m.html': 'А. Гештальт M',
-            'lore.html': 'Лор',
-            'traits.html': 'Черты',
-            'Backstories.html': 'Предыстории',
-            'alternative.html': 'Отыгрыш',
-            'news.html': 'Новости'
+
+        var isEn = window.location.pathname.includes('/en/');
+        var page = window.location.pathname.split('/').pop() || 'index.html';
+
+        var names = {
+            ru: {
+                'index.html': 'Главная',
+                'races.html': 'Расы',
+                'alt-gestalt.html': 'А. Гештальт',
+                'true-gestalt.html': 'И. Гештальт',
+                'classes.html': 'Классы',
+                'class-geshtalt-u.html': 'А. Гештальт U',
+                'class-geshtalt-e.html': 'А. Гештальт E',
+                'class-geshtalt-r.html': 'А. Гештальт R',
+                'class-geshtalt-f.html': 'А. Гештальт F',
+                'class-geshtalt-m.html': 'А. Гештальт M',
+                'lore.html': 'Лор',
+                'traits.html': 'Черты',
+                'Backstories.html': 'Предыстории',
+                'alternative.html': 'Отыгрыш',
+                'news.html': 'Новости',
+                'profile.html': 'Профиль',
+                'view-character.html': 'Лист персонажа'
+            },
+            en: {
+                'index.html': 'Main',
+                'races.html': 'Races',
+                'alt-gestalt.html': 'A. Gestalt',
+                'true-gestalt.html': 'I. Gestalt',
+                'classes.html': 'Classes',
+                'class-geshtalt-u.html': 'A. Gestalt U',
+                'class-geshtalt-e.html': 'A. Gestalt E',
+                'class-geshtalt-r.html': 'A. Gestalt R',
+                'class-geshtalt-f.html': 'A. Gestalt F',
+                'class-geshtalt-m.html': 'A. Gestalt M',
+                'lore.html': 'Lore',
+                'traits.html': 'Traits',
+                'Backstories.html': 'Backstories',
+                'alternative.html': 'Roleplay',
+                'news.html': 'News',
+                'profile.html': 'Profile',
+                'view-character.html': 'Character sheet'
+            }
         };
-        var pageName = pageNames[page] || page.replace('.html', '').replace(/-/g, ' ');
+
+        // Запасной вариант: берём название из заголовка вкладки (<title>),
+        // отбрасывая часть с названием сайта
+        function fromTitle() {
+            var parts = document.title.split(/\s+[—–-]\s+/)
+                .map(function(s) { return s.trim(); })
+                .filter(Boolean);
+            var good = parts.filter(function(p) {
+                return !/alter ego|альтер-эго|альтер эго/i.test(p);
+            });
+            return good[0] || '';
+        }
+
+        var dict = isEn ? names.en : names.ru;
+        var pageName = dict[page] || fromTitle() || page.replace('.html', '').replace(/-/g, ' ');
         var capitalized = pageName.charAt(0).toUpperCase() + pageName.slice(1);
-        var html = '<a href="index.html">Главная</a>';
+
+        var html = '<a href="index.html">' + (isEn ? 'Main' : 'Главная') + '</a>';
         if (page !== 'index.html') {
             html += ' <span class="separator">›</span> ';
             html += '<span class="current">' + capitalized + '</span>';
