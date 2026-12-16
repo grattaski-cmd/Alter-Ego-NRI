@@ -193,7 +193,9 @@ function loadScript(src) {
                 else searchInput.parentNode.after(noResults);
             }
             if (query !== '' && !hasVisible) {
-                noResults.textContent = 'Ничего не найдено. Попробуйте изменить запрос.';
+                noResults.textContent = window.location.pathname.includes('/en/')
+            ? 'Nothing found. Try a different query.'
+            : 'Ничего не найдено. Попробуйте изменить запрос.';
                 noResults.style.display = 'block';
             } else {
                 noResults.style.display = 'none';
