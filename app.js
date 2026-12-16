@@ -4,10 +4,10 @@
 
     window.__appJsLoaded = true;
 
-    // Защита: превращает опасные символы (< > & " ') в безвредный текст,
-    // чтобы чужой комментарий не мог превратиться в код на странице.
+    // Безопасный вывод текста: превращает < > & " ' в безопасные коды,
+    // чтобы чужой текст не мог выполниться как код на странице.
     function escapeHtml(value) {
-        return String(value ?? '')
+        return String(value == null ? '' : value)
             .replace(/&/g, '&amp;')
             .replace(/</g, '&lt;')
             .replace(/>/g, '&gt;')
@@ -15,15 +15,14 @@
             .replace(/'/g, '&#39;');
     }
 
-    // Сколько раз мы уже пробовали запуститься (чтобы не повторять вечно)
-    let initAttempts = 0;
-    const MAX_INIT_ATTEMPTS = 50; // 50 попыток × 0,2 с = 10 секунд
+    var initAttempts = 0;
+    var MAX_INIT_ATTEMPTS = 50; // 50 попыток по 0,2 сек = 10 секунд
 
     function initApp() {
         if (!window.supabase || !window.SUPABASE_URL || !window.SUPABASE_ANON_KEY) {
             initAttempts++;
             if (initAttempts >= MAX_INIT_ATTEMPTS) {
-                console.error('[Alter-Ego] Supabase не загрузился. Вход и комментарии недоступны.');
+                console.error('[Alter-Ego] Supabase не загрузился за 10 секунд. Проверьте интернет и config.js.');
                 return;
             }
             setTimeout(initApp, 200);
@@ -131,7 +130,7 @@
                     authSwitchLink.parentElement.style.display = 'none';
                     const successHTML = `<div class="auth-success-state">
                         <h3>Проверьте вашу почту</h3>
-                        <p>Мы отправили ссылку для подтверждения на адрес <strong>${email}</strong>.</p>
+                        <p>Мы отправили ссылку для подтверждения на адрес <strong>${escapeHtml(email)}</strong>.</p>
                         <button class="auth-submit-btn" id="closeSuccessBtn">Понятно</button>
                     </div>`;
                     authForm.insertAdjacentHTML('afterend', successHTML);

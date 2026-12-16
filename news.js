@@ -4,13 +4,12 @@ window.__newsJsLoaded = true;
 (function () {
     'use strict';
 
-    // Превращает опасные символы в безвредный текст (защита от внедрения кода)
+    // Безопасный вывод текста (см. пояснение в app.js)
     function escapeHtml(value) {
-        return String(value ?? '')
+        return String(value == null ? '' : value)
             .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
             .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
-
 
     document.addEventListener('DOMContentLoaded', async function () {
         const container = document.getElementById('news-container');
@@ -25,6 +24,9 @@ window.__newsJsLoaded = true;
             window.SUPABASE_URL,
             window.SUPABASE_ANON_KEY
         );
+
+        // Из папки en/ ссылка ведёт на страницу новостей уровнем выше
+        const newsPageUrl = window.location.pathname.includes('/en/') ? '../news.html' : 'news.html';
 
         // --- 1. ФУНКЦИЯ ЗАГРУЗКИ НОВОСТЕЙ ---
         async function loadNews() {
@@ -56,19 +58,20 @@ window.__newsJsLoaded = true;
                 const date = new Date(item.created_at).toLocaleDateString('ru-RU', {
                     day: '2-digit', month: '2-digit', year: 'numeric'
                 });
-                const tag = item.tag || 'Новость';
-                const preview = item.content.length > 120
-                    ? item.content.substring(0, 120) + '…'
-                    : item.content;
+                const tag = escapeHtml(item.tag || 'Новость');
+                const rawContent = item.content || '';
+                const preview = escapeHtml(rawContent.length > 120
+                    ? rawContent.substring(0, 120) + '…'
+                    : rawContent);
 
                 return `
-                    <a href="news.html" class="news-card">
+                    <a href="${newsPageUrl}" class="news-card">
                         <div class="news-meta">
                             <span class="news-date">${date}</span>
-                            <span class="news-tag">${escapeHtml(tag)}</span>
+                            <span class="news-tag">${tag}</span>
                         </div>
                         <h3>${escapeHtml(item.title)}</h3>
-                        <p>${escapeHtml(preview)}</p>
+                        <p>${preview}</p>
                     </a>
                 `;
             }).join('');

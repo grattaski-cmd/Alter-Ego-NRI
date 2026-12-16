@@ -2230,3 +2230,108 @@ body.gm-mode .gm-toggle-btn {
     color: var(--accent);
     border-bottom-color: rgba(180, 138, 217, 0.3);
 }
+
+
+/* ============================================================
+   НОВОСТИ (главная — карточки, страница news.html — список)
+   ============================================================ */
+.news-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+.news-all-link { font-size: 0.95rem; white-space: nowrap; }
+.news-all-link:hover { text-decoration: underline; }
+
+.news-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem;
+}
+.news-card {
+    display: block;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.1rem 1.2rem;
+    color: var(--text);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+.news-card:hover { transform: translateY(-3px); border-color: var(--accent); }
+.news-card h3 {
+    font-family: var(--font-heading);
+    font-size: 1.1rem;
+    color: var(--accent);
+    margin: 0.5rem 0 0.4rem;
+}
+.news-card p { color: var(--text-muted); font-size: 0.92rem; margin: 0; }
+
+.news-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+.news-tag {
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    border-radius: 999px;
+    padding: 0 0.6rem;
+    font-size: 0.75rem;
+}
+
+/* Страница news.html */
+.news-list { display: flex; flex-direction: column; gap: 1.2rem; }
+.news-post {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.3rem 1.5rem;
+}
+.news-post h2 {
+    font-family: var(--font-heading);
+    font-size: 1.4rem;
+    color: var(--accent);
+    margin: 0.6rem 0 0.6rem;
+}
+.news-post p { white-space: pre-wrap; margin: 0; }
+.news-loading { color: var(--text-muted); text-align: center; padding: 2rem 0; }
+.news-more-wrap { text-align: center; margin-top: 1.5rem; }
+.news-more {
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    padding: 0.6rem 1.6rem;
+    font-family: inherit;
+    cursor: pointer;
+}
+.news-more:hover { background: var(--accent); color: var(--bg); }
+.news-more[hidden], .news-admin[hidden] { display: none; }
+
+/* Форма админа */
+.news-admin {
+    background: var(--bg-card);
+    border: 1px dashed var(--accent);
+    border-radius: 12px;
+    padding: 1.2rem 1.5rem;
+    margin-bottom: 2rem;
+}
+.news-form { display: flex; flex-direction: column; gap: 0.5rem; }
+.news-form label { font-size: 0.85rem; color: var(--text-muted); }
+.news-form input, .news-form textarea {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.6rem 0.8rem;
+    font-family: inherit;
+    font-size: 1rem;
+}
+.news-form input:focus, .news-form textarea:focus { outline: none; border-color: var(--accent); }
+.news-form .auth-submit-btn { align-self: flex-start; margin-top: 0.5rem; }
+.news-form-status { font-size: 0.9rem; color: var(--text-muted); min-height: 1.2em; margin: 0; }

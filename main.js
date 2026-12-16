@@ -223,7 +223,8 @@ function loadScript(src) {
             'lore.html': 'Лор',
             'traits.html': 'Черты',
             'Backstories.html': 'Предыстории',
-            'alternative.html': 'Отыгрыш'
+            'alternative.html': 'Отыгрыш',
+            'news.html': 'Новости'
         };
         var pageName = pageNames[page] || page.replace('.html', '').replace(/-/g, ' ');
         var capitalized = pageName.charAt(0).toUpperCase() + pageName.slice(1);
