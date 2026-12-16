@@ -29,7 +29,7 @@
             return;
         }
 
-        const supabase = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+        const supabase = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY); window.__supabaseClient = supabase;
         let currentUser = null;
         let isRegisterMode = false;
 
