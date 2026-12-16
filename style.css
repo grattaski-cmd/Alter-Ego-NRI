@@ -2410,3 +2410,64 @@ body.gm-mode .gm-toggle-btn {
 }
 .news-more:hover { background: rgba(255, 255, 255, .1); }
 .back-link { display: inline-block; margin-top: 2.5rem; }
+
+/* ===== Форма публикации: блоки RU и EN ===== */
+.news-form-lang {
+  margin-top: 1.25rem;
+  padding-left: 1rem;
+  border-left: 2px solid rgba(167, 139, 250, .35);
+}
+.news-form-badge {
+  display: inline-block;
+  margin-bottom: .5rem;
+  padding: .1rem .5rem;
+  font-size: .72rem;
+  letter-spacing: .1em;
+  color: #cbb6ff;
+  border: 1px solid rgba(167, 139, 250, .45);
+  border-radius: 6px;
+}
+.news-form-hint { margin: .1rem 0 .4rem; font-size: .82rem; line-height: 1.5; opacity: .6; }
+
+/* ===== Карточка новости ===== */
+.news-card {
+  display: block;
+  padding: 1.5rem 1.75rem;
+  color: inherit;
+  text-decoration: none;
+  background: rgba(255, 255, 255, .03);
+  border: 1px solid rgba(255, 255, 255, .08);
+  border-radius: 18px;
+}
+.news-card .news-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .6rem;
+  margin-bottom: .6rem;
+  font-size: .76rem;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  opacity: .62;
+}
+.news-tag {
+  padding: .12rem .55rem;
+  letter-spacing: .04em;
+  color: #cbb6ff;
+  border: 1px solid rgba(167, 139, 250, .45);
+  border-radius: 999px;
+}
+.news-card .news-title { margin: 0 0 .8rem; font-size: 1.35rem; line-height: 1.35; }
+.news-body p { margin: 0 0 1rem; line-height: 1.75; max-width: 68ch; }
+.news-body p:last-child { margin-bottom: 0; }
+
+/* ===== Пустой список ===== */
+.news-empty {
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  border: 1px dashed rgba(255, 255, 255, .12);
+  border-radius: 18px;
+  opacity: .75;
+}
+.news-empty svg { margin-bottom: .75rem; opacity: .6; }
+.news-empty p { margin: 0; line-height: 1.6; }
