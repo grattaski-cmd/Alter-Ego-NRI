@@ -500,27 +500,33 @@ function loadScript(src) {
     (function() {
         if (document.querySelector('.bottom-nav')) return;
 
+        var isEnNav = window.location.pathname.includes('/en/');
+        var up = isEnNav ? '../' : '';
+        var T = isEnNav
+            ? { home: 'Main', races: 'Races', lore: 'Lore', profile: 'Profile', menu: 'Menu', aria: 'Quick navigation' }
+            : { home: 'Главная', races: 'Расы', lore: 'Лор', profile: 'Профиль', menu: 'Меню', aria: 'Быстрая навигация' };
+
         const navHTML = `
-            <div class="bottom-nav" aria-label="Быстрая навигация">
+            <div class="bottom-nav" aria-label="${T.aria}">
                 <a href="index.html" data-page="index.html">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
-                    <span>Главная</span>
+                    <span>${T.home}</span>
                 </a>
-                <a href="races.html" data-page="races.html">
+                <a href="${up}races.html" data-page="races.html">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12 6.477 2 12 2z"></path><path d="M8 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0"></path><path d="M12 2a10 10 0 0 0 0 20"></path></svg>
-                    <span>Расы</span>
+                    <span>${T.races}</span>
                 </a>
-                <a href="lore.html" data-page="lore.html">
+                <a href="${up}lore.html" data-page="lore.html">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-                    <span>Лор</span>
+                    <span>${T.lore}</span>
                 </a>
                 <a href="#" id="profileBtn">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                    <span>Профиль</span>
+                    <span>${T.profile}</span>
                 </a>
                 <a href="#" id="mobileMenuBtn">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>
-                    <span>Меню</span>
+                    <span>${T.menu}</span>
                 </a>
             </div>
         `;
@@ -530,7 +536,7 @@ function loadScript(src) {
 
         let currentPage = window.location.pathname.split('/').pop();
         if (currentPage === '' || currentPage === '/') currentPage = 'index.html';
-        
+
         document.querySelectorAll('.bottom-nav a[data-page]').forEach(link => {
             if (link.getAttribute('data-page').toLowerCase() === currentPage.toLowerCase()) {
                 link.classList.add('active');
