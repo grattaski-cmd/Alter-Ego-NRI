@@ -591,3 +591,38 @@ function loadScript(src) {
             }
         });
     })(); // <--- ВОТ ЗДЕСЬ БЫЛА ОШИБКА (не хватало этой скобки)
+
+// ============================================================
+    // 17. ПОДПИСИ КНОПОК ВХОДА НА АНГЛИЙСКИХ СТРАНИЦАХ
+    // ============================================================
+    (function() {
+        if (!window.location.pathname.includes('/en/')) return;
+
+        var map = {
+            'Войти': 'Sign in',
+            'Выйти': 'Sign out',
+            'Профиль': 'Profile',
+            'Назад в профиль': 'Back to profile'
+        };
+
+        function translate(el) {
+            var t = el.textContent.trim();
+            if (map[t]) el.textContent = map[t];
+        }
+
+        function watch(id) {
+            var el = document.getElementById(id);
+            if (!el) return;
+            translate(el);
+            // app.js меняет надпись при входе и выходе — переводим каждый раз
+            new MutationObserver(function() { translate(el); })
+                .observe(el, { childList: true, characterData: true, subtree: true });
+        }
+
+        function run() {
+            ['authBtn', 'desktopProfileBtn'].forEach(watch);
+        }
+
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
+        else run();
+    })();
