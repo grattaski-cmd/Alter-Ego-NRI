@@ -717,7 +717,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const { data: { session }, error: sessionError } = await supabaseClient.auth.getSession();
         if (sessionError) console.warn('Session error:', sessionError);
         isOwner = !!session && session.user.id !== null;
-        currentUserEmail = session?.user?.email || null;
+        currentUserEmail = (session?.user?.email || '').toLowerCase() || null;
 
         // Загружаем персонажа
         const { data: char, error } = await supabaseClient
@@ -768,7 +768,19 @@ document.addEventListener('DOMContentLoaded', async () => {
         d.riskPoints = d.riskPoints || 0;
         d.resourceCurrent = d.resourceCurrent || 0;
         d.privacy = d.privacy || (char.is_public === false ? 'private' : 'public');
-        d.gmEmails = Array.isArray(d.gmEmails) ? d.gmEmails : (char.gm_emails || []);
+        d.gmEmails = Array.isArray(d.gmEmails) ? d.gmEmails : [];
+        // Мастера теперь в отдельной таблице character_gms
+        try {
+            const { data: gmRows } = await supabaseClient
+                .from('character_gms')
+                .select('email')
+                .eq('character_id', char.id);
+            if (gmRows && gmRows.length) {
+                d.gmEmails = gmRows.map(r => String(r.email).toLowerCase());
+            }
+        } catch (e) {
+            console.warn('Список мастеров не загружен', e);
+        }
         d.locked = d.locked || false;
         d.xp = typeof d.xp === 'number' ? d.xp : 0;
         d.level = typeof d.level === 'number' ? d.level : 1;
@@ -1769,12 +1781,45 @@ function escapeHtml(s) {
 async function saveToDb() {
     if (!isOwner) return;
     const d = charData.checklist_data;
+
+    // В карточку почты мастеров больше не пишем
+    const payload = Object.assign({}, d);
+    delete payload.gmEmails;
+
     await supabaseClient.from('characters').update({
-        checklist_data: d,
+        checklist_data: payload,
         name: charData.name,
-        is_public: d.privacy === 'public',
-        gm_emails: d.gmEmails || []
+        is_public: d.privacy === 'public'
     }).eq('id', charData.id);
+
+    await syncGms(d.gmEmails || []);
+}
+
+// Список мастеров: убираем тех, кого больше нет, добавляем новых
+async function syncGms(emails) {
+    const clean = [...new Set(
+        emails.map(e => String(e).trim().toLowerCase()).filter(Boolean)
+    )];
+
+    const { data: current } = await supabaseClient
+        .from('character_gms')
+        .select('email')
+        .eq('character_id', charData.id);
+
+    const have = (current || []).map(r => r.email);
+    const toAdd = clean.filter(e => !have.includes(e));
+    const toRemove = have.filter(e => !clean.includes(e));
+
+    if (toRemove.length) {
+        await supabaseClient.from('character_gms')
+            .delete()
+            .eq('character_id', charData.id)
+            .in('email', toRemove);
+    }
+    if (toAdd.length) {
+        await supabaseClient.from('character_gms')
+            .insert(toAdd.map(email => ({ character_id: charData.id, email })));
+    }
 }
 
 // ═══════════════════════════════════════════════════════════════════
