@@ -1,0 +1,427 @@
+/* ═══════════════════════════════════════════════════════════
+   КОММЕНТАРИИ — универсальный компонент
+   ═══════════════════════════════════════════════════════════ */
+
+.comments-mount { margin: 2rem 0; }
+
+.comments-section {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.2rem;
+}
+
+.comments-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.comments-title {
+    font-family: var(--font-heading);
+    font-size: 1rem;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.comments-title svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+}
+
+.comments-count {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    background: var(--bg-nav);
+    padding: 0.15rem 0.6rem;
+    border-radius: 12px;
+}
+
+/* ─── ФОРМА ─────────────────────────────────────────────── */
+
+.comment-form-wrap {
+    margin-bottom: 1.2rem;
+}
+
+.comment-login-hint {
+    padding: 0.8rem 1rem;
+    background: var(--bg-nav);
+    border-radius: 8px;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    text-align: center;
+}
+
+.comment-login-hint button {
+    background: transparent;
+    border: none;
+    color: var(--accent);
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0;
+    text-decoration: underline;
+    font-family: inherit;
+    font-size: inherit;
+}
+
+.comment-editor {
+    background: var(--bg-nav);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.comment-toolbar {
+    display: flex;
+    gap: 0.15rem;
+    padding: 0.3rem 0.5rem;
+    border-bottom: 1px solid var(--border);
+    background: rgba(0, 0, 0, 0.15);
+}
+
+.comment-toolbar button {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    width: 26px;
+    height: 26px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+}
+
+.comment-toolbar button:hover {
+    background: var(--accent-glow);
+    color: var(--accent);
+}
+
+.comment-toolbar .sep {
+    width: 1px;
+    background: var(--border);
+    margin: 0 0.15rem;
+}
+
+.comment-content {
+    min-height: 60px;
+    max-height: 200px;
+    overflow-y: auto;
+    padding: 0.6rem 0.8rem;
+    color: var(--text);
+    font-size: 0.88rem;
+    line-height: 1.5;
+    outline: none;
+    word-break: break-word;
+}
+
+.comment-content:empty::before {
+    content: 'Напишите комментарий...';
+    color: var(--text-muted);
+    opacity: 0.5;
+    font-style: italic;
+}
+
+.comment-content a {
+    color: var(--accent);
+    text-decoration: underline;
+}
+
+.comment-content strong, .comment-content b { font-weight: 700; }
+.comment-content em, .comment-content i { font-style: italic; }
+.comment-content u { text-decoration: underline; }
+.comment-content ul, .comment-content ol { padding-left: 1.5rem; margin: 0.4rem 0; }
+
+.comment-form-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0.8rem;
+    border-top: 1px solid var(--border);
+    background: rgba(0, 0, 0, 0.1);
+}
+
+.comment-hint {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    opacity: 0.7;
+}
+
+.comment-submit-btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 0.4rem 1.2rem;
+    border-radius: 20px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.8rem;
+    font-family: inherit;
+    transition: all 0.2s;
+}
+
+.comment-submit-btn:hover { background: #9d6bb5; }
+.comment-submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ─── СПИСОК ─────────────────────────────────────────────── */
+
+.comments-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+}
+
+.comments-empty {
+    text-align: center;
+    padding: 2rem 1rem;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    font-style: italic;
+}
+
+.comments-loading {
+    text-align: center;
+    padding: 2rem 1rem;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+/* ─── КОММЕНТАРИЙ ────────────────────────────────────────── */
+
+.comment-item {
+    display: flex;
+    gap: 0.7rem;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid rgba(180, 138, 217, 0.08);
+}
+
+.comment-item:last-child { border-bottom: none; }
+
+.comment-item.deleted {
+    opacity: 0.5;
+}
+
+.comment-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), #7a5a9d);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-heading);
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+    overflow: hidden;
+    background-size: cover;
+    background-position: center;
+}
+
+.comment-body { flex: 1; min-width: 0; }
+
+.comment-meta {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.3rem;
+}
+
+.comment-author {
+    color: var(--accent);
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+
+.comment-author .disc {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-weight: 400;
+    opacity: 0.7;
+    margin-left: 0.2rem;
+}
+
+.comment-date {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    opacity: 0.7;
+}
+
+.comment-edited {
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    opacity: 0.5;
+    font-style: italic;
+}
+
+.comment-text {
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: var(--text);
+    word-break: break-word;
+    margin-bottom: 0.4rem;
+}
+
+.comment-text.deleted-text {
+    color: var(--text-muted);
+    font-style: italic;
+    opacity: 0.6;
+}
+
+.comment-text a {
+    color: var(--accent);
+    text-decoration: underline;
+}
+
+.comment-text strong { font-weight: 700; }
+.comment-text em { font-style: italic; }
+.comment-text ul, .comment-text ol { padding-left: 1.5rem; margin: 0.3rem 0; }
+
+/* ─── ДЕЙСТВИЯ ──────────────────────────────────────────── */
+
+.comment-actions {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.comment-action-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 0.15rem 0.4rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    transition: all 0.15s;
+    opacity: 0.75;
+}
+
+.comment-action-btn:hover {
+    opacity: 1;
+    background: rgba(180, 138, 217, 0.1);
+    color: var(--accent);
+}
+
+.comment-action-btn svg {
+    width: 14px;
+    height: 14px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.comment-action-btn.liked {
+    color: #7bb98a;
+    opacity: 1;
+}
+
+.comment-action-btn.liked svg {
+    fill: #7bb98a;
+    stroke: #7bb98a;
+}
+
+.comment-action-btn.disliked {
+    color: #e06c75;
+    opacity: 1;
+}
+
+.comment-action-btn.disliked svg {
+    fill: #e06c75;
+    stroke: #e06c75;
+}
+
+.comment-action-btn.danger:hover {
+    color: #e06c75;
+    background: rgba(224, 108, 117, 0.1);
+}
+
+.comment-action-count {
+    font-weight: 600;
+}
+
+/* ─── ВЛОЖЕННЫЕ ──────────────────────────────────────────── */
+
+.comment-replies {
+    margin-top: 0.6rem;
+    padding-left: 1rem;
+    border-left: 2px solid rgba(180, 138, 217, 0.15);
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+}
+
+.comment-reply {
+    padding: 0.6rem 0;
+    border-top: 1px solid rgba(180, 138, 217, 0.05);
+}
+
+.comment-reply:first-child {
+    border-top: none;
+    padding-top: 0.4rem;
+}
+
+.comment-reply .comment-avatar {
+    width: 28px;
+    height: 28px;
+    font-size: 0.75rem;
+}
+
+.comment-reply .comment-text {
+    font-size: 0.82rem;
+}
+
+.comment-reply .comment-meta {
+    font-size: 0.75rem;
+}
+
+/* ─── ФОРМА ОТВЕТА ────────────────────────────────────────── */
+
+.reply-form-wrap {
+    margin-top: 0.6rem;
+    padding: 0.6rem;
+    background: rgba(180, 138, 217, 0.05);
+    border-radius: 8px;
+    border: 1px solid rgba(180, 138, 217, 0.15);
+}
+
+.reply-form-wrap .comment-content {
+    min-height: 40px;
+}
+
+.reply-form-wrap .comment-submit-btn {
+    font-size: 0.75rem;
+    padding: 0.3rem 1rem;
+}
+
+/* ─── МОБИЛЬНЫЙ ──────────────────────────────────────────── */
+
+@media (max-width: 500px) {
+    .comments-section { padding: 0.9rem; }
+    .comment-avatar { width: 30px; height: 30px; font-size: 0.85rem; }
+    .comment-reply .comment-avatar { width: 24px; height: 24px; font-size: 0.7rem; }
+    .comment-replies { padding-left: 0.6rem; }
+    .comment-text { font-size: 0.85rem; }
+    .comment-action-btn { padding: 0.15rem 0.3rem; font-size: 0.7rem; }
+}
