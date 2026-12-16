@@ -1571,7 +1571,9 @@ const BADGES = {
 // ═══════════════════════════════════════════════════════════════════
 document.addEventListener('DOMContentLoaded', async () => {
     if (!window.supabase) { console.error('Supabase не загружен'); return; }
-    sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+    sb = window.__supabaseClient 
+    || window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+window.__supabaseClient = sb;
 
     const { data: { session } } = await sb.auth.getSession();
     if (!session) { window.location.href = 'index.html'; return; }
