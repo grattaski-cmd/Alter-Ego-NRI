@@ -46,6 +46,10 @@ function loadScript(src) {
         }
     }
 
+if (!window.__commentsJsLoaded) {
+    await loadScript(base + 'comments.js');
+}
+
     bootstrap();
 })();
 
