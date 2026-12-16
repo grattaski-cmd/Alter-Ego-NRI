@@ -1652,6 +1652,7 @@ async function loadCharacters() {
 // ПРОВЕРКА ДОСТИЖЕНИЙ
 // ═══════════════════════════════════════════════════════════════════
 async function checkAchievements() {
+    if (!profile) return [];   // ← защита
     const current = Array.isArray(profile.achievements) ? [...profile.achievements] : [];
     const before = [...current];
     const earned = [];
