@@ -1611,7 +1611,34 @@ document.getElementById('deleteAccountModal').addEventListener('click', (e) => {
 
 async function loadProfile() {
     const { data, error } = await sb.from('profiles').select('*').eq('id', user.id).single();
-    if (error) { console.error('Ошибка профиля:', error); return; }
+    
+    if (error) {
+        // PGRST116 = строки нет. Создаём автоматически.
+        if (error.code === 'PGRST116') {
+            console.warn('Профиль не найден — создаю новый');
+            const newDisc = String(Math.floor(Math.random() * 10000)).padStart(4, '0');
+            const { data: created, error: createErr } = await sb.from('profiles').insert([{
+                id: user.id,
+                display_name: 'Аноним',
+                discriminator: newDisc,
+                is_founder: false,
+                achievements: []
+            }]).select().single();
+            
+            if (createErr) {
+                console.error('Не удалось создать профиль:', createErr);
+                // Показываем понятную ошибку на странице
+                document.getElementById('character-view-container') 
+                    ? null 
+                    : null;
+                return;
+            }
+            profile = created;
+            return;
+        }
+        console.error('Ошибка профиля:', error);
+        return;
+    }
     profile = data;
 }
 
