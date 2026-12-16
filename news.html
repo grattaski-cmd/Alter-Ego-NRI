@@ -75,16 +75,31 @@
             <p>Обновления справочника, анонсы игр и важные объявления проекта.</p>
         </div>
 
-        <!-- ===== ФОРМА ДЛЯ АДМИНА (скрыта, пока не войдёт администратор) ===== -->
-        <section class="news-admin" id="newsAdmin" hidden>
-            <h2 class="section-title" style="font-size: 1.3rem;">Опубликовать новость</h2>
+       <section class="news-admin" id="newsAdmin" hidden>
+            <h2 class="section-title">Опубликовать новость</h2>
             <form id="newsForm" class="news-form">
-                <label for="newsTitle">Заголовок</label>
-                <input type="text" id="newsTitle" maxlength="120" required>
-                <label for="newsTag">Метка (например, «Обновление»)</label>
-                <input type="text" id="newsTag" maxlength="30" placeholder="Новость">
-                <label for="newsContent">Текст</label>
-                <textarea id="newsContent" rows="6" required></textarea>
+
+                <div class="news-form-lang">
+                    <span class="news-form-badge">RU</span>
+                    <label for="newsTitle">Заголовок</label>
+                    <input type="text" id="newsTitle" maxlength="120" required>
+                    <label for="newsTag">Метка</label>
+                    <input type="text" id="newsTag" maxlength="30" placeholder="Обновление">
+                    <label for="newsContent">Текст</label>
+                    <textarea id="newsContent" rows="6" required></textarea>
+                </div>
+
+                <div class="news-form-lang">
+                    <span class="news-form-badge">EN</span>
+                    <p class="news-form-hint">Необязательно. Если оставить пустым, на английской странице покажется русский текст.</p>
+                    <label for="newsTitleEn">Title</label>
+                    <input type="text" id="newsTitleEn" maxlength="120">
+                    <label for="newsTagEn">Tag</label>
+                    <input type="text" id="newsTagEn" maxlength="30" placeholder="Update">
+                    <label for="newsContentEn">Text</label>
+                    <textarea id="newsContentEn" rows="6"></textarea>
+                </div>
+
                 <button type="submit" class="auth-submit-btn" id="newsSubmit">Опубликовать</button>
                 <p class="news-form-status" id="newsStatus" role="status"></p>
             </form>
